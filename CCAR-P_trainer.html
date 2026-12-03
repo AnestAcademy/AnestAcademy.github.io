@@ -487,6 +487,13 @@ ul.elim li::before{content:"\00D7";position:absolute;left:2px;top:-1px;font-fami
 }
 .notewrap textarea:focus{outline:none;border-color:var(--stamp)}
 
+.exam-scope{grid-column:1/-1;min-width:0;border:1px solid var(--rule-2);padding:8px 12px 12px}
+.exam-scope legend{padding:0 6px}
+.scope-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:4px 16px}
+.scope-choice{display:flex;align-items:center;gap:8px;min-height:36px;font-family:var(--sans);font-size:13px;cursor:pointer}
+.scope-choice input{width:16px;height:16px;flex:none;accent-color:var(--pick)}
+.scope-choice .count{margin-left:auto;color:var(--ink-3);font-family:var(--mono);font-size:11px}
+
 /* ============================ EXAM ============================ */
 .panel{border:1px solid var(--rule-2);background:var(--paper-2);padding:24px var(--pad);margin-top:24px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px 24px;align-items:end}
@@ -1373,9 +1380,26 @@ function applyAnswer(q, a, el){
 /* ============================================================
    THI THỬ
    ============================================================ */
+function examTopics(cfg){
+  const chosen = cfg.topic == null || cfg.topic === "all" ? TOPICS
+    : Array.isArray(cfg.topic) ? cfg.topic : [cfg.topic];
+  return TOPICS.filter(n => chosen.some(value => Number(value) === n));
+}
+function examScopeHTML(cfg){
+  const selected = examTopics(cfg);
+  const all = selected.length === TOPICS.length;
+  return `<fieldset class="exam-scope"><legend class="lbl">${t("fScope")}</legend>
+    <label class="scope-choice"><input type="checkbox" data-exam-all ${all?"checked":""}>
+      <span>${t("allTopics")}</span></label>
+    <div class="scope-options">${TOPICS.map(n => `<label class="scope-choice">
+      <input type="checkbox" data-exam-topic="${n}" ${selected.includes(n)?"checked":""}>
+      <span>${esc(t("topicN", n))}</span><span class="count">${ALL.filter(q => q.topic === n).length}</span>
+    </label>`).join("")}</div>
+  </fieldset>`;
+}
 function examPool(cfg){
-  let p = ALL;
-  if(cfg.topic !== "all") p = p.filter(q => q.topic === +cfg.topic);
+  const selected = examTopics(cfg);
+  let p = ALL.filter(q => selected.includes(q.topic));
   if(cfg.source === "wrong") p = p.filter(q => { const r=S.p[q.id]; return r && r.ok === false; });
   if(cfg.source === "flag")  p = p.filter(q => { const r=S.p[q.id]; return r && r.flag; });
   return p;
@@ -1403,7 +1427,7 @@ function examSetup(){
   <div class="panel">
     <div class="grid2">
       ${selectHTML(t("fSource"), cfg.source, {key:"source", items:[["all",t("srcAll")],["wrong",t("srcWrong")],["flag",t("srcFlag")]]})}
-      ${selectHTML(t("fScope"), cfg.topic, {key:"topic", items:[["all",t("allTopics")], ...TOPICS.map(x=>[x,t("topicN",x)])]})}
+      ${examScopeHTML(cfg)}
       <label class="fldw"><span class="lbl">${t("fCount")}</span>
         <input class="fld" style="padding:9px 12px;font-size:13.5px;background:var(--paper)" type="number" data-cfg="count" min="1" max="${Math.max(1,n)}" value="${Math.min(cfg.count,Math.max(1,n))}"></label>
       <label class="fldw"><span class="lbl">${t("fTime")}</span>
@@ -1584,7 +1608,9 @@ function gradeExam(){
     return { q, given, ok };
   });
   const secs = Math.floor((Date.now()-e.started)/1000);
-  const scope = e.cfg.topic === "all" ? t("allTopics") : t("topicN", e.cfg.topic);
+  const topics = examTopics(e.cfg);
+  const scope = topics.length === TOPICS.length ? t("allTopics")
+    : topics.map(n => t("topicN", n)).join(", ");
   e.result = { detail, correct, wrong:e.list.length-correct, blank, pct:pct(correct,e.list.length), secs };
   e.phase = "result"; S.mode = "exam"; S.reviewWrongOnly = false;
   S.history.push({ at:new Date().toISOString(), pct:e.result.pct, c:correct, t:e.list.length, secs, scope });
@@ -1757,6 +1783,24 @@ document.addEventListener("input", ev => {
 });
 document.addEventListener("change", ev => {
   const el = ev.target;
+  if(S.exam && (el.dataset.examAll !== undefined || el.dataset.examTopic !== undefined)){
+    const cfg = S.exam.cfg;
+    if(el.dataset.examAll !== undefined){
+      cfg.topic = el.checked ? "all" : [];
+    } else {
+      const selected = new Set(examTopics(cfg));
+      const number = Number(el.dataset.examTopic);
+      if(el.checked) selected.add(number);
+      else selected.delete(number);
+      cfg.topic = TOPICS.filter(n => selected.has(n));
+    }
+    const selector = el.dataset.examAll !== undefined ? "[data-exam-all]"
+      : `[data-exam-topic="${el.dataset.examTopic}"]`;
+    renderMain();
+    document.querySelector(selector)?.focus();
+    return;
+  }
+
   if(el.dataset.cfg && S.exam){ S.exam.cfg[el.dataset.cfg] = el.value; renderMain(); return; }
   if(el.dataset.act === "ans"){
     const r = el.closest(".rec"), q = BY_ID[r.dataset.id];
