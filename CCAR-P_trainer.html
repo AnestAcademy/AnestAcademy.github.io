@@ -460,8 +460,12 @@ kbd{
 .conf.m{color:var(--flag)}
 .conf.l{color:var(--bad)}
 
-.explanation,.explanation-body{display:contents}
-.explanation-toggle{display:none}
+.answer-details-toggle{display:inline-flex;align-items:center;gap:8px;list-style:none}
+.answer-details-toggle::-webkit-details-marker{display:none}
+.answer-details-toggle svg{width:14px;height:14px;flex:none}
+.answer-details[open] .answer-details-toggle svg{transform:rotate(180deg)}
+.answer-details[open] .details-show,.answer-details:not([open]) .details-hide{display:none}
+.answer-details-body{margin-top:16px}
 .revgrid{display:grid;gap:20px 36px}
 @media(min-width:1500px){ .revgrid.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
 .sech{
@@ -652,22 +656,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var
   .stamp{transform:none;flex-wrap:wrap;gap:6px 10px;padding:8px 10px}
   .stamp .t{letter-spacing:.08em}
   .stamp .v{min-width:0}
-  .explanation{display:block}
-  .explanation-toggle{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    width:100%;height:36px;min-height:36px;padding:0;border:0;
-    background:transparent;color:var(--ink-2);font-family:var(--sans);
-    font-weight:700;line-height:1.4;letter-spacing:.06em;text-align:left;cursor:pointer;
-  }
-  .explanation-toggle svg{width:14px;height:14px;flex:none}
-  .explanation-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
-  .explanation-body{display:none;margin-top:12px}
-  .explanation-toggle[aria-expanded="true"] + .explanation-body{display:block}
-  .explanation-text > .sech{display:none}
   .revgrid{grid-template-columns:minmax(0,1fr);gap:20px}
   .sech{letter-spacing:.08em}
   .conf{letter-spacing:.06em}
-  .notewrap{display:none}
 
   .panel{min-width:0;max-width:100%;padding:20px 16px;margin-top:20px}
   .grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -838,6 +829,7 @@ vi:{
   yes:"Có", no:"Không",
   ansTitle:"Đáp án đúng", verdictOk:"Chính xác", verdictBad:"Chưa đúng", verdictNone:"Chỉ xem đáp án",
   secKey:"Phân tích từ khóa", secElim:"Phương pháp loại trừ", secExp:"Giải thích", secNote:"Ghi chú của bạn",
+  showDetails:"Hiện chi tiết", hideDetails:"Ẩn chi tiết",
   notePh:"Viết lại ý bạn hay quên…", source:"Nguồn",
   confH:"Độ tin cậy cao", confM:"Độ tin cậy trung bình", confL:"Độ tin cậy thấp — nên kiểm chứng",
   multi:n=>`Chọn ${n}`, topicN:n=>{const tp=DATA.topics.find(x=>x.n===n);return(tp&&tp.title&&tp.title.vi)?tp.title.vi:`Chủ đề ${n}`;}, qN:n=>`Câu ${n}`,
@@ -889,6 +881,7 @@ en:{
   yes:"Yes", no:"No",
   ansTitle:"Correct answer", verdictOk:"Correct", verdictBad:"Not quite", verdictNone:"Answer shown",
   secKey:"Keyword analysis", secElim:"Ruling out the rest", secExp:"Explanation", secNote:"Your note",
+  showDetails:"Show details", hideDetails:"Hide details",
   notePh:"Jot down what you keep forgetting…", source:"Source",
   confH:"High confidence", confM:"Medium confidence", confL:"Low confidence — verify this one",
   multi:n=>`Choose ${n}`, topicN:n=>{const tp=DATA.topics.find(x=>x.n===n);return(tp&&tp.title&&tp.title.en)?tp.title.en:`Topic ${n}`;}, qN:n=>`Q${n}`,
@@ -940,6 +933,7 @@ jp:{
   yes:"はい", no:"いいえ",
   ansTitle:"正解", verdictOk:"正解", verdictBad:"不正解", verdictNone:"解答表示のみ",
   secKey:"キーワード分析", secElim:"消去法", secExp:"解説", secNote:"メモ",
+  showDetails:"詳細を表示", hideDetails:"詳細を隠す",
   notePh:"つい忘れるポイントを書いておく…", source:"出典",
   confH:"高信頼度", confM:"中信頼度", confL:"低信頼度 — 要確認",
   multi:n=>`${n} つ選択`, topicN:n=>{const tp=DATA.topics.find(x=>x.n===n);return(tp&&tp.title&&tp.title.jp)?tp.title.jp:`トピック ${n}`;}, qN:n=>`問 ${n}`,
@@ -1090,21 +1084,21 @@ function revealHTML(q, verdict, extra){
     secs += `<div><h4 class="sech">${t("secElim")}</h4><ul class="elim">${e.elim.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
   if(e.text) secs += `<div class="explanation-text"><h4 class="sech">${t("secExp")}</h4><p class="prose">${e.text}</p></div>`;
   const conf = q.conf ? `<span class="conf ${q.conf.toLowerCase()}">${t("conf"+q.conf.toUpperCase())}</span>` : "";
-  const explanationId = "explanation-" + q.id;
-  const explanation = (secs || q.cite) ? `<div class="explanation">
-    <button type="button" class="explanation-toggle" aria-expanded="false" aria-controls="${esc(explanationId)}">
-      <span>${t("secExp")}</span>
+  const details = (secs || q.cite || extra) ? `<details class="answer-details">
+    <summary class="btn sm answer-details-toggle">
+      <span class="details-show">${t("showDetails")}</span>
+      <span class="details-hide">${t("hideDetails")}</span>
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg>
-    </button>
-    <div class="explanation-body" id="${esc(explanationId)}">
-      <div class="revgrid ${two?"two":""}">${secs}</div>
+    </summary>
+    <div class="answer-details-body">
+      ${secs ? `<div class="revgrid ${two?"two":""}">${secs}</div>` : ""}
       ${q.cite ? `<p class="cite">${t("source")}: ${q.cite}</p>` : ""}
+      ${extra || ""}
     </div>
-  </div>` : "";
+  </details>` : "";
   return `<div class="rev">
     <div class="revtop">${stampHTML(q)}${verdict}${conf}</div>
-    ${explanation}
-    ${extra || ""}
+    ${details}
   </div>`;
 }
 
@@ -1685,12 +1679,6 @@ function importData(file){
    SỰ KIỆN
    ============================================================ */
 document.addEventListener("click", ev => {
-  const explanationToggle = ev.target.closest(".explanation-toggle");
-  if(explanationToggle){
-    const expanded = explanationToggle.getAttribute("aria-expanded") !== "true";
-    explanationToggle.setAttribute("aria-expanded", String(expanded));
-    return;
-  }
   if(ev.target.matches("[data-zoom]")){ zoom(ev.target.src); return; }
   // <select> do bộ lắng nghe "change" lo. Nếu để lọt vào đây, việc vẽ lại bản
   // ghi sẽ thay thế chính phần tử đang mở, làm danh sách đóng sập ngay khi bấm.
@@ -1848,7 +1836,7 @@ document.addEventListener("keydown", ev => {
   const typing = tag === "input" || tag === "textarea" || tag === "select";
   if(ev.key === "Escape"){ $$(".ov").forEach(n => n.remove()); if(typing) ev.target.blur(); return; }
   if(typing) return;
-  if((ev.key === "Enter" || ev.key === " ") && ev.target.closest(".explanation-toggle")) return;
+  if((ev.key === "Enter" || ev.key === " ") && ev.target.closest(".answer-details-toggle")) return;
   if(ev.key === "/"){ ev.preventDefault(); $("#search").focus(); return; }
   if(ev.key === "?"){ ev.preventDefault(); helpDialog(); return; }
   if(document.querySelector(".ov")) return;
