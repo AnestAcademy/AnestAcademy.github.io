@@ -363,11 +363,15 @@ kbd{
   color:var(--ink-2);max-width:74ch;margin:4px 0 0;
 }
 .qbody{margin-top:16px}
-.qimg{display:block;margin:14px 0 4px;border:1px solid var(--rule-2);max-width:min(100%,620px);cursor:zoom-in}
+.qimg{display:block;margin:14px 0 4px;border:1px solid #dfd6c4;max-width:min(100%,620px);cursor:zoom-in}
 
-.gh-scenario{margin-bottom:12px}
+.gh-scenario{
+  margin:0 0 14px;padding:12px 14px;max-width:86ch;
+  border:1px solid #dfd6c4;background:var(--shell-2);overflow-wrap:anywhere;
+}
+.gh-scenario .lbl{display:block;margin-bottom:6px}
 .gh-code{margin:14px 0 0;padding:12px 14px;max-width:78ch;overflow-x:auto;
-  border:1px solid var(--rule-2);background:var(--shell-2);font-family:var(--mono);
+  border:1px solid #dfd6c4;background:var(--shell-2);font-family:var(--mono);
   font-size:13px;line-height:1.55;tab-size:2}
 .gh-code-slot{display:inline-block;width:min(34ch,65vw);vertical-align:middle;margin:2px 0;white-space:normal}
 .gh-code-slot .sel{margin:0}
@@ -831,7 +835,7 @@ vi:{
   bExport:"Xuất tiến độ", bImport:"Nhập tiến độ", bReset:"Xoá hết",
   sAll:"Tất cả", sTodo:"Chưa làm", sRight:"Đã đúng", sWrong:"Đã sai", sFlag:"Đánh dấu",
   kAll:"Tất cả", kMcq:"Chọn phương án", kYesno:"Có / Không", kDrop:"Từ danh sách",
-  studyTitle:"Ôn tập", studyLead:n=>`${n} câu khớp bộ lọc. Câu hỏi gốc từ Practice Cert.`,
+  studyTitle:"Ôn tập", scenario:"Tình huống", studyLead:n=>`${n} câu khớp bộ lọc. Câu hỏi gốc từ Practice Cert.`,
   check:"Kiểm tra", reveal:"Xem đáp án", again:"Làm lại", flag:"Đánh dấu", unflag:"Bỏ đánh dấu",
   pickFirst:"Trả lời rồi bấm Kiểm tra", answered:"Đã trả lời", partial:(a,b)=>`Đã trả lời ${a}/${b}`,
   markYou:"Bạn chọn", markOk:"Đáp án",
@@ -883,7 +887,7 @@ en:{
   bExport:"Export", bImport:"Import", bReset:"Erase all",
   sAll:"All", sTodo:"Not done", sRight:"Correct", sWrong:"Wrong", sFlag:"Flagged",
   kAll:"All", kMcq:"Multiple choice", kYesno:"Yes / No", kDrop:"Drop-down",
-  studyTitle:"Study", studyLead:n=>`${n} questions match. Questions from Practice Cert.`,
+  studyTitle:"Study", scenario:"Scenario", studyLead:n=>`${n} questions match. Questions from Practice Cert.`,
   check:"Check", reveal:"Show answer", again:"Try again", flag:"Flag", unflag:"Unflag",
   pickFirst:"Answer, then press Check", answered:"Answered", partial:(a,b)=>`Answered ${a}/${b}`,
   markYou:"You picked", markOk:"Answer",
@@ -935,7 +939,7 @@ jp:{
   bExport:"エクスポート", bImport:"インポート", bReset:"すべて消去",
   sAll:"すべて", sTodo:"未着手", sRight:"正解", sWrong:"誤答", sFlag:"フラグ付き",
   kAll:"すべて", kMcq:"選択式", kYesno:"はい / いいえ", kDrop:"ドロップダウン",
-  studyTitle:"勉強", studyLead:n=>`${n} 件が一致。Practice Cert の練習問題です。`,
+  studyTitle:"勉強", scenario:"シナリオ", studyLead:n=>`${n} 件が一致。Practice Cert の練習問題です。`,
   check:"採点", reveal:"解答を見る", again:"もう一度", flag:"フラグ", unflag:"フラグ解除",
   pickFirst:"解答してから採点", answered:"解答済み", partial:(a,b)=>`解答 ${a}/${b}`,
   markYou:"あなたの解答", markOk:"正解",
@@ -1337,7 +1341,10 @@ function typeTag(q){
 }
 
 function promptHTML(q){
-  const scenario = q.scenario ? `<p class="stem gh-scenario">${tx(q.scenario)}</p>` : "";
+  const scenario = q.scenario ? `<div class="gh-scenario">
+    <div class="lbl">${t("scenario")}</div>
+    <p class="stem">${tx(q.scenario)}</p>
+  </div>` : "";
   const images = (q.images || []).map(image =>
     `<img class="qimg" src="${esc(DATA.assets[image.key])}" alt="${esc(image.alt)}" loading="lazy" data-zoom>`
   ).join("");
