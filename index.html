@@ -1,217 +1,695 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#edf3fa">
-  <meta name="description" content="Chọn bộ luyện thi Claude Certified Developer hoặc Claude Certified Architect.">
-  <title>Chọn bộ luyện thi Claude</title>
+  <meta name="theme-color" content="#090a10">
+  <meta name="description" content="Practice question banks and mock exams for technical certifications.">
+  <title>Practice Exams | ANEST</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>
+    const themeKey = "examtrainer.theme";
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f1f3fb" : "#090a10";
+    }
+    function readStoredTheme() {
+      try {
+        const saved = localStorage.getItem(themeKey) || localStorage.getItem("examtrainer.index.theme");
+        if (saved === "light" || saved === "dark") return saved;
+      } catch { /* The theme switch also works without storage. */ }
+      return null;
+    }
+    const initTheme = readStoredTheme();
+    if (initTheme) applyTheme(initTheme);
+  </script>
   <style>
     :root {
-      color-scheme: light;
-      font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
-      color: #183451;
-      background: #edf3fa;
+      color-scheme: dark;
+      /* Shared color values with the GH-600 trainer. */
+      --canvas: #090a10;
+      --surface: #12141e;
+      --raised: #181b28;
+      --hover: #202437;
+      --sunken: #0d0f17;
+      --glass: rgb(17 19 30 / .84);
+      --sheen: rgb(228 232 255 / .07);
+      --ink: #f0f1f8;
+      --ink-2: #b9bed2;
+      --ink-3: #a2a9c1;
+      --rule: #2b3042;
+      --rule-2: #565f7b;
+      --accent: #afa5ff;
+      --accent-border: #7265c9;
+      --accent-soft: #25213f;
+      --accent-solid: #5f51d9;
+      --on-primary: #fff;
+      --thumb: #434a65;
+      --shadow: 0 1px 0 var(--sheen) inset, 0 12px 28px -20px rgb(0 0 0 / .8);
+      --ambient: rgb(114 91 246 / .15);
+      --hero-violet: rgb(128 98 247 / .28);
+      --hero-grid: rgb(189 195 255 / .055);
+      --title-gradient: linear-gradient(100deg, #e6deff, #b3a4ff 52%, #86d9f3);
+
+      --dot: rgb(189 195 255 / .15);
+      --mesh-start: #b3a4ff;
+      --mesh-mid: var(--accent);
+      --mesh-highlight: #e6deff;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --gutter: clamp(14px, 2.3vw, 36px);
+      --top-gap: max(12px, env(safe-area-inset-top));
+      --top-height: 66px;
+      font-family: var(--sans);
       -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--top-gap) + var(--top-height) + 12px);
+      scrollbar-color: var(--thumb) transparent;
+      scrollbar-width: thin;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --canvas: #f1f3fb;
+      --surface: #fff;
+      --raised: #f6f7fd;
+      --hover: #ecedfa;
+      --sunken: #fafaff;
+      --glass: rgb(251 251 255 / .88);
+      --sheen: rgb(255 255 255 / .85);
+      --ink: #1c2035;
+      --ink-2: #424b66;
+      --ink-3: #5b6480;
+      --rule: #dbe0f0;
+      --rule-2: #8b94b1;
+      --accent: #4c3caa;
+      --accent-border: #8672d4;
+      --accent-soft: #eee9ff;
+      --accent-solid: #5645ce;
+      --thumb: #b2bad3;
+      --shadow: 0 1px 0 var(--sheen) inset, 0 12px 30px -22px rgb(40 49 100 / .28);
+      --ambient: rgb(133 110 251 / .20);
+      --hero-violet: rgb(156 126 255 / .21);
+      --hero-grid: rgb(85 76 161 / .08);
+      --title-gradient: linear-gradient(100deg, #35288e, #5840b1 52%, #126884);
+
+      --dot: rgb(85 76 161 / .18);
+      --mesh-start: #5840b1;
+      --mesh-highlight: #35288e;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      isolation: isolate;
+      position: relative;
+      color: var(--ink);
+      background: var(--canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+    /* One continuous coordinate field behind the header, hero and catalogue. */
+    .coordinate-field {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 76% 35%, var(--hero-violet), transparent 43%),
+        radial-gradient(ellipse at 96% 75%, var(--ambient), transparent 55%),
+        linear-gradient(90deg, var(--hero-grid) 1px, transparent 1px) center top / 112px 112px,
+        linear-gradient(var(--hero-grid) 1px, transparent 1px) center top / 112px 112px,
+        radial-gradient(circle, var(--dot) .75px, transparent 1px) center top / 16px 16px;
+    }
+    .coordinate-field::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(103deg, var(--canvas) 0%, transparent 57%);
+      opacity: .63;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    h1, h2, h3, p { margin: 0; }
+    a, button { touch-action: manipulation; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .wrap {
+      width: min(1480px, calc(100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right))));
+      margin-inline: auto;
+    }
+
+    .masthead {
+      position: sticky;
+      top: var(--top-gap);
+      z-index: 3;
+      width: min(1480px, calc(100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right))));
+      min-height: var(--top-height);
+      margin: var(--top-gap) auto 0;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      background: linear-gradient(var(--sheen), transparent 80%), var(--glass);
+      box-shadow: var(--shadow);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
+    }
+    .controls, .brand { display: flex; align-items: center; flex: none; }
+    .brand {
+      gap: 8px;
+      color: var(--accent);
+      font-size: 30px;
+      font-weight: 600;
+    }
+    .brand-mark {
+      position: relative;
+      width: 48px;
+      height: 32px;
+      color: var(--accent);
+      background: radial-gradient(circle, currentColor 0 2.5px, transparent 3px);
+    }
+    .brand-mark::before, .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 7px 0;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      transform: rotate(-38deg);
+    }
+    .brand-mark::after { transform: rotate(38deg); }
+    .nav-group {
+      margin-inline-start: clamp(0px, 1.1vw, 18px);
+      padding: 4px;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      background: var(--sunken);
+    }
+    .nav-link {
+      display: block;
+      padding: 5px 11px;
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .nav-link:hover { background: var(--hover); }
+    .controls { margin-inline-start: auto; gap: 8px; }
+    .control {
+      width: 40px;
+      height: 40px;
+      padding: 0;
       display: grid;
       place-items: center;
-      padding: 40px 20px;
-      padding: max(40px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
-    }
-
-    main {
-      width: min(100%, 620px);
-    }
-
-    header {
-      margin-bottom: 28px;
-    }
-
-    h1 {
-      margin: 0 0 10px;
-      font-size: clamp(28px, 6vw, 40px);
-      line-height: 1.2;
-      letter-spacing: -0.035em;
-    }
-
-    header p {
-      margin: 0;
-      color: #52667d;
+      color: var(--ink-2);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      background: var(--raised);
       font-size: 16px;
-      line-height: 1.6;
+      font-weight: 650;
+      line-height: 1;
+    }
+    .control svg { display: block; }
+    .control:hover { color: var(--ink); border-color: var(--rule-2); background: var(--hover); }
+    .motion-symbol { width: 10px; height: 13px; border-inline: 3px solid currentColor; }
+    .control[data-paused="true"] .motion-symbol {
+      width: 0;
+      height: 0;
+      border: solid transparent;
+      border-width: 7px 0 7px 11px;
+      border-left-color: currentColor;
     }
 
-    nav {
+    main { flex: 1; display: flex; flex-direction: column; }
+    .hero {
+      flex: 1;
+      position: relative;
       display: grid;
-      gap: 14px;
-    }
-
-    .exam-link {
-      --accent: #245c96;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 28px;
+      grid-template-columns: minmax(0, .92fr) minmax(0, 1.2fr);
       align-items: center;
-      gap: 16px;
-      min-height: 80px;
-      padding: 22px 24px;
-      border: 1px solid #d3deeb;
-      border-left: 5px solid var(--accent);
-      border-radius: 24px;
-      color: inherit;
-      background: #fff;
-      text-decoration: none;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: #dbe9f8;
-      transition: background-color 150ms ease, border-color 150ms ease;
+      min-height: max(clamp(330px, 45svh, 620px), calc(100svh - 408px));
     }
-
-    .exam-link.architect {
-      --accent: #336c66;
-    }
-
-    .exam-link.professional {
-      --accent: #665399;
-    }
-
-    .exam-code {
-      display: block;
-      margin-bottom: 4px;
-      color: var(--accent);
-      font-size: 26px;
-      font-weight: 750;
+    .hero-copy { z-index: 1; padding-block: clamp(32px, 5svh, 72px); }
+    h1 {
+      width: fit-content;
+      font-size: clamp(66px, 7.4vw, 116px);
+      font-weight: 700;
       line-height: 1.2;
-      letter-spacing: -0.025em;
     }
-
-    .exam-name {
-      display: block;
+    h1 span { display: block; color: var(--accent); }
+    @supports (background-clip: text) {
+      h1 span { background: var(--title-gradient); background-clip: text; color: transparent; }
+    }
+    .hero-copy p { margin-block: 20px 24px; color: var(--ink-2); font-size: clamp(16px, 1.35vw, 19px); line-height: 1.55; }
+    .primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 46px;
+      padding: 10px 18px;
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      color: var(--on-primary);
+      background: var(--accent-solid);
       font-size: 16px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
+      font-weight: 500;
     }
-
-    .exam-level {
-      display: block;
-      margin-top: 4px;
-      color: #52667d;
-      font-size: 14px;
-      line-height: 1.5;
+    .primary:hover { filter: brightness(1.12); }
+    .plot {
+      position: relative;
+      align-self: stretch;
+      min-width: 0;
+      pointer-events: none;
     }
+    .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-    .chevron {
-      width: 28px;
-      height: 28px;
-      color: var(--accent);
+    .catalog { padding-block: 12px 48px; }
+    .catalog:last-of-type { padding-bottom: max(clamp(28px, 5svh, 76px), env(safe-area-inset-bottom)); }
+    .catalog-head { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); margin-bottom: 20px; }
+    h2 { font-size: clamp(20px, 2.25vw, 28px); line-height: 1.25; font-weight: 450; }
+    .total { order: 1; color: var(--ink-2); font: 12px/1.5 var(--mono); }
+    .exams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .exam-link {
+      --card-accent: var(--accent);
+      position: relative;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      background: linear-gradient(125deg, var(--sheen), transparent 70%), var(--surface);
+      transition: transform 160ms ease, border-color 160ms ease;
     }
-
-    .exam-link:focus-visible {
-      outline: 3px solid #245c96;
-      outline-offset: 4px;
+    .exam-link::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: clamp(18px, 1.8vw, 22px);
+      width: 38px;
+      height: 2px;
+      background: var(--card-accent);
     }
-
-    .exam-link:active {
-      background: #e6eef8;
+    .architect { --card-accent: var(--mesh-start); }
+    .professional { --card-accent: var(--ink-3); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .glyph {
+      color: var(--card-accent);
+      background: var(--hover);
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      font: 650 14px/1 var(--mono);
     }
-
+    .glyph svg { display: block; }
+    .layers {
+      width: 14px;
+      height: 14px;
+      transform: translateY(-2px) rotate(-30deg) skewX(30deg) scaleY(.78);
+      border: 1.5px solid currentColor;
+      box-shadow: -2px 3px 0 -1px var(--hover), -3px 4px 0 -1px currentColor;
+    }
+    .professional .layers {
+      box-shadow: -2px 3px 0 -1px var(--hover), -3px 4px 0 -1px currentColor,
+                  -4px 6px 0 -1px var(--hover), -5px 7px 0 -1px currentColor;
+    }
+    .exam-code { font: 600 clamp(23px, 2.2vw, 32px)/1.18 var(--mono); }
+    .exam-name { margin-block: 5px 17px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+    .card-meta {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 12px;
+      color: var(--ink-2);
+      font: 12px/1.5 var(--mono);
+    }
+    .level { color: var(--card-accent); }
     @media (hover: hover) {
-      .exam-link:hover {
-        border-color: var(--accent);
-        background: #f7faff;
-      }
+      .exam-link:hover { transform: translateY(-3px); border-color: var(--card-accent); }
     }
-
-    @media (max-width: 380px) {
-      body {
-        padding-left: max(16px, env(safe-area-inset-left));
-        padding-right: max(16px, env(safe-area-inset-right));
-      }
-
+    @media (max-width: 740px) {
+      .hero { display: flex; min-height: clamp(255px, 36svh, 350px); }
+      .hero-copy { padding-block: 30px; }
+      h1 { font-size: clamp(53px, 10vw, 75px); }
+      .hero-copy p { max-width: 22ch; margin-block: 12px 18px; }
+      .plot { position: absolute; inset: 0 calc(-1 * var(--gutter)) 0 30%; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 38%); }
+      .catalog { padding-top: 8px; }
+      .catalog-head { margin-bottom: 14px; }
+      .total { font-size: 11px; }
+      .exams { grid-template-columns: minmax(0, 1fr); gap: 16px; }
       .exam-link {
-        padding: 20px 18px;
-        gap: 10px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas: "icon code" "icon name" "icon meta";
+        align-items: center;
+        gap: 2px 14px;
+        padding: 16px;
       }
-
-      .exam-code {
-        font-size: 24px;
-      }
+      .card-head { display: contents; }
+      .glyph { grid-area: icon; }
+      .exam-code { grid-area: code; }
+      .exam-name { grid-area: name; margin: 0; font-size: 14px; }
+      .card-meta { grid-area: meta; justify-content: flex-start; gap: 4px 10px; margin-top: 3px; padding: 0; border: 0; }
     }
-
+    @media (max-width: 560px) {
+      .hero {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        grid-template-areas: "title plot" "intro intro" "action action";
+        column-gap: 4px;
+        align-content: center;
+        padding-block: 22px;
+      }
+      .hero-copy { display: contents; }
+      h1 { grid-area: title; font-size: clamp(39px, 11.5vw, 62px); }
+      .hero-copy p { grid-area: intro; max-width: none; margin-block: 10px 16px; }
+      .primary { grid-area: action; justify-self: start; }
+      .plot {
+        grid-area: plot;
+        position: relative;
+        inset: auto;
+        height: clamp(108px, 33vw, 175px);
+        margin-right: calc(-1 * var(--gutter));
+        mask-image: none;
+      }
+      .catalog-head { flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+      .catalog-head::after { display: none; }
+      .total { white-space: nowrap; }
+    }
+    @media (max-width: 640px) {
+      :root {
+        --gutter: 12px;
+        --top-gap: max(8px, env(safe-area-inset-top));
+        --top-height: 58px;
+      }
+      .masthead { gap: 8px; padding: 8px; }
+      .brand { gap: 6px; }
+      .nav-group { margin-inline-start: 0; }
+      .nav-link { padding-inline: 7px; font-size: 12px; }
+      .controls { gap: 4px; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .exam-link {
-        transition: none;
-      }
+      :root { scroll-behavior: auto; }
+      .exam-link { transition: none; }
+      .exam-link:hover { transform: none; }
+    }
+    @media (forced-colors: active) {
+      .coordinate-field, .plot, #motionSwitch { display: none; }
+      h1 span { background: none; color: CanvasText; }
+      .exam-link, .control, .primary { border-color: ButtonText; }
     }
   </style>
 </head>
 
-<body>
+<body id="top">
+  <div class="coordinate-field" aria-hidden="true"></div>
+  <header class="masthead">
+    <a class="brand" href="#top" aria-label="ANEST — back to top">
+      <span class="brand-mark" aria-hidden="true"></span>
+    </a>
+    <div class="controls">
+      <button class="control" type="button" id="motionSwitch" hidden aria-label="Pause motion">
+        <span class="motion-symbol" aria-hidden="true"></span>
+      </button>
+      <button class="control" type="button" id="themeSwitch" hidden aria-label="Switch to light theme">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
   <main>
-    <header>
-      <h1>Luyện thi Claude</h1>
-      <p>Chọn bộ câu hỏi để bắt đầu ôn luyện.</p>
-    </header>
+    <section class="hero wrap" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">Practice <span>Exams</span></h1>
+        <p>Choose a question bank to start practicing.</p>
+      </div>
+      <div class="plot" aria-hidden="true"><canvas id="fieldPlot"></canvas></div>
+    </section>
 
-    <nav aria-label="Chọn bộ luyện thi">
-      <a class="exam-link" href="./CCDV-F_trainer.html">
-        <span>
-          <span class="exam-code">CCDV-F</span>
-          <span class="exam-name">Claude Certified Developer</span>
-          <span class="exam-level">Foundations</span>
-        </span>
-        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <path d="m9 5 7 7-7 7" />
-        </svg>
-      </a>
+    <section class="catalog wrap" id="exams" aria-labelledby="catalog-title" tabindex="-1">
+      <div class="catalog-head">
+        <h2 id="catalog-title">Anthropic</h2>
+      </div>
+      <nav class="exams" aria-labelledby="catalog-title">
+        <a class="exam-link" href="./CCDV-P.html">
+          <div class="card-head" aria-hidden="true">
+            <span class="glyph">&lt;/&gt;</span>
+          </div>
+          <h3 class="exam-code">CCDV-P</h3>
+          <p class="exam-name">Claude Certified Developer</p>
+          <div class="card-meta"><span class="level">Professional</span><span>110 questions</span></div>
+        </a>
+        <a class="exam-link architect" href="./CCAR-F.html">
+          <div class="card-head" aria-hidden="true">
+            <span class="glyph"><span class="layers"></span></span>
+          </div>
+          <h3 class="exam-code">CCAR-F</h3>
+          <p class="exam-name">Claude Certified Architect</p>
+          <div class="card-meta"><span class="level">Foundations</span><span>338 questions</span></div>
+        </a>
+      </nav>
+    </section>
 
-      <a class="exam-link architect" href="./CCAR-F_trainer.html">
-        <span>
-          <span class="exam-code">CCAR-F</span>
-          <span class="exam-name">Claude Certified Architect</span>
-          <span class="exam-level">Foundations</span>
-        </span>
-        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <path d="m9 5 7 7-7 7" />
-        </svg>
-      </a>
-
-      <a class="exam-link professional" href="./CCAR-P_trainer.html">
-        <span>
-          <span class="exam-code">CCAR-P</span>
-          <span class="exam-name">Claude Certified Architect</span>
-          <span class="exam-level">Professional</span>
-        </span>
-        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <path d="m9 5 7 7-7 7" />
-        </svg>
-      </a>
-
-      <a class="exam-link" href="./GH-600_trainer.html">
-        <span>
-          <span class="exam-code">GH-600</span>
-          <span class="exam-name">Developing in Agentic AI Systems</span>
-          <span class="exam-level">Associate</span>
-        </span>
-        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <path d="m9 5 7 7-7 7" />
-        </svg>
-      </a>
-    </nav>
+    <section class="catalog wrap" id="microsoft" aria-labelledby="microsoft-title" tabindex="-1">
+      <div class="catalog-head">
+        <h2 id="microsoft-title">Microsoft</h2>
+      </div>
+      <nav class="exams" aria-labelledby="microsoft-title">
+        <a class="exam-link" href="./GH-600.html">
+          <div class="card-head" aria-hidden="true">
+            <span class="glyph"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.8"/><circle cx="4.5" cy="12.5" r="1.8"/><circle cx="11.5" cy="5.5" r="1.8"/><path d="M4.5 5.3v5.4M11.5 7.3c0 2.6-2.4 3.4-7 3.4"/></svg></span>
+          </div>
+          <h3 class="exam-code">GH-600</h3>
+          <p class="exam-name">Developing in Agentic AI Systems</p>
+          <div class="card-meta"><span class="level">Intermediate</span><span>98 questions</span></div>
+        </a>
+        <a class="exam-link architect" href="./AB-620.html">
+          <div class="card-head" aria-hidden="true">
+            <span class="glyph"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="4" width="11.6" height="8.5" rx="2.2"/><path d="M8 1.5v2.5M5.6 8.2h.01M10.4 8.2h.01M5.8 10.5h4.4"/></svg></span>
+          </div>
+          <h3 class="exam-code">AB-620</h3>
+          <p class="exam-name">Designing and Building Integrated AI Agent Solutions in Copilot Studio</p>
+          <div class="card-meta"><span class="level">Associate</span><span>113 questions</span></div>
+        </a>
+        <a class="exam-link architect" href="./AB-100.html" hidden>
+          <div class="card-head" aria-hidden="true">
+            <span class="glyph"><span class="layers"></span></span>
+          </div>
+          <h3 class="exam-code">AB-100</h3>
+          <p class="exam-name">Agentic AI Business Solutions Architect</p>
+          <div class="card-meta"><span class="level">Expert</span><span>123 questions</span></div>
+        </a>
+      </nav>
+    </section>
   </main>
+  <script>
+    // A parametric magnetic torus: the mesh is geometry, not an image or a video.
+    function mountFieldPlot() {
+      const canvas = document.getElementById("fieldPlot");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const tau = 2 * Math.PI;
+      const curves = [];
+      function surface(u, v) {
+        const cu = Math.cos(u), su = Math.sin(u), cv = Math.cos(v), sv = Math.sin(v);
+        const tube = .32 + .035 * Math.cos(3 * u);
+        const radius = 1 + tube * cv;
+        return { x: radius * cu, y: radius * su, z: tube * sv + .18 * Math.sin(2 * u),
+          nx: cv * cu, ny: cv * su, nz: sv };
+      }
+      function loop(samples, pointAt) {
+        return Array.from({ length: samples + 1 }, (_, i) => pointAt(tau * i / samples));
+      }
+      for (let i = 0; i < 48; i++) {
+        curves.push(loop(100, u => surface(u, 2 * u + tau * i / 48)));
+      }
+      for (let i = 0; i < 52; i++) {
+        curves.push(loop(32, v => surface(tau * i / 52, v)));
+      }
+
+      let width = 0, height = 0, scale = 1, density = 1, time = 0;
+      let meshInk, trackInk, nodeInk;
+      function refreshInk() {
+        const style = getComputedStyle(canvas);
+        meshInk = ctx.createLinearGradient(-scale, -scale * .4, scale, scale * .5);
+        meshInk.addColorStop(0, style.getPropertyValue("--mesh-start").trim());
+        meshInk.addColorStop(.5, style.getPropertyValue("--mesh-mid").trim());
+        nodeInk = style.getPropertyValue("--mesh-highlight").trim();
+        meshInk.addColorStop(1, nodeInk);
+        trackInk = style.getPropertyValue("--rule-2").trim();
+      }
+
+      function draw() {
+        if (!width || !height) return;
+        ctx.setTransform(density, 0, 0, density, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        ctx.translate(width * .51, height * .50);
+        const r = scale;
+
+        // Inclined reference orbits, with larger ticks every eighth division.
+        ctx.save();
+        ctx.rotate(-.29);
+        ctx.strokeStyle = trackInk;
+        ctx.lineWidth = .85;
+        ctx.globalAlpha = .72;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 1.60 * r, .89 * r, 0, 0, tau);
+        for (let i = 0; i < 96; i++) {
+          const a = tau * i / 96, x = 1.6 * r * Math.cos(a), y = .89 * r * Math.sin(a);
+          const length = i % 8 === 0 ? 6 : 2;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + length * Math.cos(a), y + length * Math.sin(a));
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = trackInk;
+        ctx.globalAlpha = .65;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 5]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 1.75 * r, .48 * r, .32, 0, tau);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const yaw = .4 + time * .095, pitch = .91 + .07 * Math.sin(time * .11), roll = -.32;
+        const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const cr = Math.cos(roll), sr = Math.sin(roll);
+        const front = new Path2D(), back = new Path2D();
+        for (const curve of curves) {
+          let lastX = 0, lastY = 0, lastPath = null;
+          for (let i = 0; i < curve.length; i++) {
+            const p = curve[i];
+            const x = cy * p.x - sy * p.y, y = sy * p.x + cy * p.y;
+            const projectedY = y * cp - p.z * sp;
+            const perspective = r / (1 - .09 * (y * sp + p.z * cp));
+            const screenX = (x * cr - projectedY * sr) * perspective;
+            const screenY = (x * sr + projectedY * cr) * perspective;
+            const normalZ = (sy * p.nx + cy * p.ny) * sp + p.nz * cp;
+            const path = normalZ > 0 ? front : back;
+            if (i > 0) {
+              if (lastPath !== path) path.moveTo(lastX, lastY);
+              path.lineTo(screenX, screenY);
+              lastPath = path;
+            }
+            lastX = screenX;
+            lastY = screenY;
+          }
+        }
+        ctx.strokeStyle = meshInk;
+        ctx.lineWidth = .7;
+        ctx.globalAlpha = .24;
+        ctx.stroke(back);
+        ctx.lineWidth = 2.5;
+        ctx.globalAlpha = .09;
+        ctx.stroke(front);
+        ctx.lineWidth = .9;
+        ctx.globalAlpha = .9;
+        ctx.stroke(front);
+
+        // Two tracers on the dashed orbit, not interactive controls.
+        ctx.rotate(.32);
+        ctx.fillStyle = nodeInk;
+        for (const offset of [0, Math.PI]) {
+          const a = time * .17 + offset + .45;
+          const x = 1.75 * r * Math.cos(a), y = .48 * r * Math.sin(a);
+          ctx.globalAlpha = .16;
+          ctx.beginPath(); ctx.arc(x, y, 6, 0, tau); ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.beginPath(); ctx.arc(x, y, 2.4, 0, tau); ctx.fill();
+        }
+        ctx.resetTransform();
+      }
+
+      function resize() {
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        density = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * density);
+        canvas.height = Math.round(height * density);
+        scale = Math.min(width / 3.65, height / 2.20);
+        refreshInk();
+        draw();
+      }
+
+      const motionButton = document.getElementById("motionSwitch");
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      let paused = false, inView = true, frame = 0, lastDraw = 0;
+      function animate(now) {
+        if (!lastDraw || now - lastDraw >= 1000 / 24) {
+          if (lastDraw) time += Math.min((now - lastDraw) / 1000, .15);
+          lastDraw = now;
+          draw();
+        }
+        frame = requestAnimationFrame(animate);
+      }
+      function syncMotion() {
+        cancelAnimationFrame(frame);
+        lastDraw = 0;
+        motionButton.hidden = reduced.matches;
+        motionButton.dataset.paused = String(paused);
+        const label = paused ? "Resume motion" : "Pause motion";
+        motionButton.setAttribute("aria-label", label);
+        motionButton.title = label;
+        if (!reduced.matches && !paused && inView && !document.hidden) frame = requestAnimationFrame(animate);
+      }
+      motionButton.addEventListener("click", () => { paused = !paused; syncMotion(); });
+      reduced.addEventListener("change", syncMotion);
+      document.addEventListener("visibilitychange", syncMotion);
+      new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; syncMotion(); }).observe(canvas);
+      new ResizeObserver(resize).observe(canvas.parentElement);
+      resize();
+      syncMotion();
+      return () => { refreshInk(); draw(); };
+    }
+
+    const repaintPlot = mountFieldPlot();
+    const toggle = document.getElementById("themeSwitch");
+    function updateThemeLabel() {
+      const action = document.documentElement.dataset.theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+      toggle.setAttribute("aria-label", action);
+      toggle.title = action;
+    }
+    toggle.hidden = false;
+    updateThemeLabel();
+    toggle.addEventListener("click", () => {
+      const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(theme);
+      updateThemeLabel();
+      repaintPlot?.();
+      try { localStorage.setItem(themeKey, theme); } catch { /* Session-only preference. */ }
+    });
+    function syncSharedTheme(theme) {
+      if ((theme !== "light" && theme !== "dark") || theme === document.documentElement.dataset.theme) return;
+      applyTheme(theme);
+      updateThemeLabel();
+      repaintPlot?.();
+    }
+    window.addEventListener("storage", ev => { if (ev.key === themeKey) syncSharedTheme(ev.newValue); });
+    window.addEventListener("pageshow", () => { syncSharedTheme(readStoredTheme()); });
+  </script>
 </body>
 
 </html>
