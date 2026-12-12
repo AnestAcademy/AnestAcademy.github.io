@@ -3212,7 +3212,8 @@
         const flagValid = r.flag === undefined || typeof r.flag === "boolean" || r.flag === 0 || r.flag === 1;
         const noteValid = r.note === undefined || typeof r.note === "string";
         const nValid = r.n === undefined || (Number.isInteger(r.n) && r.n >= 0);
-        if (strict && !(doneValid && okValid && flagValid && noteValid && nValid)) throw new Error("bad_fields");
+        const revealedValid = r.revealed === undefined || typeof r.revealed === "boolean";
+        if (strict && !(doneValid && okValid && flagValid && noteValid && nValid && revealedValid)) throw new Error("bad_fields");
 
         const answerValid = r.a == null || isValidAnswer(q, r.a);
         if (strict && !answerValid) throw new Error("bad_answer");
@@ -3223,6 +3224,7 @@
         if (strict && r.ok !== undefined && r.ok !== ok) throw new Error("bad_verdict");
         out[id] = {
           a, done, ok,
+          ...(done && q.dragAnswer && r.revealed === true ? { revealed: true } : {}),
           flag: flagValid && r.flag ? 1 : 0,
           note: typeof r.note === "string" ? r.note : "",
           n: Number.isInteger(r.n) && r.n >= 0 ? r.n : 0
@@ -3564,16 +3566,19 @@
 
     function recordHTML(q) {
       const r = rec(q.id), a = ansOf(q);
+      const showSolution = r.done && q.dragAnswer && (r.revealed === true || r.ok === null);
+      const shownAnswers = showSolution ? q.blanks.map(blank => blank.a) : a;
+      const outcome = showSolution ? null : r.ok;
       const tags = [`<span class="tag">${esc(t("topicN", q.topic))}</span>`,
       `<span class="tag">${esc(t("qN", q.n))}</span>`, typeTag(q)];
-      if (r.done && r.ok === true) tags.push(`<span class="tag ok">${t("verdictOk")}</span>`);
-      if (r.done && r.ok === false) tags.push(`<span class="tag bad">${t("verdictBad")}</span>`);
+      if (r.done && outcome === true) tags.push(`<span class="tag ok">${t("verdictOk")}</span>`);
+      if (r.done && outcome === false) tags.push(`<span class="tag bad">${t("verdictBad")}</span>`);
       tags.push(`<button class="flagbtn" data-act="flag" aria-pressed="${!!r.flag}"
       title="${esc(r.flag ? t("unflag") : t("flag"))}" aria-label="${esc(r.flag ? t("unflag") : t("flag"))}">${ICON.flag}</button>`);
 
       const n = answeredCount(q, a), total = totalParts(q);
-      const verdict = r.ok === true ? `<span class="verdict ok">${t("verdictOk")}</span>`
-        : r.ok === false ? `<span class="verdict bad">${t("verdictBad")}</span>`
+      const verdict = outcome === true ? `<span class="verdict ok">${t("verdictOk")}</span>`
+        : outcome === false ? `<span class="verdict bad">${t("verdictBad")}</span>`
           : `<span class="note">${t("verdictNone")}</span>`;
       const bar = r.done
         ? `<button class="btn" data-act="again">${t("again")}</button>${verdict}`
@@ -3584,7 +3589,7 @@
       return `<article class="rec ${S.cur === q.id ? "cur" : ""}" id="rec-${q.id}" data-id="${q.id}" data-done="${r.done ? 1 : 0}">
     <div class="rechead"><span class="idx">${pad2(q.idx)}</span><div class="tags">${tags.join("")}</div></div>
     ${promptHTML(q)}
-    <div class="qbody">${bodyHTML(q, a, r.done, "ans")}</div>
+    <div class="qbody">${bodyHTML(q, shownAnswers, r.done, "ans")}</div>
     <div class="bar">${bar}</div>
     ${revealHTML(q, "")}
   </article>`;
@@ -3822,6 +3827,8 @@
     function checkRecord(id, revealOnly) {
       const q = BY_ID[id], r = rec(id), a = ansOf(q);
       r.done = 1;
+      if (q.dragAnswer && revealOnly) r.revealed = true;
+      else delete r.revealed;
       r.ok = (revealOnly && answeredCount(q, a) === 0) ? null : isCorrect(q, a);
       r.n = (r.n || 0) + 1;
       save(); refreshRecord(id); renderRail(); renderAside();
@@ -3911,7 +3918,13 @@
         const ok = filled && isCorrect(q, given);
         if (ok) correct++;
         const r = rec(q.id);
-        if (filled) { r.a = JSON.parse(JSON.stringify(given)); r.done = 1; r.ok = ok; r.n = (r.n || 0) + 1; }
+        if (filled) {
+          r.a = JSON.parse(JSON.stringify(given));
+          r.done = 1;
+          r.ok = ok;
+          r.n = (r.n || 0) + 1;
+          delete r.revealed;
+        }
         if (e.flags[i]) r.flag = 1;
         return { q, given, ok };
       });
@@ -4198,6 +4211,7 @@
         case "again": {
           if (!id) break;
           const r = rec(id); r.a = blankAnswer(BY_ID[id]); r.done = 0; r.ok = null;
+          delete r.revealed;
           save(); refreshRecord(id, '[data-act="check"]'); renderRail(); renderAside(); break;
         }
         case "flag": {
