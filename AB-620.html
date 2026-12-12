@@ -3198,7 +3198,7 @@
         if (strict && r.ok !== undefined && r.ok !== ok) throw new Error("bad_verdict");
         out[id] = {
           a, done, ok,
-          ...(done && q.dragAnswer && r.revealed === true ? { revealed: true } : {}),
+          ...(done && q.type === "dropdown" && r.revealed === true ? { revealed: true } : {}),
           flag: flagValid && r.flag ? 1 : 0,
           note: typeof r.note === "string" ? r.note : "",
           n: Number.isInteger(r.n) && r.n >= 0 ? r.n : 0
@@ -3540,7 +3540,7 @@
 
     function recordHTML(q) {
       const r = rec(q.id), a = ansOf(q);
-      const showSolution = r.done && q.dragAnswer && (r.revealed === true || r.ok === null);
+      const showSolution = r.done && q.type === "dropdown" && (r.revealed === true || r.ok === null);
       const shownAnswers = showSolution ? q.blanks.map(blank => blank.a) : a;
       const outcome = showSolution ? null : r.ok;
       const tags = [`<span class="tag">${esc(t("topicN", q.topic))}</span>`,
@@ -3801,7 +3801,7 @@
     function checkRecord(id, revealOnly) {
       const q = BY_ID[id], r = rec(id), a = ansOf(q);
       r.done = 1;
-      if (q.dragAnswer && revealOnly) r.revealed = true;
+      if (q.type === "dropdown" && revealOnly) r.revealed = true;
       else delete r.revealed;
       r.ok = (revealOnly && answeredCount(q, a) === 0) ? null : isCorrect(q, a);
       r.n = (r.n || 0) + 1;
