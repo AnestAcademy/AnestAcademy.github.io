@@ -114,6 +114,17 @@
       background: var(--canvas);
       -webkit-font-smoothing: antialiased;
     }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: calc(var(--top-gap) + 16px);
+      z-index: 2;
+      pointer-events: none;
+      background: var(--canvas);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--top-gap) + 6px), transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--top-gap) + 6px), transparent 100%);
+    }
     /* One continuous coordinate field behind the header, hero and catalogue. */
     .coordinate-field {
       position: absolute;
