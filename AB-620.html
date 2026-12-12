@@ -3119,7 +3119,7 @@
     }
 
     /* ---------- khối giải thích ---------- */
-    function revealHTML(q, verdict, extra) {
+    function revealHTML(q, verdict, showStamp = true) {
       const e = q.explain || {};
       const two = !!(e.key && e.elim && e.elim.length);
       let secs = "";
@@ -3128,7 +3128,7 @@
         secs += `<div><h4 class="sech">${t("secElim")}</h4><ul class="elim">${e.elim.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
       if (e.text) secs += `<div class="explanation-text"><h4 class="sech">${t("secExp")}</h4><p class="prose">${e.text}</p></div>`;
       const conf = q.conf ? `<span class="conf ${q.conf.toLowerCase()}">${t("conf" + q.conf.toUpperCase())}</span>` : "";
-      const details = (secs || q.cite || extra) ? `<details class="answer-details">
+      const details = (secs || q.cite) ? `<details class="answer-details">
     <summary class="btn sm answer-details-toggle">
       <span class="details-show">${t("showDetails")}</span>
       <span class="details-hide">${t("hideDetails")}</span>
@@ -3137,10 +3137,9 @@
     <div class="answer-details-body">
       ${secs ? `<div class="revgrid ${two ? "two" : ""}">${secs}</div>` : ""}
       ${q.cite ? `<p class="cite">${t("source")}: ${q.cite}</p>` : ""}
-      ${extra || ""}
     </div>
   </details>` : "";
-      const top = `${stampHTML(q)}${verdict || ""}${conf}`;
+      const top = `${showStamp ? stampHTML(q) : ""}${verdict || ""}${conf}`;
       return `<div class="rev">
     ${top ? `<div class="revtop">${top}</div>` : ""}
     ${details}
@@ -3566,7 +3565,7 @@
     ${promptHTML(q)}
     <div class="qbody">${bodyHTML(q, shownAnswers, r.done, "ans")}</div>
     <div class="bar">${bar}</div>
-    ${revealHTML(q, "")}
+    ${revealHTML(q, "", !showSolution)}
   </article>`;
     }
 
