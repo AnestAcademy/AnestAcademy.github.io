@@ -1117,11 +1117,88 @@
 
     .gh-scenario {
       margin: 0 0 14px;
-      padding: 12px 16px;
       border: 1px solid var(--rule);
       border-inline-start: 4px solid var(--accent-border);
       border-radius: 12px;
       background: var(--raised);
+      overflow: hidden;
+    }
+
+    .gh-scenario-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 16px;
+      border: 0;
+      background: transparent;
+      text-align: start;
+      cursor: pointer;
+      user-select: none;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.35;
+      transition: background-color 0.16s ease;
+    }
+
+    .gh-scenario-toggle:hover {
+      background: var(--hover);
+    }
+
+    .gh-scenario-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      border-radius: 10px;
+    }
+
+    .gh-scenario-toggle svg {
+      width: 15px;
+      height: 15px;
+      flex: none;
+      color: var(--ink-2);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gh-scenario[data-open="1"] > .gh-scenario-toggle svg {
+      transform: rotate(180deg);
+    }
+
+    .gh-scenario-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .gh-scenario[data-open="1"] > .gh-scenario-panel {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .gh-scenario-content {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .gh-scenario-inner {
+      padding: 2px 16px 14px;
+      transform: translateY(-4px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gh-scenario[data-open="1"] > .gh-scenario-panel .gh-scenario-inner {
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gh-scenario-toggle,
+      .gh-scenario-toggle svg,
+      .gh-scenario-panel,
+      .gh-scenario-inner {
+        transition: none;
+      }
     }
 
     .gh-scenario .lbl {
@@ -1157,7 +1234,7 @@
       border: 1px solid var(--rule);
       border-radius: 12px;
       background: var(--sunken);
-      font: 14px/1.6 var(--mono);
+      font: 12px/1.6 var(--mono);
       tab-size: 2;
       scrollbar-color: var(--thumb) transparent;
       scrollbar-width: thin;
@@ -1301,6 +1378,11 @@
       padding-block: 0;
       white-space: nowrap;
       overflow: hidden;
+    }
+
+    .gh-code .gh-drop.is-empty,
+    .gh-code .gh-drop.is-empty .gh-slot-number {
+      color: #228e00;
     }
 
     .gh-drag-board[data-gh-drag-id="gh600-16692"] .gh-drop-group,
@@ -1730,8 +1812,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 16px;
+      margin-bottom: 16px;
     }
 
     .stamp {
@@ -1924,13 +2006,24 @@
       align-items: end;
     }
 
+    .grid2 .lbl {
+      color: inherit;
+      font-weight: 600;
+    }
+
     .fldw {
       display: grid;
-      gap: 4px;
+      gap: 8px;
       min-width: 0;
     }
 
+    .fldw input,
+    .fldw select {
+      border-color: var(--rule);
+    }
+
     .exam-scope {
+      container-type: inline-size;
       grid-column: 1 / -1;
       min-width: 0;
       margin: 0;
@@ -1946,8 +2039,20 @@
 
     .scope-options {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
-      gap: 4px 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0px 32px;
+    }
+
+    @container (max-width: 540px) {
+      .scope-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @container (max-width: 350px) {
+      .scope-options {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     .scope-choice {
@@ -1967,7 +2072,14 @@
       accent-color: var(--accent-solid);
     }
 
+    .scope-choice > span:not(.count) {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
     .scope-choice .count {
+      flex: none;
       margin-inline-start: auto;
       color: var(--ink-3);
       font: 12px var(--mono);
@@ -2705,6 +2817,19 @@
 
       .rev {
         display: block !important;
+      }
+
+      .gh-scenario-panel {
+        grid-template-rows: 1fr !important;
+        opacity: 1 !important;
+      }
+
+      .gh-scenario-inner {
+        transform: none !important;
+      }
+
+      .gh-scenario-toggle svg {
+        display: none;
       }
     }
   </style>
@@ -3529,6 +3654,8 @@
       return "";
     }
 
+    const scenarioClosed = new Set();
+
     function promptHTML(q) {
       const imgTag = image =>
         `<img class="qimg" data-img-key="${esc(image.key)}" src="${esc(DATA.assets?.[image.key] || "")}" alt="${esc(image.alt)}" loading="lazy" data-zoom>`;
@@ -3552,9 +3679,17 @@
         }
         if (rest) blocks.push(`<p class="stem">${rest}</p>`);
         unplaced.forEach(image => blocks.push(imgTag(image)));
-        scenario = `<div class="gh-scenario">
-    <div class="lbl">${t("scenario")}</div>
-    ${blocks.join("")}
+        const isOpen = !scenarioClosed.has(q.id);
+        scenario = `<div class="gh-scenario" data-scenario-id="${q.id}" data-open="${isOpen ? 1 : 0}">
+    <button type="button" class="gh-scenario-toggle" data-scenario-toggle="${q.id}" aria-expanded="${isOpen}">
+      <span>${t("scenario")}</span>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg>
+    </button>
+    <div class="gh-scenario-panel"${isOpen ? "" : " inert"}>
+      <div class="gh-scenario-content">
+        <div class="gh-scenario-inner">${blocks.join("")}</div>
+      </div>
+    </div>
   </div>`;
       } else {
         tailImgs = imgs.map(imgTag).join("");
@@ -3564,8 +3699,7 @@
 
     function recordHTML(q) {
       const r = rec(q.id), a = ansOf(q);
-      const tags = [`<span class="tag">${esc(t("topicN", q.topic))}</span>`,
-      `<span class="tag">${esc(t("qN", q.n))}</span>`, typeTag(q)];
+      const tags = [`<span class="tag">${esc(t("topicN", q.topic))}</span>`, typeTag(q)];
       if (r.done && r.ok === true) tags.push(`<span class="tag ok">${t("verdictOk")}</span>`);
       if (r.done && r.ok === false) tags.push(`<span class="tag bad">${t("verdictBad")}</span>`);
       tags.push(`<button class="flagbtn" data-act="flag" aria-pressed="${!!r.flag}"
@@ -4020,7 +4154,7 @@
         const answer = filled ? blank.opts[value]?.en : null;
         const slotAria = hasSlotLabels && blank.label?.en ? strip(blank.label.en) : t("dragSlot", slot + 1);
         return `<span class="gh-drop-group" ${done ? `data-right="${value === blank.a ? 1 : 0}"` : ""}>
-      <button type="button" class="gh-drop" data-gh-slot="${slot}" ${done ? "disabled" : ""}
+      <button type="button" class="gh-drop${filled ? "" : " is-empty"}" data-gh-slot="${slot}" ${done ? "disabled" : ""}
         aria-label="${esc(slotAria)}${answer ? " " + answer : ""}">${q.code ? slotNumber(slot) : ""}${answer || t("dragEmpty")}</button>${filled && !done
             ? `<button type="button" class="gh-drop-clear" data-gh-clear="${slot}" aria-label="${esc(t("dragClear", slot + 1))}">×</button>` : ""}</span>`;
       };
@@ -4126,6 +4260,21 @@
     document.addEventListener("click", ev => {
       if (useDragButton(ev)) return;
       if (ev.target.matches("[data-zoom]")) { zoom(ev.target.src); return; }
+      const scenBtn = ev.target.closest("[data-scenario-toggle]");
+      if (scenBtn) {
+        const box = scenBtn.closest(".gh-scenario");
+        const id = scenBtn.dataset.scenarioToggle;
+        if (box && id) {
+          const nextOpen = box.dataset.open !== "1";
+          box.dataset.open = nextOpen ? "1" : "0";
+          scenBtn.setAttribute("aria-expanded", String(nextOpen));
+          const panel = box.querySelector(".gh-scenario-panel");
+          if (panel) panel.inert = !nextOpen;
+          if (nextOpen) scenarioClosed.delete(id);
+          else scenarioClosed.add(id);
+        }
+        return;
+      }
       // <select> và <input> do bộ lắng nghe "change" lo. Nếu để lọt vào đây, việc vẽ lại bản
       // ghi sẽ thay thế chính phần tử đang tương tác.
       if (ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT") return;

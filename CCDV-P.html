@@ -1117,11 +1117,88 @@
 
     .gh-scenario {
       margin: 0 0 14px;
-      padding: 12px 16px;
       border: 1px solid var(--rule);
       border-inline-start: 4px solid var(--accent-border);
       border-radius: 12px;
       background: var(--raised);
+      overflow: hidden;
+    }
+
+    .gh-scenario-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 16px;
+      border: 0;
+      background: transparent;
+      text-align: start;
+      cursor: pointer;
+      user-select: none;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.35;
+      transition: background-color 0.16s ease;
+    }
+
+    .gh-scenario-toggle:hover {
+      background: var(--hover);
+    }
+
+    .gh-scenario-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      border-radius: 10px;
+    }
+
+    .gh-scenario-toggle svg {
+      width: 15px;
+      height: 15px;
+      flex: none;
+      color: var(--ink-2);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gh-scenario[data-open="1"] > .gh-scenario-toggle svg {
+      transform: rotate(180deg);
+    }
+
+    .gh-scenario-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .gh-scenario[data-open="1"] > .gh-scenario-panel {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .gh-scenario-content {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .gh-scenario-inner {
+      padding: 2px 16px 14px;
+      transform: translateY(-4px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gh-scenario[data-open="1"] > .gh-scenario-panel .gh-scenario-inner {
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gh-scenario-toggle,
+      .gh-scenario-toggle svg,
+      .gh-scenario-panel,
+      .gh-scenario-inner {
+        transition: none;
+      }
     }
 
     .gh-scenario .lbl {
@@ -1157,7 +1234,7 @@
       border: 1px solid var(--rule);
       border-radius: 12px;
       background: var(--sunken);
-      font: 14px/1.6 var(--mono);
+      font: 12px/1.6 var(--mono);
       tab-size: 2;
       scrollbar-color: var(--thumb) transparent;
       scrollbar-width: thin;
@@ -1730,8 +1807,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 16px;
+      margin-bottom: 16px;
     }
 
     .stamp {
@@ -1924,13 +2001,24 @@
       align-items: end;
     }
 
+    .grid2 .lbl {
+      color: inherit;
+      font-weight: 600;
+    }
+
     .fldw {
       display: grid;
-      gap: 4px;
+      gap: 8px;
       min-width: 0;
     }
 
+    .fldw input,
+    .fldw select {
+      border-color: var(--rule);
+    }
+
     .exam-scope {
+      container-type: inline-size;
       grid-column: 1 / -1;
       min-width: 0;
       margin: 0;
@@ -1946,8 +2034,20 @@
 
     .scope-options {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
-      gap: 4px 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0px 32px;
+    }
+
+    @container (max-width: 540px) {
+      .scope-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @container (max-width: 350px) {
+      .scope-options {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     .scope-choice {
@@ -1967,7 +2067,14 @@
       accent-color: var(--accent-solid);
     }
 
+    .scope-choice > span:not(.count) {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
     .scope-choice .count {
+      flex: none;
       margin-inline-start: auto;
       color: var(--ink-3);
       font: 12px var(--mono);
@@ -2705,6 +2812,19 @@
 
       .rev {
         display: block !important;
+      }
+
+      .gh-scenario-panel {
+        grid-template-rows: 1fr !important;
+        opacity: 1 !important;
+      }
+
+      .gh-scenario-inner {
+        transform: none !important;
+      }
+
+      .gh-scenario-toggle svg {
+        display: none;
       }
     }
   </style>
@@ -3529,6 +3649,8 @@
       return "";
     }
 
+    const scenarioClosed = new Set();
+
     function promptHTML(q) {
       const imgTag = image =>
         `<img class="qimg" data-img-key="${esc(image.key)}" src="${esc(DATA.assets?.[image.key] || "")}" alt="${esc(image.alt)}" loading="lazy" data-zoom>`;
@@ -3552,9 +3674,17 @@
         }
         if (rest) blocks.push(`<p class="stem">${rest}</p>`);
         unplaced.forEach(image => blocks.push(imgTag(image)));
-        scenario = `<div class="gh-scenario">
-    <div class="lbl">${t("scenario")}</div>
-    ${blocks.join("")}
+        const isOpen = !scenarioClosed.has(q.id);
+        scenario = `<div class="gh-scenario" data-scenario-id="${q.id}" data-open="${isOpen ? 1 : 0}">
+    <button type="button" class="gh-scenario-toggle" data-scenario-toggle="${q.id}" aria-expanded="${isOpen}">
+      <span>${t("scenario")}</span>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg>
+    </button>
+    <div class="gh-scenario-panel"${isOpen ? "" : " inert"}>
+      <div class="gh-scenario-content">
+        <div class="gh-scenario-inner">${blocks.join("")}</div>
+      </div>
+    </div>
   </div>`;
       } else {
         tailImgs = imgs.map(imgTag).join("");
@@ -3564,8 +3694,7 @@
 
     function recordHTML(q) {
       const r = rec(q.id), a = ansOf(q);
-      const tags = [`<span class="tag">${esc(t("topicN", q.topic))}</span>`,
-      `<span class="tag">${esc(t("qN", q.n))}</span>`, typeTag(q)];
+      const tags = [`<span class="tag">${esc(t("topicN", q.topic))}</span>`, typeTag(q)];
       if (r.done && r.ok === true) tags.push(`<span class="tag ok">${t("verdictOk")}</span>`);
       if (r.done && r.ok === false) tags.push(`<span class="tag bad">${t("verdictBad")}</span>`);
       tags.push(`<button class="flagbtn" data-act="flag" aria-pressed="${!!r.flag}"
@@ -3922,494 +4051,4 @@
       const rawPct = total ? (correct / total) * 100 : 0;
       const pctText = scorePctText(correct, total);
       const passed = isPass(correct, total);
-      e.result = { detail, correct, wrong: total - correct - blank, blank, pct: +pctText, rawPct, pctText, passed, secs };
-      e.phase = "result"; S.mode = "exam"; S.reviewWrongOnly = false;
-      S.history.push({ at: new Date(ended).toISOString(), pct: +pctText, c: correct, t: total, secs, scope });
-      save(); renderAll(); window.scrollTo({ top: 0 });
-    }
-
-    /* ---------- hộp thoại ---------- */
-    function dialog(title, body, confirmLabel, onYes, danger) {
-      const ov = document.createElement("div");
-      ov.className = "ov";
-      ov.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(body)}</p>
-    <div class="act"><button class="btn" data-no>${esc(t("cancel"))}</button>
-    ${confirmLabel ? `<button class="btn ${danger ? "danger" : "solid"}" data-yes>${esc(confirmLabel)}</button>` : ""}</div></div>`;
-      document.body.appendChild(ov);
-      ov.addEventListener("click", ev => {
-        if (ev.target === ov || ev.target.hasAttribute("data-no")) ov.remove();
-        if (ev.target.hasAttribute("data-yes")) { ov.remove(); onYes && onYes(); }
-      });
-      (ov.querySelector("[data-yes]") || ov.querySelector("[data-no]")).focus();
-      return ov;
-    }
-    function helpDialog() {
-      const rows = [["A–E", t("kPick")], ["Enter", t("kCheck")], ["F", t("kFlag")], ["← →", t("kNav")], ["?", t("kHelp")], ["Esc", t("kEsc")]];
-      const ov = document.createElement("div");
-      ov.className = "ov";
-      ov.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>${esc(t("keysTitle"))}</h3>
-    <div class="keys" style="margin-bottom:16px">${rows.map(([k, d]) => `<div class="keyrow"><kbd>${esc(k)}</kbd><span>${esc(d)}</span></div>`).join("")}</div>
-    <div class="act"><button class="btn" data-no>${esc(t("close"))}</button></div></div>`;
-      document.body.appendChild(ov);
-      ov.addEventListener("click", ev => { if (ev.target === ov || ev.target.hasAttribute("data-no")) ov.remove(); });
-      ov.querySelector("[data-no]").focus();
-    }
-    function zoom(src) {
-      const ov = document.createElement("div");
-      ov.className = "ov zoom";
-      ov.innerHTML = `<img src="${src}" alt="">`;
-      ov.addEventListener("click", () => ov.remove());
-      document.body.appendChild(ov);
-    }
-    let toastTimer = null;
-    function toast(msg) {
-      $$(".toast").forEach(n => n.remove());
-      const n = document.createElement("div");
-      n.className = "toast"; n.textContent = msg; n.setAttribute("role", "status");
-      document.body.appendChild(n);
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => n.remove(), 2800);
-    }
-
-    /* ---------- xuất / nhập ---------- */
-    function exportData() {
-      const blob = new Blob([JSON.stringify({
-        v: 2, code: DATA.meta.code, exportedAt: new Date().toISOString(),
-        p: S.p, history: S.history
-      }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${DATA.meta.code.toLowerCase()}-progress-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click(); URL.revokeObjectURL(a.href); toast(t("exported"));
-    }
-    function importData(file) {
-      const fr = new FileReader();
-      fr.onload = () => {
-        let parsed;
-        try {
-          parsed = parseImportPayload(JSON.parse(fr.result));
-        } catch (err) {
-          toast(err && err.kind === "code" ? t("wrongCode", err.got, DATA.meta.code) : t("badFile"));
-          return;
-        }
-        const prevP = S.p, prevH = S.history;
-        try {
-          S.p = parsed.p;
-          S.history = parsed.history;
-          renderAll();
-          save();
-          toast(t("imported"));
-        } catch (err) {
-          S.p = prevP;
-          S.history = prevH;
-          try { renderAll(); } catch (_) { }
-          toast(t("badFile"));
-        }
-      };
-      fr.onerror = () => toast(t("badFile"));
-      fr.readAsText(file);
-    }
-
-    /* ============================================================
-       SỰ KIỆN
-       ============================================================ */
-    function dragBoardHTML(q, answers, done, action) {
-      const slotNumber = slot => `<span class="gh-slot-number" aria-hidden="true">[${slot + 1}]</span>`;
-      const hasSlotLabels = !q.code && q.blanks.some(blank => blank.label?.en && !/^Step\s+\d+$/i.test(blank.label.en.trim()));
-      const renderSlot = (blank, slot) => {
-        const value = answers?.[slot], filled = value != null;
-        const answer = filled ? blank.opts[value]?.en : null;
-        const slotAria = hasSlotLabels && blank.label?.en ? strip(blank.label.en) : t("dragSlot", slot + 1);
-        return `<span class="gh-drop-group" ${done ? `data-right="${value === blank.a ? 1 : 0}"` : ""}>
-      <button type="button" class="gh-drop" data-gh-slot="${slot}" ${done ? "disabled" : ""}
-        aria-label="${esc(slotAria)}${answer ? " " + answer : ""}">${q.code ? slotNumber(slot) : ""}${answer || t("dragEmpty")}</button>${filled && !done
-            ? `<button type="button" class="gh-drop-clear" data-gh-clear="${slot}" aria-label="${esc(t("dragClear", slot + 1))}">×</button>` : ""}</span>`;
-      };
-      const slots = q.code ? codeFrameHTML(q, renderSlot) : `<ol class="gh-sequence-slots${hasSlotLabels ? " gh-labeled-slots" : ""}" aria-label="${t("dragSequence")}">
-    ${q.blanks.map((blank, slot) => hasSlotLabels
-          ? `<li><div class="gh-slot-label">${slotNumber(slot)}<span>${tx(blank.label)}</span></div>${renderSlot(blank, slot)}</li>`
-          : `<li>${slotNumber(slot)}${renderSlot(blank, slot)}</li>`).join("")}
-  </ol>`;
-      const bank = q.dragAnswer.map((option, index) => `<li>
-    <button type="button" class="gh-bank-option" data-gh-option="${index}" draggable="${!done}" aria-pressed="false" ${done ? "disabled" : ""}>${ICON.grip}<span class="gh-bank-text">${option}</span></button>
-  </li>`).join("");
-      return `<div class="gh-code-frame gh-drag-board${q.code ? "" : " gh-drag-sequence"}" data-gh-drag-id="${q.id}" data-gh-action="${action || ""}">
-    <ul class="gh-drag-bank" aria-label="${t("dragOptions")}">${bank}</ul>${slots}
-  </div>`;
-    }
-
-    const GH_DRAG_TYPE = "application/x-gh600-answer";
-
-    function selectDragOption(board, selected) {
-      board.querySelectorAll("[data-gh-option]").forEach(option =>
-        option.setAttribute("aria-pressed", String(option === selected)));
-    }
-
-    function selectedDragOption(board) {
-      return board.querySelector('[data-gh-option][aria-pressed="true"]');
-    }
-
-    function putDragAnswer(board, slot, choice) {
-      const exam = board.dataset.ghAction === "eans", paper = S.exam;
-      if (exam && (paper?.phase !== "run" || submitIfExpired() || paper.list[paper.pos]?.id !== board.dataset.ghDragId)) return;
-      const q = exam ? paper.list[paper.pos] : BY_ID[board.dataset.ghDragId];
-      const blank = q?.blanks[slot];
-      if (!blank) return;
-      const option = choice === null ? null : blank.opts.findIndex(item => item.en === q.dragAnswer[choice]);
-      if (option === -1) return;
-      if (!exam && rec(q.id).done) return;
-      const answers = exam ? (paper.answers[paper.pos] ||= blankAnswer(q)) : ansOf(q);
-      applyAnswer(q, answers, { dataset: { i: slot }, value: option === null ? "" : String(option) });
-      save();
-      const focus = `[data-gh-slot="${slot}"]`;
-      if (exam) {
-        renderMain(); renderAside();
-        $("#view").querySelector(focus)?.focus({ preventScroll: true });
-      } else {
-        refreshRecord(q.id, focus);
-      }
-    }
-
-    function useDragButton(event) {
-      const button = event.target.closest(".gh-drag-board button");
-      if (!button) return false;
-      if (button.disabled) return true;
-      const board = button.closest(".gh-drag-board");
-      if (button.dataset.ghOption !== undefined) {
-        selectDragOption(board, button.getAttribute("aria-pressed") === "true" ? null : button);
-      } else if (button.dataset.ghClear !== undefined) {
-        putDragAnswer(board, +button.dataset.ghClear, null);
-      } else if (button.dataset.ghSlot !== undefined) {
-        const slot = +button.dataset.ghSlot, option = selectedDragOption(board);
-        if (option) putDragAnswer(board, slot, +option.dataset.ghOption);
-        else board.querySelector('[data-gh-option]')?.focus();
-      }
-      return true;
-    }
-
-    document.addEventListener("dragstart", event => {
-      const option = event.target.closest("[data-gh-option]"), transfer = event.dataTransfer;
-      if (!option || option.disabled || !transfer) return;
-      selectDragOption(option.closest(".gh-drag-board"), option);
-      transfer.setData(GH_DRAG_TYPE, option.dataset.ghOption);
-      transfer.effectAllowed = "copy";
-    });
-
-    document.addEventListener("dragover", event => {
-      const slot = event.target.closest(".gh-drag-board [data-gh-slot]");
-      if (!slot || slot.disabled || !event.dataTransfer?.types.includes(GH_DRAG_TYPE)) return;
-      if (!selectedDragOption(slot.closest(".gh-drag-board"))) return;
-      event.preventDefault();
-      event.dataTransfer.dropEffect = "copy";
-      slot.closest(".gh-drop-group").classList.add("gh-drag-over");
-    });
-
-    document.addEventListener("dragleave", event => {
-      const slot = event.target.closest("[data-gh-slot]");
-      if (slot && !slot.contains(event.relatedTarget)) slot.closest(".gh-drop-group").classList.remove("gh-drag-over");
-    });
-
-    document.addEventListener("drop", event => {
-      const slot = event.target.closest(".gh-drag-board [data-gh-slot]");
-      if (!slot || slot.disabled || !event.dataTransfer?.types.includes(GH_DRAG_TYPE)) return;
-      event.preventDefault();
-      const board = slot.closest(".gh-drag-board"), option = selectedDragOption(board);
-      if (option) putDragAnswer(board, +slot.dataset.ghSlot, +option.dataset.ghOption);
-    });
-
-    document.addEventListener("dragend", event => {
-      const board = event.target.closest(".gh-drag-board");
-      if (!board) return;
-      selectDragOption(board, null);
-      board.querySelectorAll(".gh-drag-over").forEach(slot => slot.classList.remove("gh-drag-over"));
-    });
-
-    document.addEventListener("click", ev => {
-      if (useDragButton(ev)) return;
-      if (ev.target.matches("[data-zoom]")) { zoom(ev.target.src); return; }
-      // <select> và <input> do bộ lắng nghe "change" lo. Nếu để lọt vào đây, việc vẽ lại bản
-      // ghi sẽ thay thế chính phần tử đang tương tác.
-      if (ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT") return;
-      const el = ev.target.closest("[data-mode],[data-lang],[data-f-key],[data-act],[data-jump],[data-go]");
-      if (!el) return;
-
-      if (el.dataset.mode) { setMode(el.dataset.mode); return; }
-      if (el.dataset.lang) { L = el.dataset.lang; save(); renderAll(); return; }
-      if (el.dataset.fKey) {
-        S.f[el.dataset.fKey] = el.dataset.v;
-        if (S.cur && !matchesStudyFilters(BY_ID[S.cur])) S.cur = null;
-        renderRail(); renderMain();
-        syncPalCur();
-        if (window.innerWidth < 900) {
-          document.body.classList.remove("rail-open");
-          $("#railToggle").setAttribute("aria-expanded", "false");
-        }
-        return;
-      }
-      if (el.dataset.jump) {
-        const id = el.dataset.jump;
-        let n = S.mode === "study" ? document.getElementById("rec-" + id) : null;
-        S.cur = id;
-        if (!n) {
-          if (S.mode !== "study") S.mode = "study";
-          S.f = { topic: "all", status: "all", type: "all" };
-          renderAll();
-          n = document.getElementById("rec-" + id);
-        } else {
-          $$(".rec.cur").forEach(x => x.classList.remove("cur"));
-          n.classList.add("cur");
-          syncPalCur();
-        }
-        if (window.innerWidth < 900) {
-          document.body.classList.remove("rail-open");
-          $("#railToggle").setAttribute("aria-expanded", "false");
-        }
-        if (n) n.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-          block: "start"
-        });
-        return;
-      }
-      if (S.mode === "exam" && submitIfExpired()) return;
-      if (el.dataset.go !== undefined && S.exam && S.exam.phase === "run") {
-        S.exam.pos = +el.dataset.go; save(); renderMain(); renderAside(); window.scrollTo({ top: 0 }); return;
-      }
-
-      const recEl = el.closest(".rec"), id = recEl && recEl.dataset.id, act = el.dataset.act;
-      switch (act) {
-        case "palette":
-          S.paletteOpen = !S.paletteOpen;
-          el.setAttribute("aria-expanded", String(S.paletteOpen));
-          syncPalScroll();
-          break;
-        case "ans": {
-          if (!id) break;
-          const q = BY_ID[id], r = rec(id);
-          if (r.done) break;
-          const a = ansOf(q);
-          if (q.type === "mcq" && q.answer.length === 1 && a[0] === el.dataset.k) el.dataset.was = "1";
-          applyAnswer(q, a, el);
-          save();
-          refreshRecord(id, q.type === "mcq" ? `[data-act="ans"][data-k="${el.dataset.k}"]`
-            : `[data-act="ans"][data-i="${el.dataset.i}"]`);
-          break;
-        }
-        case "check": if (id) checkRecord(id, false); break;
-        case "reveal": if (id) checkRecord(id, true); break;
-        case "again": {
-          if (!id) break;
-          const r = rec(id); r.a = blankAnswer(BY_ID[id]); r.done = 0; r.ok = null;
-          save(); refreshRecord(id, '[data-act="check"]'); renderRail(); renderAside(); break;
-        }
-        case "flag": {
-          if (!id) break;
-          const r = rec(id); r.flag = r.flag ? 0 : 1;
-          save(); refreshRecord(id, '.flagbtn'); renderRail(); renderAside(); break;
-        }
-        case "start": startExam(); break;
-        case "resume": S.exam.phase = "run"; renderAll(); break;
-        case "discard": if (S.exam) clearInterval(S.exam.timer);
-          S.exam = { phase: "setup", cfg: (S.exam && S.exam.cfg) || defaultExam().cfg }; save(); renderAll(); break;
-        case "eans": {
-          const e = S.exam, q = e.list[e.pos];
-          const a = e.answers[e.pos] || (e.answers[e.pos] = blankAnswer(q));
-          if (q.type === "mcq" && q.answer.length === 1 && a[0] === el.dataset.k) el.dataset.was = "1";
-          applyAnswer(q, a, el);
-          save(); renderMain(); renderAside(); break;
-        }
-        case "eprev": S.exam.pos = Math.max(0, S.exam.pos - 1); save(); renderMain(); renderAside(); window.scrollTo({ top: 0 }); break;
-        case "enext": S.exam.pos = Math.min(S.exam.list.length - 1, S.exam.pos + 1); save(); renderMain(); renderAside(); window.scrollTo({ top: 0 }); break;
-        case "eflag": S.exam.flags[S.exam.pos] = !S.exam.flags[S.exam.pos]; save(); renderMain(); renderAside(); break;
-        case "esubmit": {
-          const e = S.exam;
-          const incomplete = e.list.filter((q, i) => !isComplete(q, e.answers[i])).length;
-          const prompt = incomplete ? t("confirmSubmitD", incomplete) : t("confirmSubmitD0");
-          dialog(t("confirmSubmitT"), prompt, t("confirm"), gradeExam).dataset.examSubmit = "";
-          break;
-        }
-        case "newexam": if (S.exam) clearInterval(S.exam.timer);
-          S.exam = { phase: "setup", cfg: (S.exam && S.exam.cfg) || defaultExam().cfg }; save(); renderAll(); window.scrollTo({ top: 0 }); break;
-        case "togglewrong": S.reviewWrongOnly = !S.reviewWrongOnly; renderMain(); break;
-      }
-    });
-
-    document.addEventListener("input", ev => {
-      const el = ev.target;
-      if (el.dataset.cfg && S.exam) {
-        S.exam.cfg[el.dataset.cfg] = el.value;
-        if (el.tagName === "INPUT") {
-          const info = $("#poolInfo"), n = examPool(S.exam.cfg).length;
-          if (info) info.textContent = n ? t("poolInfo", n, Math.max(1, Math.min(+S.exam.cfg.count || 1, n))) : t("notEnough");
-        } else {
-          renderMain();
-        }
-      }
-    });
-    document.addEventListener("change", ev => {
-      const el = ev.target;
-      if (S.exam && (el.dataset.examAll !== undefined || el.dataset.examTopic !== undefined)) {
-        const cfg = S.exam.cfg;
-        if (el.dataset.examAll !== undefined) {
-          cfg.topic = el.checked ? "all" : [];
-        } else {
-          const selected = new Set(examTopics(cfg));
-          const number = Number(el.dataset.examTopic);
-          if (el.checked) selected.add(number);
-          else selected.delete(number);
-          cfg.topic = TOPICS.filter(n => selected.has(n));
-        }
-        const selector = el.dataset.examAll !== undefined ? "[data-exam-all]"
-          : `[data-exam-topic="${el.dataset.examTopic}"]`;
-        renderMain();
-        document.querySelector(selector)?.focus();
-        return;
-      }
-
-      if (el.dataset.cfg && S.exam) {
-        const key = el.dataset.cfg;
-        if (el.tagName === "INPUT") {
-          const n = examPool(S.exam.cfg).length;
-          const clamped = key === "count"
-            ? Math.max(1, Math.min(+el.value || 1, Math.max(1, n)))
-            : Math.max(0, +el.value || 0);
-          S.exam.cfg[key] = clamped;
-          el.value = clamped;
-          const info = $("#poolInfo");
-          if (info) info.textContent = n ? t("poolInfo", n, Math.max(1, Math.min(+S.exam.cfg.count || 1, n))) : t("notEnough");
-        } else {
-          S.exam.cfg[key] = el.value;
-          renderMain();
-        }
-        return;
-      }
-      if (el.dataset.act === "ans") {
-        const r = el.closest(".rec"), q = BY_ID[r.dataset.id];
-        if (rec(q.id).done) return;
-        applyAnswer(q, ansOf(q), el);
-        const sel = el.dataset.v
-          ? `[data-act="ans"][data-i="${el.dataset.i}"][data-v="${el.dataset.v}"]`
-          : `[data-act="ans"][data-i="${el.dataset.i}"]`;
-        save(); refreshRecord(q.id, sel); return;
-      }
-      if (el.dataset.act === "eans") {
-        if (S.exam?.phase !== "run" || submitIfExpired()) return;
-        const e = S.exam, q = e.list[e.pos];
-        const a = e.answers[e.pos] || (e.answers[e.pos] = blankAnswer(q));
-        applyAnswer(q, a, el); save(); renderMain(); renderAside();
-        if (el.type === "radio")
-          $("#view").querySelector(`[data-act="eans"][data-i="${el.dataset.i}"][data-v="${el.dataset.v}"]`)?.focus({ preventScroll: true });
-        return;
-      }
-      if (el.id === "fileIn" && el.files && el.files[0]) { importData(el.files[0]); el.value = ""; }
-    });
-
-    function syncPalCur() {
-      $$("#studyPalette .pd").forEach(b => b.classList.toggle("is-cur", b.dataset.jump === S.cur));
-    }
-
-    window.addEventListener("resize", syncPalScroll);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) syncExamTimer();
-    });
-
-    document.addEventListener("focusin", ev => {
-      const r = ev.target.closest && ev.target.closest(".rec");
-      if (r && r.dataset.id && r.dataset.id !== S.cur) {
-        const prev = S.cur ? document.getElementById("rec-" + S.cur) : null;
-        if (prev) prev.classList.remove("cur");
-        S.cur = r.dataset.id; r.classList.add("cur");
-        syncPalCur();
-      }
-    });
-
-    const THEME_KEY = "examtrainer.theme";
-    $("#themeBtn").addEventListener("click", () => {
-      const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-      document.documentElement.dataset.theme = next;
-      try { localStorage.setItem(THEME_KEY, next); } catch (e) { }
-      save();
-    });
-    window.addEventListener("storage", ev => {
-      if (ev.key === THEME_KEY && (ev.newValue === "light" || ev.newValue === "dark"))
-        document.documentElement.dataset.theme = ev.newValue;
-    });
-    window.addEventListener("pageshow", () => {
-      try {
-        const shared = localStorage.getItem(THEME_KEY);
-        if (shared === "light" || shared === "dark") document.documentElement.dataset.theme = shared;
-      } catch (e) { }
-    });
-    $("#helpBtn").addEventListener("click", helpDialog);
-    $("#railToggle").addEventListener("click", e => {
-      e.currentTarget.setAttribute("aria-expanded", document.body.classList.toggle("rail-open"));
-    });
-    $("#btnExport").addEventListener("click", exportData);
-    $("#btnImport").addEventListener("click", () => $("#fileIn").click());
-    $("#btnReset").addEventListener("click", () =>
-      dialog(t("resetT"), t("resetD"), t("del"), () => {
-        S.p = {}; S.history = []; S.cur = null;
-        if (S.exam) clearInterval(S.exam.timer);
-        S.exam = defaultExam();
-        store.clear(); save(); renderAll(); toast(t("del"));
-      }, true));
-
-    document.addEventListener("keydown", ev => {
-      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      const tag = (ev.target.tagName || "").toLowerCase();
-      const typing = tag === "input" || tag === "textarea" || tag === "select";
-      if (ev.key === "Escape") { $$(".ov").forEach(n => n.remove()); if (typing) ev.target.blur(); return; }
-      if (typing || ev.target.isContentEditable) return;
-      if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest?.("button, summary, a[href]")) return;
-      if (ev.key === "?") { ev.preventDefault(); helpDialog(); return; }
-      if (document.querySelector(".ov")) return;
-
-      const e = S.exam, inExam = S.mode === "exam" && e && e.phase === "run";
-      if (inExam) {
-        if (submitIfExpired()) return;
-        if (ev.key === "ArrowLeft" && e.pos > 0) { e.pos--; save(); renderMain(); renderAside(); window.scrollTo({ top: 0 }); return; }
-        if (ev.key === "ArrowRight" && e.pos < e.list.length - 1) { e.pos++; save(); renderMain(); renderAside(); window.scrollTo({ top: 0 }); return; }
-        if (/^[a-fA-F]$/.test(ev.key) && ev.key.toLowerCase() !== "f") {
-          const b = document.querySelector(`[data-act="eans"][data-dk="${ev.key.toUpperCase()}"]`);
-          if (b) b.click(); return;
-        }
-        if (ev.key.toLowerCase() === "f") { e.flags[e.pos] = !e.flags[e.pos]; save(); renderMain(); renderAside(); return; }
-        return;
-      }
-      if (S.mode === "study" && S.cur) {
-        const node = document.getElementById("rec-" + S.cur);
-        if (!node) return;
-        if (/^[a-fA-F]$/.test(ev.key) && ev.key.toLowerCase() !== "f") {
-          const b = node.querySelector(`[data-act="ans"][data-dk="${ev.key.toUpperCase()}"]`);
-          if (b) b.click(); return;
-        }
-        if (ev.key === "Enter") {
-          const b = node.querySelector('[data-act="check"]:not([disabled])') || node.querySelector('[data-act="reveal"]');
-          if (b) { ev.preventDefault(); b.click(); }
-          return;
-        }
-        if (ev.key.toLowerCase() === "f") { const b = node.querySelector('[data-act="flag"]'); if (b) b.click(); return; }
-        if (ev.key === "ArrowDown" || ev.key === "ArrowRight") { ev.preventDefault(); stepRecord(1); return; }
-        if (ev.key === "ArrowUp" || ev.key === "ArrowLeft") { ev.preventDefault(); stepRecord(-1); return; }
-      }
-    });
-    function stepRecord(d) {
-      const list = $$(".rec");
-      const i = list.findIndex(n => n.dataset.id === S.cur);
-      const next = list[Math.max(0, Math.min(list.length - 1, i + d))];
-      if (next) {
-        const b = next.querySelector('.opt, .ynb input:not(:disabled), select:not(:disabled), .gh-bank-option:not(:disabled), .gh-drop:not(:disabled), [data-act="again"], .flagbtn');
-        if (b) b.focus();
-        next.scrollIntoView({ block: "nearest" });
-      }
-    }
-
-    /* ---------- khởi động ---------- */
-    $("#markCode").textContent = DATA.meta.code;
-    $$("[data-icon]").forEach(el => el.outerHTML = ICON[el.dataset.icon]);
-    load();
-    syncExamTimer();
-    renderAll();
-
-  </script>
-</body>
-
-</html>
+... [truncated for diff preview]
