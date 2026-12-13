@@ -794,6 +794,10 @@
       border-radius: 10px;
     }
 
+    .btn:is([data-act="eprev"], [data-act="enext"], [data-act="esubmit"]) {
+      min-width: 112px;
+    }
+
     /* Session rail */
     .kv {
       display: flex;
@@ -4030,8 +4034,8 @@
     <div class="bar">
       <button class="btn" data-act="eprev" ${e.pos ? "" : "disabled"}>← ${t("prev")}</button>
       <button class="btn" data-act="enext" ${e.pos < e.list.length - 1 ? "" : "disabled"}>${t("next")} →</button>
-      <button class="btn" data-act="eflag">${e.flags[e.pos] ? t("unflag") : t("flag")}</button>
       <span class="grow"></span>
+      <button class="btn" data-act="eflag">${e.flags[e.pos] ? t("unflag") : t("flag")}</button>
       <button class="btn solid" data-act="esubmit">${t("submit")}</button>
     </div>
   </article>`;

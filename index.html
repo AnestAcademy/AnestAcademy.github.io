@@ -256,7 +256,7 @@
     .hero-copy { z-index: 1; padding-block: clamp(32px, 5svh, 72px); }
     h1 {
       width: fit-content;
-      font-size: clamp(66px, 7.4vw, 116px);
+      font-size: 120px;
       font-weight: 700;
       line-height: 1.2;
     }
@@ -286,12 +286,19 @@
       min-width: 0;
       pointer-events: none;
     }
-    .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .plot canvas {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: calc(100% + 2 * var(--plot-bleed, 0px));
+      transform: translateY(-50%);
+    }
 
     .catalog { padding-block: 12px 48px; }
     .catalog:last-of-type { padding-bottom: max(clamp(28px, 5svh, 76px), env(safe-area-inset-bottom)); }
     .catalog-head { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); margin-bottom: 20px; }
-    h2 { font-size: clamp(20px, 2.25vw, 28px); line-height: 1.25; font-weight: 450; }
+    h2 { font-size: clamp(20px, 2.25vw, 24px); line-height: 1.25; font-weight: 450; }
     .total { order: 1; color: var(--ink-2); font: 12px/1.5 var(--mono); }
     .exams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .exam-link {
@@ -360,12 +367,13 @@
       .exam-link:hover { transform: translateY(-3px); border-color: var(--card-accent); }
     }
     @media (max-width: 740px) {
-      .hero { display: flex; min-height: clamp(255px, 36svh, 350px); }
-      .hero-copy { padding-block: 30px; }
+      .hero { display: flex; min-height: 400px; }
+      .hero-copy { padding-block: 42px; }
       h1 { font-size: clamp(53px, 10vw, 75px); }
       .hero-copy p { max-width: 22ch; margin-block: 12px 18px; }
-      .plot { position: absolute; inset: 0 calc(-1 * var(--gutter)) 0 30%; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 38%); }
-      .catalog { padding-top: 8px; }
+      .plot { position: absolute; inset: 0 calc(-1 * var(--gutter)) 0 30%; }
+      .plot canvas { mask-image: linear-gradient(90deg, transparent, #000 38%); }
+      .catalog { padding-top: 8px; padding-bottom: 30px;}
       .catalog-head { margin-bottom: 14px; }
       .total { font-size: 11px; }
       .exams { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -390,10 +398,10 @@
         grid-template-areas: "title plot" "intro intro" "action action";
         column-gap: 4px;
         align-content: center;
-        padding-block: 22px;
+        padding-block: 34px;
       }
       .hero-copy { display: contents; }
-      h1 { grid-area: title; font-size: clamp(39px, 11.5vw, 62px); }
+      h1 { grid-area: title; font-size: clamp(32px, 10.5vw, 62px);}
       .hero-copy p { grid-area: intro; max-width: none; margin-block: 10px 16px; }
       .primary { grid-area: action; justify-self: start; }
       .plot {
@@ -401,9 +409,10 @@
         position: relative;
         inset: auto;
         height: clamp(108px, 33vw, 175px);
+        margin-block: var(--plot-bleed, 0px);
         margin-right: calc(-1 * var(--gutter));
-        mask-image: none;
       }
+      .plot canvas { mask-image: none; }
       .catalog-head { flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
       .catalog-head::after { display: none; }
       .total { white-space: nowrap; }
@@ -518,6 +527,7 @@
     // A parametric magnetic torus: the mesh is geometry, not an image or a video.
     function mountFieldPlot() {
       const canvas = document.getElementById("fieldPlot");
+      const plot = canvas.parentElement;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
@@ -635,12 +645,15 @@
       }
 
       function resize() {
-        width = canvas.clientWidth;
-        height = canvas.clientHeight;
+        width = plot.clientWidth;
+        const layoutHeight = plot.clientHeight;
+        scale = Math.min(width / 3.65, layoutHeight / 2.20);
+        // Expand the canvas for the full rotation without changing the drawing scale.
+        height = Math.max(layoutHeight, Math.ceil(scale * 2.85));
+        plot.style.setProperty("--plot-bleed", (height - layoutHeight) / 2 + "px");
         density = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(width * density);
         canvas.height = Math.round(height * density);
-        scale = Math.min(width / 3.65, height / 2.20);
         refreshInk();
         draw();
       }
@@ -670,7 +683,7 @@
       reduced.addEventListener("change", syncMotion);
       document.addEventListener("visibilitychange", syncMotion);
       new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; syncMotion(); }).observe(canvas);
-      new ResizeObserver(resize).observe(canvas.parentElement);
+      new ResizeObserver(resize).observe(plot);
       resize();
       syncMotion();
       return () => { refreshInk(); draw(); };
