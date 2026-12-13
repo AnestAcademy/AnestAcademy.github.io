@@ -3750,7 +3750,9 @@
         mins: duration / 60,
         topic: settings.topic == null || settings.topic === "all" ? "all" : examTopics(settings),
         shuffle: settings.shuffle === "no" ? "no" : "yes",
-        source: ["wrong", "flag", ...TYPES].includes(settings.source) ? settings.source : "all"
+        source: settings.source == null || settings.source === "all" ? "all"
+          : Array.isArray(settings.source) ? examSources(settings)
+          : SOURCES.includes(settings.source) ? [settings.source] : "all"
       };
       return { phase: "run", list, order, answers, flags, pos, started, duration, cfg, timer: null };
     }
@@ -4102,12 +4104,41 @@
     </label>`).join("")}</div>
   </fieldset>`;
     }
+    const SOURCES = ["wrong", "flag", ...TYPES];
+    function matchesExamSource(q, src) {
+      if (src === "wrong") return S.p[q.id]?.ok === false;
+      if (src === "flag") return !!S.p[q.id]?.flag;
+      return typeOf(q) === src;
+    }
+    function examSources(cfg) {
+      const chosen = cfg.source == null || cfg.source === "all" ? SOURCES
+        : Array.isArray(cfg.source) ? cfg.source : [cfg.source];
+      return SOURCES.filter(s => chosen.includes(s));
+    }
+    function examSourceHTML(cfg) {
+      const selected = examSources(cfg);
+      const all = selected.length === SOURCES.length;
+      const inTopics = ALL.filter(q => examTopics(cfg).includes(q.topic));
+      const items = [
+        ["wrong", t("srcWrong")], ["flag", t("srcFlag")],
+        ...TYPES.map(type => [type, t(TYPE_INFO[type].label)])
+      ];
+      return `<fieldset class="exam-scope"><legend class="lbl">${t("fSource")}</legend>
+    <label class="scope-choice"><input type="checkbox" data-exam-source-all ${all ? "checked" : ""}>
+      <span>${t("srcAll")}</span><span class="count">${inTopics.length}</span></label>
+    <div class="scope-options">${items.map(([v, lab]) => `<label class="scope-choice">
+      <input type="checkbox" data-exam-source="${v}" ${selected.includes(v) ? "checked" : ""}>
+      <span>${esc(lab)}</span><span class="count">${inTopics.filter(q => matchesExamSource(q, v)).length}</span>
+    </label>`).join("")}</div>
+  </fieldset>`;
+    }
     function examPool(cfg) {
       const selected = examTopics(cfg);
       let p = ALL.filter(q => selected.includes(q.topic));
-      if (cfg.source === "wrong") p = p.filter(q => { const r = S.p[q.id]; return r && r.ok === false; });
-      if (cfg.source === "flag") p = p.filter(q => { const r = S.p[q.id]; return r && r.flag; });
-      if (TYPES.includes(cfg.source)) p = p.filter(q => typeOf(q) === cfg.source);
+      const sources = examSources(cfg);
+      if (sources.length < SOURCES.length) {
+        p = p.filter(q => sources.some(src => matchesExamSource(q, src)));
+      }
       return p;
     }
     function viewExam() {
@@ -4125,10 +4156,6 @@
       if (!S.exam) S.exam = defaultExam();
       const cfg = S.exam.cfg;
       const n = examPool(cfg).length;
-      const sources = [
-        ["all", t("srcAll")], ["wrong", t("srcWrong")], ["flag", t("srcFlag")],
-        ...TYPES.map(type => [type, t(TYPE_INFO[type].label)])
-      ];
       const resume = S.exam && S.exam.phase === "run";
       const drawn = n ? Math.max(1, Math.min(+cfg.count || 1, n)) : 0;
       return `<header class="head"><div><h2>${t("examSetup")}</h2><p>${t("examLead")}</p></div></header>
@@ -4137,7 +4164,7 @@
      <button class="btn danger" data-act="discard">${t("discard")}</button></div></div>` : ""}
   <div class="panel">
     <div class="grid2">
-      ${selectHTML(t("fSource"), cfg.source, { key: "source", items: sources })}
+      ${examSourceHTML(cfg)}
       ${examScopeHTML(cfg)}
       <label class="fldw"><span class="lbl">${t("fCount")}</span>
         <input class="fld" type="number" data-cfg="count" min="1" max="${Math.max(1, n)}" value="${drawn || 1}"></label>
@@ -4706,6 +4733,24 @@
     });
     document.addEventListener("change", ev => {
       const el = ev.target;
+      if (S.exam && (el.dataset.examSourceAll !== undefined || el.dataset.examSource !== undefined)) {
+        const cfg = S.exam.cfg;
+        if (el.dataset.examSourceAll !== undefined) {
+          cfg.source = el.checked ? "all" : [];
+        } else {
+          const selected = new Set(examSources(cfg));
+          const value = el.dataset.examSource;
+          if (el.checked) selected.add(value);
+          else selected.delete(value);
+          cfg.source = SOURCES.filter(s => selected.has(s));
+        }
+        const selector = el.dataset.examSourceAll !== undefined ? "[data-exam-source-all]"
+          : `[data-exam-source="${el.dataset.examSource}"]`;
+        renderMain();
+        document.querySelector(selector)?.focus();
+        return;
+      }
+
       if (S.exam && (el.dataset.examAll !== undefined || el.dataset.examTopic !== undefined)) {
         const cfg = S.exam.cfg;
         if (el.dataset.examAll !== undefined) {
