@@ -4179,10 +4179,8 @@
     function examRun() {
       const e = S.exam, q = e.list[e.pos];
       const a = e.answers[e.pos] || (e.answers[e.pos] = blankAnswer(q));
-      const left = secondsLeft(e);
       return `<header class="head">
       <div><h2>${t("examRun")}</h2><p>${t("qPos", e.pos + 1, e.list.length)}</p></div>
-      <div class="r"><span class="lbl">${t("timeLeft")}</span><div class="timer" id="timerHead">${left === null ? "∞" : clock(left)}</div></div>
     </header>
   <article class="rec" data-done="0">
     <div class="rechead"><span class="idx">${pad2(e.pos + 1)}</span>
