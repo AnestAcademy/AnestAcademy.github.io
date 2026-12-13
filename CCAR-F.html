@@ -379,7 +379,9 @@
     }
 
     #themeBtn,
-    #helpBtn {
+    #helpBtn,
+    #railToggle,
+    #progressToggle {
       width: 40px;
       height: 40px;
     }
@@ -393,9 +395,17 @@
     .railtoggle {
       display: none;
       border-radius: 10px;
+      font-size: 20px;
     }
 
-    .railtoggle[aria-expanded="true"] {
+    .progress-toggle,
+    .drawer-close,
+    .drawer-backdrop {
+      display: none;
+    }
+
+    .railtoggle[aria-expanded="true"],
+    .progress-toggle[aria-expanded="true"] {
       color: var(--accent);
       border-color: var(--accent-border);
       background: var(--accent-soft);
@@ -1425,7 +1435,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 8px;
+      padding: 6px 8px;
       border: 0;
       background: transparent;
       text-align: start;
@@ -1478,7 +1488,7 @@
 
     .gh-sequence-slots .gh-drop-group {
       width: 100%;
-      min-height: 48px;
+      min-height: 36px;
     }
 
     .gh-sequence-slots .gh-drop {
@@ -1999,6 +2009,10 @@
     }
 
     /* Mock exam, result tables, and dialogs */
+    #poolInfo {
+      margin: 16px 0;
+    }
+
     .panel>[data-act="start"] {
       min-width: 100px;
     }
@@ -2095,10 +2109,6 @@
 
     .timer.low {
       color: var(--bad);
-    }
-
-    .palette-toggle {
-      display: none;
     }
 
     .pal {
@@ -2429,15 +2439,46 @@
 
     @media screen and (max-width: 899px) {
       .top {
+        display: grid;
+        grid-template-columns: auto 40px minmax(0, 1fr) 40px auto;
+        grid-template-areas: "mark filter modes progress tools";
         gap: 8px;
       }
 
+      .mark {
+        grid-area: mark;
+      }
+
       .top>.seg {
+        grid-area: modes;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         margin-left: 0;
       }
 
+      .top>.seg button {
+        min-width: 0;
+        padding: 0 2px;
+        font-size: 12px;
+      }
+
       .railtoggle {
+        grid-area: filter;
         display: grid;
+      }
+
+      .progress-toggle {
+        grid-area: progress;
+        display: grid;
+      }
+
+      .top .right {
+        grid-area: tools;
+        justify-self: end;
+      }
+
+      .top>.grow {
+        display: none;
       }
 
       .app {
@@ -2453,32 +2494,100 @@
 
       .rail,
       .aside {
-        position: static;
+        position: fixed;
+        z-index: 70;
+        width: min(320px, calc(100% - 40px));
+        max-height: 100dvh;
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.26s;
       }
 
-      body:not(.rail-open) .rail {
-        display: none;
+      .rail {
+        inset: 0 auto 0 0;
+        transform: translateX(-100%);
+      }
+
+      .aside {
+        inset: 0 0 0 auto;
+        transform: translateX(100%);
+      }
+
+      .drawer-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 65;
+        background: rgb(5 6 13 / .65);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.26s ease, visibility 0s linear 0.26s;
+      }
+
+      body[data-drawer] {
+        overflow: hidden;
+      }
+
+      body[data-drawer="filters"] .rail,
+      body[data-drawer="progress"] .aside,
+      body[data-drawer] .drawer-backdrop {
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
+      }
+
+      body[data-drawer="filters"] .rail,
+      body[data-drawer="progress"] .aside {
+        transform: translateX(0);
+      }
+
+      body[data-drawer] .drawer-backdrop {
+        opacity: 1;
+      }
+
+      .rail-in,
+      .aside-in {
+        height: 100%;
+        max-height: none;
+        padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)) 16px;
       }
 
       .rail-in {
-        max-height: none;
-        overflow: visible;
-        padding: 16px;
+        border-radius: 0 16px 16px 0;
       }
 
-      .rail .stack,
-      .rail-in>.stack.has-scroll {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-        overflow: visible;
-        padding-inline-end: 0;
+      .aside-in {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--rule);
+        border-radius: 16px 0 0 16px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
       }
 
-      .rail .blk+.blk {
-        padding-top: 0;
-        border: 0;
+      .rail-in>.stack,
+      .aside-in>.stack {
+        overscroll-behavior: contain;
+      }
+
+      .drawer-close {
+        display: grid;
+        align-self: flex-end;
+        margin-bottom: 8px;
+      }
+
+      .aside-in>.drawer-close {
+        align-self: flex-start;
       }
 
       .aside .stack {
+        min-height: 0;
+        overflow-y: auto;
+        padding-inline-end: 4px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--thumb) transparent;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
       }
@@ -2488,42 +2597,9 @@
         grid-column: 1 / -1;
       }
 
-      .palette-box > .lbl {
-        display: none;
-      }
-
-      .palette-toggle {
-        grid-column: 1 / -1;
-        width: 100%;
-        min-height: 44px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 16px;
-        border: 1px solid var(--rule);
-        border-radius: 16px;
-        color: var(--ink-2);
-        background: var(--surface);
-        font-weight: 650;
-      }
-
-      .palette-toggle::after {
-        content: "";
-        width: 7px;
-        height: 7px;
-        margin-inline-end: 4px;
-        border: solid currentColor;
-        border-width: 0 2px 2px 0;
-        transform: rotate(45deg);
-      }
-
-      .palette-toggle[aria-expanded="true"]::after {
-        transform: rotate(225deg);
-      }
-
-      .palette-toggle[aria-expanded="false"] ~ .aside-progress,
-      .palette-toggle[aria-expanded="false"] ~ .palette-box {
-        display: none;
+      .aside .pal {
+        max-height: none;
+        overflow: visible;
       }
 
       .aside-progress {
@@ -2557,28 +2633,20 @@
       .gh-drag-board[data-gh-drag-id] {
         grid-template-columns: minmax(0, 1fr);
       }
-    }
 
-    @media screen and (max-width: 640px) {
-      .qimg[data-img-key="gh-600-38.webp"],
-      .qimg[data-img-key="gh-600-56.webp"] {
-        width: 100%;
-      }
       :root {
         --top: 112px;
         --top-gap: 8px;
-        --gutter: 12px;
       }
 
       .top {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        grid-template-areas: "mark tools" "filter modes";
-        gap: 6px 8px;
+        grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 40px;
+        grid-template-areas: "mark mark tools tools" "filter modes modes progress";
+        gap: 6px;
+        padding-inline: 10px;
       }
 
       .mark {
-        grid-area: mark;
         gap: 6px;
       }
 
@@ -2592,32 +2660,22 @@
         inset: 5px 0;
       }
 
-      .railtoggle {
-        grid-area: filter;
-        align-self: stretch;
-        height: auto;
-      }
-
-      .top>.seg {
-        grid-area: modes;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-
-      .top>.seg button {
-        min-width: 0;
-        padding: 0 2px;
-        font-size: 12px;
-      }
-
       .top .right {
-        grid-area: tools;
-        justify-self: end;
-        gap: 4px;
+        gap: 6px;
+      }
+    }
+
+    @media screen and (max-width: 640px) {
+      .qimg[data-img-key="gh-600-38.webp"],
+      .qimg[data-img-key="gh-600-56.webp"] {
+        width: 100%;
+      }
+      :root {
+        --gutter: 12px;
       }
 
-      .top>.grow {
-        display: none;
+      .app {
+        margin-top: 12px;
       }
 
       .rail .blk+.blk {
@@ -2638,6 +2696,7 @@
 
       .head {
         align-items: center;
+        padding: 12px;
       }
 
       .head h2 {
@@ -2645,6 +2704,7 @@
       }
 
       .head p {
+        margin-top: 6px;
         font-size: 14px;
       }
 
@@ -2657,16 +2717,49 @@
         font-size: 18px;
       }
 
+      .sheet {
+        gap: 12px;
+      }
+
+      .rec,
+      .panel,
+      .empty {
+        padding: 12px;
+      }
+
+      .rechead {
+        margin-bottom: 12px;
+      }
+
       .stem {
         font-size: 14px;
+      }
+
+      .qbody {
+        margin-top: 10px;
+      }
+
+      .rev {
+        margin-top: 12px;
+        padding-top: 12px;
+      }
+
+      .gh-scenario {
+        margin-bottom: 10px;
+      }
+
+      .gh-scenario-inner {
+        padding: 2px 12px 8px;
       }
 
       .tags {
         gap: 4px;
       }
 
-      .flagbtn {
-        width: 35px;
+      .idx {
+        width: 30px;
+        min-width: 0;
+        padding-inline: 0;
       }
 
       .opt {
@@ -2684,6 +2777,10 @@
       .ynr {
         min-width: 78px;
         min-height: 36px;
+      }
+
+      .bar {
+        margin-top: 12px;
       }
 
       .bar>.btn {
@@ -2715,13 +2812,66 @@
         min-height: 35px;
       }
 
+      .score {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0 16px;
+      }
+
+      .score-details {
+        display: contents;
+      }
+
+      .score .figs,
+      .score .act {
+        grid-column: 1 / -1;
+      }
+
       .figs {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(min-content, 1fr));
+        column-gap: 8px;
+      }
+
+      .fig b {
+        font-size: clamp(1rem, 4vw, 1.375rem);
+        white-space: nowrap;
+      }
+
+      .scope-choice {
+        min-height: 28px;
+      }
+
+      .grid2 {
+        gap: 12px;
+      }
+
+      #poolInfo {
+        margin: 12px 0;
       }
 
       .panel>[data-act="start"] {
         width: 100%;
+      }
+    }
+
+    @media screen and (max-width: 380px) {
+      .brand-mark {
+        width: 24px;
+      }
+
+      .mark .w {
+        padding-inline: 4px;
+        font-size: 14px;
+      }
+
+      .top .seg.mini {
+        gap: 2px;
+        padding: 2px;
+      }
+
+      .top .seg.mini button {
+        width: 24px;
       }
     }
 
@@ -2732,6 +2882,14 @@
 
       .top {
         position: relative;
+      }
+    }
+
+    @media screen and (max-width: 899px) and (prefers-reduced-motion: reduce) {
+      .rail,
+      .aside,
+      .drawer-backdrop {
+        transition: none;
       }
     }
 
@@ -2854,6 +3012,15 @@
       <button data-mode="exam" aria-pressed="false" data-t="mExam">Thi thử</button>
       <button data-mode="stats" aria-pressed="false" data-t="mStats">Thống kê</button>
     </div>
+    <button class="icb progress-toggle" id="progressToggle" type="button" aria-expanded="false"
+      aria-controls="progressPanel" aria-label="Tiến độ ôn tập · Bảng câu" title="Tiến độ ôn tập · Bảng câu">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="5" height="5" rx="1"></rect>
+        <rect x="10.5" y="2.5" width="5" height="5" rx="1"></rect>
+        <rect x="2.5" y="10.5" width="5" height="5" rx="1"></rect>
+        <rect x="10.5" y="10.5" width="5" height="5" rx="1"></rect>
+      </svg>
+    </button>
     <span class="grow"></span>
     <div class="right">
       <div class="seg mini" role="group" aria-label="Ngôn ngữ giao diện">
@@ -2866,9 +3033,13 @@
     </div>
   </header>
 
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
   <div class="app">
     <nav class="rail" aria-label="Bộ lọc">
       <div class="rail-in" id="filterPanel">
+        <button class="icb drawer-close" id="railClose" type="button">
+          <span aria-hidden="true">×</span><span class="sr" data-t="close">Đóng</span>
+        </button>
         <div class="stack">
           <div class="blk">
             <span class="lbl" data-t="lStatus">Trạng thái</span>
@@ -2899,7 +3070,10 @@
     </nav>
 
     <aside class="aside" aria-label="Phiên làm bài">
-      <div class="aside-in">
+      <div class="aside-in" id="progressPanel">
+        <button class="icb drawer-close" id="progressClose" type="button">
+          <span aria-hidden="true">×</span><span class="sr" data-t="close">Đóng</span>
+        </button>
         <div class="stack" id="asideBody"></div>
       </div>
     </aside>
@@ -3307,7 +3481,7 @@
     const defaultExam = () => ({ phase: "setup", cfg: { count: 20, mins: 45, topic: "all", shuffle: "yes", source: "all" } });
     const S = {
       mode: "study", f: { topic: "all", status: "all", type: "all" },
-      p: {}, history: [], cur: null, exam: null, reviewWrongOnly: false, paletteOpen: false
+      p: {}, history: [], cur: null, exam: null, reviewWrongOnly: false
     };
     const rec = id => (S.p[id] ||= { a: null, done: 0, ok: null, flag: 0, note: "", n: 0 });
     const ansOf = q => { const r = rec(q.id); if (!r.a) r.a = blankAnswer(q); return r.a; };
@@ -3584,16 +3758,19 @@
       const box = $("#asideBody");
       const prevPal = box.querySelector(".pal");
       const prevScroll = prevPal?.scrollTop || 0;
-      box.innerHTML = (S.mode === "exam" && S.exam && S.exam.phase === "run") ? asideExam() : asideStudy();
+      const inExam = S.mode === "exam" && S.exam?.phase === "run";
+      box.innerHTML = inExam ? asideExam() : asideStudy();
+      const label = inExam ? t("palette") : `${t("progress")} · ${t("palette")}`;
+      const toggle = $("#progressToggle");
+      toggle.title = label;
+      toggle.setAttribute("aria-label", label);
+      if (document.body.dataset.drawer === "progress") $("#progressPanel").setAttribute("aria-label", label);
       const nextPal = box.querySelector(".pal");
       if (prevScroll && nextPal?.id === prevPal.id) nextPal.scrollTop = prevScroll;
       syncPalScroll();
     }
     function paletteHTML(id, buttons, studyProgress = "") {
-      const controls = studyProgress ? "studyProgress " + id : id;
-      const label = studyProgress ? `${t("progress")} · ${t("palette")}` : t("palette");
-      return `<button type="button" class="palette-toggle" data-act="palette" aria-controls="${controls}" aria-expanded="${S.paletteOpen}">${label}</button>
-  ${studyProgress}
+      return `${studyProgress}
   <div class="blk palette-box">
     <span class="lbl">${t("palette")}</span>
     <div class="pal" id="${id}" role="group" aria-label="${t("palette")}">${buttons}</div>
@@ -3838,7 +4015,7 @@
         <input class="fld" type="number" data-cfg="mins" min="0" value="${cfg.mins}"></label>
       ${selectHTML(t("fShuffle"), cfg.shuffle, { key: "shuffle", items: [["yes", t("optYes")], ["no", t("optNo")]] })}
     </div>
-    <p class="note" id="poolInfo" style="margin:16px 0 16px">${n ? t("poolInfo", n, drawn) : t("notEnough")}</p>
+    <p class="note" id="poolInfo">${n ? t("poolInfo", n, drawn) : t("notEnough")}</p>
     <button class="btn solid" data-act="start" ${n ? "" : "disabled"}>${t("start")}</button>
   </div>`;
     }
@@ -3900,7 +4077,7 @@
       <circle cx="66" cy="66" r="58" fill="none" stroke="${p ? "var(--ok)" : "var(--flag)"}" stroke-width="9"
               stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - rawPct / 100)}"/></svg>
       <div class="n"><b${pctTxt.includes(".") ? ' class="dec"' : ""}>${esc(pctTxt)}%</b><span>${t("scoreLbl")}</span></div></div>
-    <div>
+    <div class="score-details">
       <div class="result-h ${p ? "ok" : "bad"}">${p ? t("passed") : t("failed")}</div>
       <div class="figs">
         <div class="fig"><b style="color:var(--ok)">${R.correct}</b><span class="lbl">${t("fCorrect")}</span></div>
@@ -4062,6 +4239,7 @@
       const passed = isPass(correct, total);
       e.result = { detail, correct, wrong: total - correct - blank, blank, pct: +pctText, rawPct, pctText, passed, secs };
       e.phase = "result"; S.mode = "exam"; S.reviewWrongOnly = false;
+      if (document.body.dataset.drawer === "progress") setDrawer();
       S.history.push({ at: new Date(ended).toISOString(), pct: +pctText, c: correct, t: total, secs, scope });
       save(); renderAll(); window.scrollTo({ top: 0 });
     }
@@ -4292,10 +4470,7 @@
         if (S.cur && !matchesStudyFilters(BY_ID[S.cur])) S.cur = null;
         renderRail(); renderMain();
         syncPalCur();
-        if (window.innerWidth < 900) {
-          document.body.classList.remove("rail-open");
-          $("#railToggle").setAttribute("aria-expanded", "false");
-        }
+        if (document.body.dataset.drawer) setDrawer();
         return;
       }
       if (el.dataset.jump) {
@@ -4312,10 +4487,7 @@
           n.classList.add("cur");
           syncPalCur();
         }
-        if (window.innerWidth < 900) {
-          document.body.classList.remove("rail-open");
-          $("#railToggle").setAttribute("aria-expanded", "false");
-        }
+        if (document.body.dataset.drawer) setDrawer();
         if (n) n.scrollIntoView({
           behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
           block: "start"
@@ -4324,16 +4496,12 @@
       }
       if (S.mode === "exam" && submitIfExpired()) return;
       if (el.dataset.go !== undefined && S.exam && S.exam.phase === "run") {
+        if (document.body.dataset.drawer) setDrawer();
         S.exam.pos = +el.dataset.go; save(); renderMain(); renderAside(); window.scrollTo({ top: 0 }); return;
       }
 
       const recEl = el.closest(".rec"), id = recEl && recEl.dataset.id, act = el.dataset.act;
       switch (act) {
-        case "palette":
-          S.paletteOpen = !S.paletteOpen;
-          el.setAttribute("aria-expanded", String(S.paletteOpen));
-          syncPalScroll();
-          break;
         case "ans": {
           if (!id) break;
           const q = BY_ID[id], r = rec(id);
@@ -4492,9 +4660,48 @@
       } catch (e) { }
     });
     $("#helpBtn").addEventListener("click", helpDialog);
-    $("#railToggle").addEventListener("click", e => {
-      e.currentTarget.setAttribute("aria-expanded", document.body.classList.toggle("rail-open"));
-    });
+    const drawerLayout = window.matchMedia("screen and (max-width: 899px)");
+    const drawers = {
+      filters: { toggle: $("#railToggle"), panel: $("#filterPanel"), close: $("#railClose") },
+      progress: { toggle: $("#progressToggle"), panel: $("#progressPanel"), close: $("#progressClose") }
+    };
+    const drawerBackground = $$(".top, .main");
+
+    function setDrawer(name) {
+      const mobile = drawerLayout.matches;
+      const previous = drawers[document.body.dataset.drawer];
+      const current = mobile ? drawers[name] : null;
+      if (current) document.body.dataset.drawer = name;
+      else delete document.body.dataset.drawer;
+      drawerBackground.forEach(el => { el.inert = Boolean(current); });
+
+      for (const drawer of Object.values(drawers)) {
+        const open = drawer === current;
+        const { toggle, panel } = drawer;
+        toggle.setAttribute("aria-expanded", String(open));
+        panel.inert = mobile && !open;
+        if (open) {
+          panel.setAttribute("role", "dialog");
+          panel.setAttribute("aria-modal", "true");
+          panel.setAttribute("aria-label", toggle.getAttribute("aria-label"));
+        } else {
+          panel.removeAttribute("role");
+          panel.removeAttribute("aria-modal");
+          panel.removeAttribute("aria-label");
+        }
+      }
+
+      if (current) current.close.focus({ preventScroll: true });
+      else if (mobile) previous?.toggle.focus({ preventScroll: true });
+    }
+
+    setDrawer();
+    drawerLayout.addEventListener("change", () => setDrawer());
+    for (const [name, { toggle, close }] of Object.entries(drawers)) {
+      toggle.addEventListener("click", () => setDrawer(name));
+      close.addEventListener("click", () => setDrawer());
+    }
+    $("#drawerBackdrop").addEventListener("click", () => setDrawer());
     $("#btnExport").addEventListener("click", exportData);
     $("#btnImport").addEventListener("click", () => $("#fileIn").click());
     $("#btnReset").addEventListener("click", () =>
@@ -4509,7 +4716,14 @@
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       const tag = (ev.target.tagName || "").toLowerCase();
       const typing = tag === "input" || tag === "textarea" || tag === "select";
-      if (ev.key === "Escape") { $$(".ov").forEach(n => n.remove()); if (typing) ev.target.blur(); return; }
+      if (ev.key === "Escape") {
+        const dialogs = $$(".ov");
+        if (dialogs.length) dialogs.forEach(n => n.remove());
+        else if (document.body.dataset.drawer) setDrawer();
+        if (typing) ev.target.blur();
+        return;
+      }
+      if (document.body.dataset.drawer) return;
       if (typing || ev.target.isContentEditable) return;
       if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest?.("button, summary, a[href]")) return;
       if (ev.key === "?") { ev.preventDefault(); helpDialog(); return; }
