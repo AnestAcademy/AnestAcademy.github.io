@@ -1384,6 +1384,14 @@
       cursor: grab;
       text-align: start;
       overflow-wrap: anywhere;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: element;
+    }
+
+    .gh-bank-option > *,
+    .gh-drop > * {
+      pointer-events: none;
     }
 
     .gh-bank-option:active:not(:disabled) {
@@ -4640,38 +4648,72 @@
       return true;
     }
 
+    let activeDrag = null;
+    const dragEl = target => typeof target?.closest === "function" ? target : target?.parentElement || null;
+    const dragSlotFrom = target => {
+      const group = dragEl(target)?.closest(".gh-drag-board .gh-drop-group");
+      return group ? group.querySelector("[data-gh-slot]") : null;
+    };
+    const isOurDrag = (event, board) => {
+      if (activeDrag && activeDrag.board === board) return true;
+      const types = event.dataTransfer?.types;
+      return !!(types && Array.from(types).includes(GH_DRAG_TYPE) && selectedDragOption(board));
+    };
+
+    document.addEventListener("pointerdown", event => {
+      const option = dragEl(event.target)?.closest("[data-gh-option]");
+      if (option && !option.disabled) {
+        const sel = window.getSelection?.();
+        if (sel && !sel.isCollapsed) sel.removeAllRanges();
+      }
+    });
+
     document.addEventListener("dragstart", event => {
-      const option = event.target.closest("[data-gh-option]"), transfer = event.dataTransfer;
+      const option = dragEl(event.target)?.closest("[data-gh-option]"), transfer = event.dataTransfer;
       if (!option || option.disabled || !transfer) return;
-      selectDragOption(option.closest(".gh-drag-board"), option);
+      const board = option.closest(".gh-drag-board");
+      if (!board) return;
+      activeDrag = { board, choice: +option.dataset.ghOption };
+      selectDragOption(board, option);
       transfer.setData(GH_DRAG_TYPE, option.dataset.ghOption);
+      transfer.setData("text/plain", option.dataset.ghOption);
       transfer.effectAllowed = "copy";
     });
 
     document.addEventListener("dragover", event => {
-      const slot = event.target.closest(".gh-drag-board [data-gh-slot]");
-      if (!slot || slot.disabled || !event.dataTransfer?.types.includes(GH_DRAG_TYPE)) return;
-      if (!selectedDragOption(slot.closest(".gh-drag-board"))) return;
+      const slot = dragSlotFrom(event.target);
+      if (!slot || slot.disabled) return;
+      const board = slot.closest(".gh-drag-board");
+      if (!board || !isOurDrag(event, board)) return;
       event.preventDefault();
-      event.dataTransfer.dropEffect = "copy";
-      slot.closest(".gh-drop-group").classList.add("gh-drag-over");
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+      slot.closest(".gh-drop-group")?.classList.add("gh-drag-over");
     });
 
     document.addEventListener("dragleave", event => {
-      const slot = event.target.closest("[data-gh-slot]");
-      if (slot && !slot.contains(event.relatedTarget)) slot.closest(".gh-drop-group").classList.remove("gh-drag-over");
+      const group = dragEl(event.target)?.closest(".gh-drop-group");
+      if (group && !group.contains(event.relatedTarget)) group.classList.remove("gh-drag-over");
     });
 
     document.addEventListener("drop", event => {
-      const slot = event.target.closest(".gh-drag-board [data-gh-slot]");
-      if (!slot || slot.disabled || !event.dataTransfer?.types.includes(GH_DRAG_TYPE)) return;
+      const slot = dragSlotFrom(event.target);
+      if (!slot || slot.disabled) return;
+      const board = slot.closest(".gh-drag-board");
+      if (!board || !isOurDrag(event, board)) return;
       event.preventDefault();
-      const board = slot.closest(".gh-drag-board"), option = selectedDragOption(board);
-      if (option) putDragAnswer(board, +slot.dataset.ghSlot, +option.dataset.ghOption);
+      slot.closest(".gh-drop-group")?.classList.remove("gh-drag-over");
+      const rawChoice = activeDrag && activeDrag.board === board ? activeDrag.choice
+        : selectedDragOption(board) ? +selectedDragOption(board).dataset.ghOption
+        : Number(event.dataTransfer?.getData(GH_DRAG_TYPE));
+      activeDrag = null;
+      if (Number.isInteger(rawChoice) && rawChoice >= 0) {
+        putDragAnswer(board, +slot.dataset.ghSlot, rawChoice);
+      }
     });
 
     document.addEventListener("dragend", event => {
-      const board = event.target.closest(".gh-drag-board");
+      const board = activeDrag?.board || dragEl(event.target)?.closest(".gh-drag-board");
+      activeDrag = null;
       if (!board) return;
       selectDragOption(board, null);
       board.querySelectorAll(".gh-drag-over").forEach(slot => slot.classList.remove("gh-drag-over"));
