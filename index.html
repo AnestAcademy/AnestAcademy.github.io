@@ -1207,9 +1207,30 @@
 
     @media (max-width: 640px) {
       .destination-card {
-        --card-width: 340px;
+        --card-width: min(340px, calc(100vw - 24px));
         --portrait-size: 78px;
         gap: 12px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .exam-satellite {
+        --satellite-marker-size: 48px;
+      }
+
+      .satellite-reticle {
+        width: 64px;
+        height: 64px;
+      }
+
+      .satellite-planet {
+        width: 46px;
+        height: 46px;
+      }
+
+      .satellite-planet[data-ringed="true"] {
+        width: 62px;
+        height: 62px;
       }
     }
 
@@ -2166,9 +2187,9 @@ precision mediump float;
           dCore: [246, 234, 255], dArm: [162, 146, 240], dArmDrift: [-22, 10, 0],
           lCore: [74, 72, 164], lArm: [96, 102, 184]
         }),
-        // Mid-right (3 o'clock) cool sapphire-teal spiral
+        // Mid-right (3 o'clock on desktop, upper-right on portrait mobile) cool sapphire-teal spiral
         bakeSpiralGalaxy({
-          u: .86, v: .50, radius: .082, tilt: -.34, squash: 2.35, spin: .18, phase: 2.1,
+          u: .86, v: .50, pv: .17, radius: .082, tilt: -.34, squash: 2.35, spin: .18, phase: 2.1,
           wind: -5.3, gain: .95,
           dCore: [236, 248, 255], dArm: [122, 184, 232], dArmDrift: [-12, 8, 18],
           lCore: [52, 98, 154], lArm: [72, 124, 168]
@@ -2203,16 +2224,16 @@ precision mediump float;
       const horizontalStretch = 1.0506;
       const systemScale = .9;
       const meshScale = .59213;
-      const smallGuide = { rx: 1.60, ry: .68, tilt: Math.atan(-.33404 * horizontalStretch) + .055, widthStretch: .874 };
+      const smallGuide = { rx: 1.60, ry: .68, tilt: Math.atan(-.33404 * horizontalStretch) + .055, widthStretch: .874, portraitStretch: { angle: -.9251, major: 1.08, minor: .82 } };
       const guideStar = { speed: -.064, phase: 3.72 };
-      const tracerTrack = { rx: 2.17, ry: .59, tilt: .32, heightStretch: 1.155 };
+      const tracerTrack = { rx: 2.17, ry: .59, tilt: .32, heightStretch: 1.155, portraitStretch: { angle: .7582, major: .855, minor: 1 } };
       const tracerComet = { speed: .12, phase: 4.95, tailSteps: 30, tailStep: .022 };
       const tracerGlowRadius = 6;
       const tracerExtentX = Math.hypot(tracerTrack.rx * Math.cos(tracerTrack.tilt), tracerTrack.ry * Math.sin(tracerTrack.tilt));
       const examDepthRange = .11;
       const examOrbits = {
         Anthropic: { rx: 1.4075864, ry: .4760954, tilt: Math.atan(.25 * horizontalStretch), widthStretch: .913, speed: .092, phase: -.78, time: 0 },
-        Microsoft: { rx: 1.94, ry: 1.02, tilt: -.17, heightStretch: .98, speed: .057, phase: .79, time: 0 }
+        Microsoft: { rx: 1.94, ry: 1.02, tilt: -.17, heightStretch: .98, portraitStretch: { angle: 2.2414, major: 1.28, minor: .76 }, speed: .057, phase: .79, time: 0 }
       };
       const examTracks = Object.values(examOrbits);
       const outerExamRadius = Math.max(...examTracks.map(orbit => orbit.rx));
@@ -2305,7 +2326,7 @@ precision mediump float;
       })();
 
       let width, height, cx, cy, inset, markerSize, cardSize;
-      let scale, examOrbitScale, pixelRatio, fittedTracerTrack;
+      let scale, torusScale = 1, examOrbitScale, portrait = 0, orbitYStretch = 1, pixelRatio, fittedTracerTrack;
       let meshInk, meshCoreInk, meshSpecInk, trackInk, nodeInk, trackPaths, goldOrbitPath, orbitArt;
       let selected = null, hovered = null, cardSide = null, cardElbowDir = 0, touchSelection = false, switchTimer = 0;
       let motionTime = 0, starTime = 0, starSpeed = 1, lastFrame = null, frame = 0, paused = false;
@@ -2388,10 +2409,17 @@ precision mediump float;
       function orbitPoint(track, angle, orbitScale = scale) {
         const x = track.rx * Math.cos(angle), y = track.ry * Math.sin(angle);
         const c = Math.cos(track.tilt), s = Math.sin(track.tilt);
-        return {
-          x: (x * c - y * s) * orbitScale * horizontalStretch * (track.widthStretch ?? 1),
-          y: (x * s + y * c) * orbitScale * (track.heightStretch ?? 1)
-        };
+        let px = (x * c - y * s) * orbitScale * horizontalStretch * (track.widthStretch ?? 1);
+        let py = (x * s + y * c) * orbitScale * (track.heightStretch ?? 1) * orbitYStretch;
+        if (portrait > 0 && track.portraitStretch) {
+          const ps = track.portraitStretch;
+          const ca = Math.cos(ps.angle), sa = Math.sin(ps.angle);
+          const u = (px * ca + py * sa) * (1 + (ps.major - 1) * portrait);
+          const v = (-px * sa + py * ca) * (1 + (ps.minor - 1) * portrait);
+          px = u * ca - v * sa;
+          py = u * sa + v * ca;
+        }
+        return { x: px, y: py };
       }
 
       function orbitHalfPaths(track, orbitScale = scale) {
@@ -2470,13 +2498,13 @@ precision mediump float;
         return { near, far };
       }
 
-      function projectFieldPoint(point, view, projected) {
+      function projectFieldPoint(point, view, projected, fieldScale = scale) {
         const { yawCos, yawSin, pitchCos, pitchSin, rollCos, rollSin } = view;
         const x = yawCos * point.x - yawSin * point.y;
         const y = yawSin * point.x + yawCos * point.y;
         const projectedY = y * pitchCos - point.z * pitchSin;
         const depth = y * pitchSin + point.z * pitchCos;
-        const perspective = scale / (1 - .09 * depth);
+        const perspective = fieldScale / (1 - .09 * depth);
         projected.x = (x * rollCos - projectedY * rollSin) * perspective * horizontalStretch;
         projected.y = (x * rollSin + projectedY * rollCos) * perspective;
         projected.depth = depth;
@@ -2484,7 +2512,7 @@ precision mediump float;
       }
 
       function projectOrbitPoint(orbit, angle, view, point) {
-        if (orbit !== goldOrbit) return projectFieldPoint(wovenOrbitPoint(orbit, angle), view, point);
+        if (orbit !== goldOrbit) return projectFieldPoint(wovenOrbitPoint(orbit, angle), view, point, scale + (torusScale - scale) * .55);
         const sine = Math.sin(angle);
         const x = goldOrbit.rx * Math.cos(angle), y = goldOrbit.ry * sine;
         const c = Math.cos(goldOrbit.tilt), s = Math.sin(goldOrbit.tilt);
@@ -2495,14 +2523,17 @@ precision mediump float;
       }
 
       function fitGoldOrbit() {
-        const glowPadding = 30;
-        const limitX = Math.max(1, (cx - inset.x - glowPadding) * systemScale);
-        const limitY = Math.max(1, Math.min(limitX * .68, (cy - Math.max(inset.top, inset.bottom) - glowPadding) * systemScale));
-        goldOrbit.tilt = -Math.min(.14, Math.atan(limitY / limitX) * .5);
+        const glowPadding = 30 - portrait * 12;
+        const effSys = systemScale + portrait * .10;
+        const limitX = Math.max(1, (cx - inset.x - glowPadding) * effSys);
+        const maxRatio = .68 + portrait * .92;
+        const limitY = Math.max(1, Math.min(limitX * maxRatio, (cy - Math.max(inset.top, inset.bottom) - glowPadding) * effSys));
+        const minAxis = Math.min(limitX, limitY), maxAxis = Math.max(limitX, limitY);
+        goldOrbit.tilt = -Math.min(.14, Math.atan(minAxis / maxAxis) * .5);
         const c2 = Math.cos(goldOrbit.tilt) ** 2, s2 = Math.sin(goldOrbit.tilt) ** 2;
         // Solve the rotated ellipse's axis lengths from its available screen width and height.
-        goldOrbit.rx = Math.sqrt((limitX ** 2 * c2 - limitY ** 2 * s2) / (c2 - s2));
-        goldOrbit.ry = Math.sqrt((limitY ** 2 * c2 - limitX ** 2 * s2) / (c2 - s2));
+        goldOrbit.rx = Math.sqrt(Math.max(1, (limitX ** 2 * c2 - limitY ** 2 * s2) / (c2 - s2)));
+        goldOrbit.ry = Math.sqrt(Math.max(1, (limitY ** 2 * c2 - limitX ** 2 * s2) / (c2 - s2)));
 
         const near = new Path2D(), far = new Path2D();
         near.ellipse(0, 0, goldOrbit.rx, goldOrbit.ry, goldOrbit.tilt, 0, Math.PI);
@@ -2540,7 +2571,7 @@ precision mediump float;
           const pulse = light.twinkles
             ? .72 + .28 * Math.sin(motionTime * 2.1 + light.phase)
             : .92 + .08 * Math.sin(motionTime * 1.55 + light.phase * 2);
-          const baseRadius = light.size * Math.min(1, Math.max(.63, scale / 124));
+          const baseRadius = light.size * Math.min(1, Math.max(.68, torusScale / 124));
           const radius = baseRadius * (light.twinkles ? .86 + .24 * pulse : 1);
           if (light.trail) drawOrbitTrail(targetCtx, light, angle, view);
           targetCtx.globalAlpha = light.kind === "comet" ? 1 : opacity * pulse;
@@ -2606,9 +2637,13 @@ precision mediump float;
           ctx.drawImage(bgLayer, bgLeft, bgTop, dw, dh);
           for (const g of deepSpaceBackdrops.galaxies) {
             const sprite = isLight ? g.light : g.dark;
-            const gx = bgLeft + g.u * dw;
-            const gy = bgTop + g.v * dh;
-            const gDrawR = g.radius * dh;
+            const gxDesktop = bgLeft + g.u * dw;
+            const gyDesktop = bgTop + g.v * dh;
+            const gxPortrait = g.u * width + bgX;
+            const gyPortrait = (g.pv ?? g.v) * height + bgY;
+            const gx = gxDesktop + (gxPortrait - gxDesktop) * portrait;
+            const gy = gyDesktop + (gyPortrait - gyDesktop) * portrait;
+            const gDrawR = g.radius * (dh + (Math.min(width, height) * 1.18 - dh) * portrait);
             ctx.save();
             ctx.translate(gx, gy);
             ctx.rotate(g.tilt);
@@ -2755,7 +2790,7 @@ precision mediump float;
           let lastX = 0, lastY = 0, lastPath = null, lastInner = null, lastSpec = null;
           for (let i = 0; i < curve.length; i++) {
             const p = curve[i];
-            projectFieldPoint(p, view, point);
+            projectFieldPoint(p, view, point, torusScale);
             point.x *= meshScale;
             point.y *= meshScale;
             const nrx = yawCos * p.nx - yawSin * p.ny;
@@ -2822,7 +2857,7 @@ precision mediump float;
           frontCtx.stroke(specPath);
         };
         strokeTorusHalf(farBack, farFront, farInner, farSpec);
-        liquidCore.draw(frontCtx, scale * .19845, motionTime * .96, isLight);
+        liquidCore.draw(frontCtx, torusScale * .19845, motionTime * .96, isLight);
         strokeTorusHalf(nearBack, nearFront, nearInner, nearSpec);
         strokeOrbitTracks(frontCtx, trackPaths.guide.near, trackPaths.examsNear, trackPaths.tracers.near, isLight);
         drawWovenLayer(frontCtx, wovenLights, view, true);
@@ -2865,7 +2900,7 @@ precision mediump float;
         const gsDepth = 1 + Math.sin(gsAngle) * .06;
         const gsPulse = .72 + .28 * Math.sin(motionTime * 2.1 + guideStar.phase);
         const gsSpin = starTime * .38;
-        const gsR = 13.2 * Math.min(1.06, Math.max(.72, scale / 230)) * gsDepth;
+        const gsR = 13.2 * Math.min(1.06, Math.max(.76, torusScale / 220)) * gsDepth;
         drawGuideCompassStar(gsCtx, gsPt.x, gsPt.y, gsR, isLight, gsPulse, gsSpin);
       }
 
@@ -3025,7 +3060,7 @@ precision mediump float;
           const layer = behind ? 2 + Math.round((depth + 1) * 8) : 14 + Math.round(depth * 8);
           entry.x = cx + point.x;
           entry.y = cy + point.y;
-          entry.zoom = 1 + depth * examDepthRange;
+          entry.zoom = (1 + depth * examDepthRange) * (1 - portrait * .10);
           entry.button.dataset.behind = String(behind);
           entry.button.style.transform = "translate3d(" + entry.x.toFixed(2) + "px, " + entry.y.toFixed(2) +
             "px, 0) scale(" + entry.zoom.toFixed(3) + ")";
@@ -3259,7 +3294,7 @@ precision mediump float;
           orbitArt = { theme, inks };
         }
         const isLightTheme = theme === "light";
-        const torusR = scale * meshScale * 1.32;
+        const torusR = torusScale * meshScale * 1.32;
         trackInk = style.getPropertyValue("--rule-2").trim();
         nodeInk = style.getPropertyValue("--mesh-highlight").trim();
         meshInk = frontCtx.createLinearGradient(-torusR * .85, -torusR * .72, torusR * .85, torusR * .72);
@@ -3267,7 +3302,7 @@ precision mediump float;
         meshInk.addColorStop(.5, style.getPropertyValue("--mesh-mid").trim());
         meshInk.addColorStop(1, nodeInk);
 
-        meshCoreInk = frontCtx.createRadialGradient(0, 0, scale * .18, 0, 0, scale * .76);
+        meshCoreInk = frontCtx.createRadialGradient(0, 0, torusScale * .18, 0, 0, torusScale * .76);
         if (!isLightTheme) {
           meshCoreInk.addColorStop(0, "rgb(206 188 248 / .68)");
           meshCoreInk.addColorStop(.52, "rgb(162 136 232 / .36)");
@@ -3301,16 +3336,24 @@ precision mediump float;
         const [first] = satellites;
         markerSize = { halfWidth: first.button.offsetWidth / 2, top: first.marker.offsetHeight / 2 };
         markerSize.bottom = first.button.offsetHeight - markerSize.top;
-        const availableX = cx - inset.x - markerSize.halfWidth - 4;
+        const aspect = height > 0 ? width / height : 1;
+        portrait = Math.max(0, Math.min(1, (.92 - aspect) / .38));
+        const effSys = systemScale + portrait * .10;
+        const edgeHalfX = markerSize.halfWidth * (1 - portrait * .56);
+        const availableX = cx - inset.x - edgeHalfX - 4;
         const availableY = Math.min(cy - inset.top - markerSize.top - 6, cy - inset.bottom - markerSize.bottom - 6);
-        // Fit the plot before applying the horizontal stretch, then scale the whole orbital system down by 10% for wider cosmic space.
+        // Fit the plot before applying horizontal stretch; on desktop keep 10% breathing space, on portrait phones expand for legibility.
         const baseScale = Math.min(availableX / outerExamRadius, availableY / 1.08, height / 2.85);
-        scale = Math.max(1, baseScale * systemScale);
+        scale = Math.max(1, baseScale * effSys);
+        const portraitTorusScale = Math.min(width * .30, height * .20);
+        torusScale = Math.max(scale, scale + (portraitTorusScale - scale) * portrait);
         const nearZoom = 1 + examDepthRange;
-        const examRoomX = cx - inset.x - markerSize.halfWidth * nearZoom - 4;
+        const examRoomX = cx - inset.x - edgeHalfX * nearZoom - 4;
         const examRoomY = Math.min(cy - inset.top - markerSize.top * nearZoom - 6,
           cy - inset.bottom - markerSize.bottom * nearZoom - 6);
-        examOrbitScale = Math.max(1, Math.min(baseScale, examRoomX / examExtentX, examRoomY / examExtentY) * systemScale);
+        examOrbitScale = Math.max(1, Math.min(baseScale, examRoomX / examExtentX, examRoomY / examExtentY) * effSys);
+        const maxPortraitY = Math.max(1, examRoomY / (examOrbitScale * examExtentY));
+        orbitYStretch = 1 + Math.min(1.05, Math.max(0, maxPortraitY - 1) * .72) * portrait;
 
         if (ctx && frontCtx) {
           pixelRatio = Math.min(devicePixelRatio || 1, 2);
@@ -3319,7 +3362,7 @@ precision mediump float;
           canvas.width = frontCanvas.width = cw;
           canvas.height = frontCanvas.height = ch;
           // Leave room for the tracer glow when the wider ellipse approaches the viewport edge.
-          const tracerFit = .9215 * Math.min(1, Math.max(1, (cx - tracerGlowRadius) * systemScale) / (tracerExtentX * scale * horizontalStretch));
+          const tracerFit = .9215 * Math.min(1, Math.max(1, (cx - tracerGlowRadius) * effSys) / (tracerExtentX * scale * horizontalStretch));
           fittedTracerTrack = { ...tracerTrack, rx: tracerTrack.rx * tracerFit, ry: tracerTrack.ry * tracerFit };
           const examsFar = new Path2D(), examsNear = new Path2D();
           for (const orbit of examTracks) {
