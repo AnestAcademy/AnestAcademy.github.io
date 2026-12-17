@@ -2224,16 +2224,16 @@ precision mediump float;
       const horizontalStretch = 1.0506;
       const systemScale = .9;
       const meshScale = .59213;
-      const smallGuide = { rx: 1.60, ry: .68, tilt: Math.atan(-.33404 * horizontalStretch) + .055, widthStretch: .874, portraitStretch: { angle: -.9251, major: 1.08, minor: .82 } };
+      const smallGuide = { rx: 1.60, ry: .68, tilt: -.36, widthStretch: .874, portraitStretch: { angle: -.9251, major: 1.08, minor: .82 } };
       const guideStar = { speed: -.064, phase: 3.72 };
-      const tracerTrack = { rx: 2.17, ry: .59, tilt: .32, heightStretch: 1.155, portraitStretch: { angle: .7582, major: .855, minor: 1 } };
-      const tracerComet = { speed: .12, phase: 4.95, tailSteps: 30, tailStep: .022 };
+      const tracerTrack = { rx: 2.17, ry: .7, tilt: .32, heightStretch: 1.155, portraitStretch: { angle: .7582, major: .855, minor: 1 } };
+      const tracerComet = { speed: -.12, phase: 4.95, tailSteps: 30, tailStep: .022 };
       const tracerGlowRadius = 6;
       const tracerExtentX = Math.hypot(tracerTrack.rx * Math.cos(tracerTrack.tilt), tracerTrack.ry * Math.sin(tracerTrack.tilt));
       const examDepthRange = .11;
       const examOrbits = {
-        Anthropic: { rx: 1.4075864, ry: .4760954, tilt: Math.atan(.25 * horizontalStretch), widthStretch: .913, speed: .092, phase: -.78, time: 0 },
-        Microsoft: { rx: 1.94, ry: 1.02, tilt: -.17, heightStretch: .98, portraitStretch: { angle: 2.2414, major: 1.28, minor: .76 }, speed: .057, phase: .79, time: 0 }
+        Anthropic: { rx: 1.2668278, ry: .4760954, tilt: Math.atan(.25 * horizontalStretch), widthStretch: .913, speed: .092, phase: -.78, time: 0 },
+        Microsoft: { rx: 1.94, ry: 1.02, tilt: -.25, heightStretch: .98, portraitStretch: { angle: 2.2414, major: 1.28, minor: .76 }, speed: .057, phase: .79, time: 0 }
       };
       const examTracks = Object.values(examOrbits);
       const outerExamRadius = Math.max(...examTracks.map(orbit => orbit.rx));
@@ -2564,7 +2564,9 @@ precision mediump float;
         targetCtx.strokeStyle = "rgb(" + orbitArt.inks.gold + ")";
         targetCtx.globalAlpha = isLight ? .48 : .24;
         targetCtx.lineWidth = isLight ? .95 : .75;
+        targetCtx.setLineDash([5, 6]);
         targetCtx.stroke(near ? goldOrbitPath.near : goldOrbitPath.far);
+        targetCtx.setLineDash([]);
         for (const { light, angle, point } of lights) {
           if ((point.depth >= 0) !== near) continue;
           const opacity = .72 + .17 * Math.tanh(point.depth);
@@ -2604,7 +2606,7 @@ precision mediump float;
         targetCtx.lineWidth = isLight ? .92 : .85;
         targetCtx.globalAlpha = isLight ? .62 : .48;
         targetCtx.stroke(examsHalf);
-        targetCtx.setLineDash([2, 5]);
+        targetCtx.setLineDash([5, 6]);
         targetCtx.globalAlpha = isLight ? .78 : .66;
         targetCtx.stroke(tracersHalf);
         targetCtx.setLineDash([]);
