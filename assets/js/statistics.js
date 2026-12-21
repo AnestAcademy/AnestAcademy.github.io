@@ -49,18 +49,16 @@ function viewStats(questions, progress, history) {
   <td class="num">${st.right}</td><td class="num">${st.done ? pct(st.right, st.done) + "%" : "—"}</td>
   <td><span class="sbar"><i style="width:${pct(st.right, st.total)}%;background:var(--ok)"></i><i style="width:${pct(st.done - st.right, st.total)}%;background:var(--bad)"></i></span></td></tr>`;
   }).join("");
-  const hist = history.length ? history.slice().reverse().map((h, index) => {
+  const hist = history.length ? history.slice().reverse().map(h => {
     const when = historyDate(h.at);
     const c = Number.isFinite(+h.c) ? Math.max(0, Math.trunc(+h.c)) : 0;
     const tot = Number.isFinite(+h.t) ? Math.max(0, Math.trunc(+h.t)) : 0;
     const scoreTxt = tot > 0 ? scorePctText(c, tot) : (Number.isFinite(+h.pct) ? String(+h.pct) : "0");
     const secs = Number.isFinite(+h.secs) && +h.secs >= 0 ? Math.floor(+h.secs) : 0;
     return `<tr><td>${esc(when)}</td><td>${esc(String(h.scope ?? ""))}</td>
-   <td class="num">${esc(scoreTxt)}%</td><td class="num">${esc(`${c}/${tot}`)}</td><td class="num">${esc(clock(secs))}</td>
-   <td>${h.detail ? `<button class="btn sm" data-act="history-open" data-attempt="${history.length - 1 - index}">${t("histOpen")}</button>`
-     : `<span class="note">${t("histSummaryOnly")}</span>`}</td></tr>`;
+   <td class="num">${esc(scoreTxt)}%</td><td class="num">${esc(`${c}/${tot}`)}</td><td class="num">${esc(clock(secs))}</td></tr>`;
   }).join("")
-    : `<tr><td colspan="6" class="table-empty">${t("histEmpty")}</td></tr>`;
+    : `<tr><td colspan="5" class="table-empty">${t("histEmpty")}</td></tr>`;
 
   return `<header class="head"><div><h2>${t("statsTitle")}</h2><p>${t("statsLead")}</p></div></header>
   <div class="panel"><div class="figs">
@@ -77,5 +75,5 @@ function viewStats(questions, progress, history) {
 <th class="num">${t("colAcc")}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>
   <div class="panel"><span class="lbl">${t("histTitle")}</span><div class="tw"><table><thead><tr>
 <th>${t("colWhen")}</th><th>${t("colScope")}</th><th class="num">${t("colScore")}</th>
-<th class="num">${t("colDetail")}</th><th class="num">${t("colDur")}</th><th>${t("histReview")}</th></tr></thead><tbody>${hist}</tbody></table></div></div>`;
+<th class="num">${t("colDetail")}</th><th class="num">${t("colDur")}</th></tr></thead><tbody>${hist}</tbody></table></div></div>`;
 }

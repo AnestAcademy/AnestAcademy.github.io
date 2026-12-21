@@ -12,14 +12,14 @@ const T = {
     bExport: "Xuất tiến độ", bImport: "Nhập tiến độ", bReset: "Xoá hết",
     sAll: "Tất cả", sTodo: "Chưa làm", sRight: "Đã đúng", sWrong: "Đã sai", sFlag: "Đánh dấu",
     kAll: "Tất cả", kMcq: "Chọn phương án", kYesno: "Có / Không", kDrop: "Từ danh sách", kDrag: "Kéo thả",
-    studyTitle: "Ôn tập", scenario: "Tình huống", dragOptions: "Lựa chọn",
+    studyTitle: "Ôn tập", studyViewLabel: "Chế độ hiển thị", viewList: "Danh sách", viewFocus: "Tập trung", scenario: "Tình huống", dragOptions: "Lựa chọn",
     dragTag: "Kéo thả", dragEmpty: "Thả đáp án", dragSequence: "Thứ tự hành động",
     dragSlot: n => `Ô trả lời ${n}`, dragClear: n => `Xóa đáp án ô ${n}`,
     studyLead: n => fromPracticeCert
       ? `${n} câu khớp bộ lọc. Câu hỏi gốc từ Practice Cert.`
       : `${n} câu khớp bộ lọc. Đề gốc tiếng Anh, phần phân tích viết bằng tiếng Việt.`,
     check: "Kiểm tra", reveal: "Xem đáp án", again: "Làm lại", flag: "Đánh dấu", unflag: "Bỏ đánh dấu",
-    pickFirst: "Trả lời rồi bấm Kiểm tra", answered: "Đã trả lời", partial: (a, b) => `Đã trả lời ${a}/${b}`,
+    answered: "Đã trả lời", partial: (a, b) => `Đã trả lời ${a}/${b}`,
     markYou: "Bạn chọn", markOk: "Đáp án",
     yes: "Có", no: "Không",
     ansTitle: "Đáp án đúng", verdictOk: "Chính xác", verdictBad: "Chưa đúng", verdictNone: "Chỉ xem đáp án",
@@ -78,14 +78,14 @@ const T = {
     bExport: "Export", bImport: "Import", bReset: "Erase all",
     sAll: "All", sTodo: "Not done", sRight: "Correct", sWrong: "Wrong", sFlag: "Flagged",
     kAll: "All", kMcq: "Multiple choice", kYesno: "Yes / No", kDrop: "Drop-down", kDrag: "Drag and drop",
-    studyTitle: "Study", scenario: "Scenario", dragOptions: "Options",
+    studyTitle: "Study", studyViewLabel: "View mode", viewList: "List View", viewFocus: "Focus Mode", scenario: "Scenario", dragOptions: "Options",
     dragTag: "Drag and drop", dragEmpty: "Drop answer", dragSequence: "Action order",
     dragSlot: n => `Answer slot ${n}`, dragClear: n => `Clear slot ${n}`,
     studyLead: n => fromPracticeCert
       ? `${n} questions match. Questions from Practice Cert.`
       : `${n} questions match. Stems are in English; the analysis is written in Vietnamese.`,
     check: "Check", reveal: "Show answer", again: "Try again", flag: "Flag", unflag: "Unflag",
-    pickFirst: "Answer, then press Check", answered: "Answered", partial: (a, b) => `Answered ${a}/${b}`,
+    answered: "Answered", partial: (a, b) => `Answered ${a}/${b}`,
     markYou: "You picked", markOk: "Answer",
     yes: "Yes", no: "No",
     ansTitle: "Correct answer", verdictOk: "Correct", verdictBad: "Not quite", verdictNone: "Answer shown",

@@ -71,6 +71,10 @@ document.body.insertAdjacentHTML("afterbegin", `
       <button data-mode="exam" aria-pressed="false" data-t="mExam">Thi thử</button>
       <button data-mode="stats" aria-pressed="false" data-t="mStats">Thống kê</button>
     </div>
+    <div class="seg top-view-seg" id="studyViewSeg" role="group" aria-label="Chế độ hiển thị">
+      <button type="button" data-study-view="list" aria-pressed="true" data-t="viewList">Danh sách</button>
+      <button type="button" data-study-view="focus" aria-pressed="false" data-t="viewFocus">Tập trung</button>
+    </div>
     <button class="icb progress-toggle" id="progressToggle" type="button" aria-expanded="false"
       aria-controls="progressPanel" aria-label="Tiến độ ôn tập · Bảng câu" title="Tiến độ ôn tập · Bảng câu">
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -380,7 +384,7 @@ ${details}
 const defaultExam = () => ({ phase: "setup", cfg: { count: ALL.length, mins: 45, topic: "all", category: "all", shuffle: "yes", source: [] } });
 const defaultStudyFilters = () => ({ topic: "all", status: "all", type: "all", category: "all" });
 const S = {
-  mode: "study", f: defaultStudyFilters(),
+  mode: "study", studyView: "list", f: defaultStudyFilters(),
   p: {}, history: [], cur: null, studyHold: null, exam: null, historyIndex: null, reviewWrongOnly: false, caseModal: null
 };
 const rec = id => (S.p[id] ||= { a: null, done: 0, ok: null, flag: 0, note: "", n: 0 });
@@ -529,7 +533,7 @@ function save() {
   const wasPersistent = store.ok;
   store.set(JSON.stringify({
     v: PROGRESS_VERSION, lang: L, theme: document.documentElement.dataset.theme,
-    p: savedProgress(), history: S.history, exam
+    studyView: S.studyView, p: savedProgress(), history: S.history, exam
   }));
   if (wasPersistent && !store.ok) {
     updateStoreNote();
@@ -600,6 +604,7 @@ function load() {
     if (d.p) S.p = parseProgress(d.p, false, d.v);
     if (Array.isArray(d.history)) S.history = parseHistory(d.history, false);
     L = typeof d.lang === "string" && Object.hasOwn(T, d.lang) ? d.lang : "vi";
+    S.studyView = d.studyView === "focus" ? "focus" : "list";
     if (d.exam != null) {
       S.mode = "exam";
       S.exam = restoreExam(d.exam, d.v);
@@ -663,6 +668,12 @@ function applyI18n() {
   updateStoreNote();
   $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === L));
   $$("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === S.mode));
+  $$("[data-study-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.studyView === S.studyView));
+  const viewSeg = $("#studyViewSeg");
+  if (viewSeg) {
+    viewSeg.setAttribute("aria-label", t("studyViewLabel"));
+    viewSeg.classList.toggle("hide", S.mode !== "study");
+  }
 }
 
 function renderRail() {
@@ -833,13 +844,37 @@ function renderMain() {
   }
 }
 
+function studyShownQuestions() {
+  return S.studyHold
+    ? ALL.filter(q => q.id === S.studyHold || matchesStudyFilters(q))
+    : ALL.filter(matchesStudyFilters);
+}
+
+function stepFocus(delta) {
+  const shown = studyShownQuestions();
+  if (!shown.length) return;
+  const pos = shown.findIndex(q => q.id === S.cur);
+  const next = shown[(pos < 0 ? 0 : pos) + delta];
+  if (!next) return;
+  S.studyHold = null;
+  S.cur = next.id;
+  renderMain();
+  syncPalCur();
+  window.scrollTo({ top: 0 });
+}
+
 function viewStudy() {
   const list = ALL.filter(matchesStudyFilters);
   const head = `<header class="head">
   <div><h2 tabindex="-1">${t("studyTitle")}</h2><p>${t("studyLead", list.length)}</p></div></header>`;
   const shown = S.studyHold ? ALL.filter(q => q.id === S.studyHold || matchesStudyFilters(q)) : list;
-  return head + (shown.length
-    ? renderCaseGroups(shown.map(q => ({ q, html: recordHTML(q) })), "study") : studyEmptyHTML());
+  if (!shown.length) return head + studyEmptyHTML();
+  if (S.studyView !== "focus") return head + renderCaseGroups(shown.map(q => ({ q, html: recordHTML(q) })), "study");
+  let pos = shown.findIndex(q => q.id === S.cur);
+  if (pos < 0) { pos = 0; S.cur = shown[0].id; }
+  const q = shown[pos];
+  const recHtml = recordHTML(q, { focusShown: shown, focusPos: pos });
+  return head + (isSplitCase(q) ? caseStudyHTML(q, recHtml, "study") : recHtml);
 }
 
 function studyEmptyHTML() {
@@ -991,8 +1026,8 @@ function renderCaseModal(focusSel) {
   <header class="case-modal-head">
     <div class="case-modal-meta">
       <h2 class="case-modal-title" id="caseModalTitle">${esc(title)}</h2>
-      <span class="case-modal-stat">${esc(statTxt)}</span>
     </div>
+    <span class="case-modal-stat">${esc(statTxt)}</span>
     <div class="case-modal-nav" role="group" aria-label="${esc(t("palette"))}">${pills}</div>
     <button type="button" class="icb" data-case-close title="${esc(t("close"))}" aria-label="${esc(t("close"))}">×</button>
   </header>
@@ -1004,12 +1039,7 @@ function renderCaseModal(focusSel) {
       </div>
     </section>
     <section class="case-modal-q" role="region" aria-label="${esc(t("caseQuestions"))}" tabindex="0">
-      ${recordHTML(q, { inModal: true })}
-      <div class="case-modal-foot">
-        <button type="button" class="btn" data-case-step="-1" ${pos ? "" : "disabled"}>← ${t("prev")}</button>
-        <span class="note">${t("qPos", pos + 1, list.length)}</span>
-        <button type="button" class="btn" data-case-step="1" ${pos < list.length - 1 ? "" : "disabled"}>${t("next")} →</button>
-      </div>
+      ${recordHTML(q, { inModal: true, nav: { pos, total: list.length, attr: "data-case-step" } })}
     </section>
   </div>
 </div>`;
@@ -1051,18 +1081,30 @@ function recordHTML(q, opts = {}) {
 
   const n = answeredCount(q, a), total = totalParts(q);
   const verdict = `<span class="${tone ? "verdict " + tone : "note"}">${label}</span>`;
+  const statusNote = n > 0 ? `<span class="note">${n >= total ? t("answered") : t("partial", n, total)}</span>` : "";
   const bar = r.done
     ? `<button class="btn" data-act="again">${t("again")}</button>${verdict}`
     : `<button class="btn solid" data-act="check" ${isComplete(q, a) ? "" : "disabled"}>${t("check")}</button>
-   <button class="btn" data-act="reveal">${t("reveal")}</button>
-   <span class="note">${n === 0 ? t("pickFirst") : n >= total ? t("answered") : t("partial", n, total)}</span>`;
+   <button class="btn" data-act="reveal">${t("reveal")}</button>${statusNote}`;
+
+  let nav = opts.nav || null;
+  if (!nav && !inModal && S.mode === "study" && S.studyView === "focus") {
+    const shown = opts.focusShown || studyShownQuestions();
+    const pos = opts.focusPos ?? shown.findIndex(item => item.id === q.id);
+    if (pos >= 0) nav = { pos, total: shown.length, attr: "data-focus-step" };
+  }
+  const focusNav = nav ? `<div class="focus-nav">
+  <span class="note">${t("qPos", nav.pos + 1, nav.total)}</span>
+  <button type="button" class="btn" ${nav.attr}="-1" ${nav.pos ? "" : "disabled"}>← ${t("prev")}</button>
+  <button type="button" class="btn" ${nav.attr}="1" ${nav.pos < nav.total - 1 ? "" : "disabled"}>${t("next")} →</button>
+</div>` : "";
 
   const domId = inModal ? `case-rec-${q.id}` : `rec-${q.id}`;
   return `<article class="rec ${!inModal && S.cur === q.id ? "cur" : ""}" id="${domId}" data-id="${q.id}" data-done="${r.done ? 1 : 0}">
 <div class="rechead"><span class="idx">${pad2(q.idx)}</span><div class="tags">${tags.join("")}</div></div>
 ${promptHTML(q)}
 <div class="qbody">${bodyHTML(q, shownAnswers, r.done, "ans")}</div>
-<div class="bar">${bar}</div>
+<div class="bar">${bar}${focusNav}</div>
 ${revealHTML(q, "", !showSolution)}
   </article>`;
 }
@@ -1086,12 +1128,21 @@ function refreshRecord(id, focusSel) {
   let node = document.getElementById("rec-" + id);
   if (!node) { syncPalItem(id); return; }
   if (!inCaseModal && id !== S.studyHold && !matchesStudyFilters(q)) {
-    const records = $$("#view .rec[data-id]");
-    const i = records.indexOf(node);
-    const adjacent = (records[i + 1] || records[i - 1])?.dataset.id;
     const hadFocus = node.contains(document.activeElement);
+    let adjacent;
+    if (S.studyView === "focus") {
+      const nextList = studyShownQuestions();
+      const oldIdx = ALL.findIndex(item => item.id === id);
+      const nextItem = nextList.find(item => ALL.indexOf(item) > oldIdx) || nextList[nextList.length - 1];
+      adjacent = nextItem?.id;
+    } else {
+      const records = $$("#view .rec[data-id]");
+      const i = records.indexOf(node);
+      adjacent = (records[i + 1] || records[i - 1])?.dataset.id;
+    }
     if (S.cur === id) S.cur = adjacent || null;
     renderMain();
+    if (S.studyView === "focus") syncPalCur();
     if (hadFocus) (document.getElementById("rec-" + adjacent)?.querySelector(".flagbtn") || $("#view h2")).focus();
     return;
   }
@@ -1779,11 +1830,30 @@ document.addEventListener("click", ev => {
   // <select> và <input> do bộ lắng nghe "change" lo. Nếu để lọt vào đây, việc vẽ lại bản
   // ghi sẽ thay thế chính phần tử đang tương tác.
   if (ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT") return;
-  const el = ev.target.closest("[data-mode],[data-lang],[data-f-key],[data-act],[data-jump],[data-go]");
+  const el = ev.target.closest("[data-mode],[data-lang],[data-f-key],[data-act],[data-jump],[data-go],[data-study-view],[data-focus-step]");
   if (!el) return;
 
   if (el.dataset.mode) { setMode(el.dataset.mode); return; }
   if (el.dataset.lang) { L = el.dataset.lang; save(); renderAll(); return; }
+  if (el.dataset.studyView) {
+    const nextView = el.dataset.studyView === "focus" ? "focus" : "list";
+    if (S.studyView !== nextView) {
+      S.studyView = nextView;
+      S.studyHold = null;
+      save();
+      renderMain();
+      renderAside();
+      applyI18n();
+      if (nextView === "list" && S.cur) {
+        const curNode = document.getElementById("rec-" + S.cur);
+        if (curNode) curNode.scrollIntoView({ behavior: "auto", block: "start" });
+      } else {
+        window.scrollTo({ top: 0 });
+      }
+    }
+    return;
+  }
+  if (el.dataset.focusStep) { stepFocus(Number(el.dataset.focusStep)); return; }
   if (el.dataset.fKey) {
     if (el.dataset.fKey === "topic" && CASE_TOPICS.has(+el.dataset.v)) {
       openCaseModal(+el.dataset.v);
@@ -1794,6 +1864,20 @@ document.addEventListener("click", ev => {
   }
   if (el.dataset.jump) {
     const id = el.dataset.jump;
+    if (S.studyView === "focus") {
+      const wasStudy = S.mode === "study";
+      S.mode = "study";
+      S.studyHold = null;
+      S.historyIndex = null;
+      S.cur = id;
+      const needReset = !matchesStudyFilters(BY_ID[id]);
+      if (needReset) S.f = defaultStudyFilters();
+      if (!wasStudy || needReset) renderAll();
+      else { renderMain(); syncPalCur(); }
+      if (document.body.dataset.drawer) setDrawer();
+      window.scrollTo({ top: 0 });
+      return;
+    }
     let n = S.mode === "study" ? document.getElementById("rec-" + id) : null;
     if (!n) {
       if (S.mode !== "study") S.mode = "study";
@@ -2139,8 +2223,13 @@ document.addEventListener("keydown", ev => {
       return;
     }
     if (ev.key.toLowerCase() === "f") { const b = node.querySelector('[data-act="flag"]'); if (b) b.click(); return; }
-    if (ev.key === "ArrowDown" || ev.key === "ArrowRight") { ev.preventDefault(); stepRecord(1); return; }
-    if (ev.key === "ArrowUp" || ev.key === "ArrowLeft") { ev.preventDefault(); stepRecord(-1); return; }
+    if (S.studyView === "focus") {
+      if (ev.key === "ArrowRight") { ev.preventDefault(); stepFocus(1); return; }
+      if (ev.key === "ArrowLeft") { ev.preventDefault(); stepFocus(-1); return; }
+    } else {
+      if (ev.key === "ArrowDown" || ev.key === "ArrowRight") { ev.preventDefault(); stepRecord(1); return; }
+      if (ev.key === "ArrowUp" || ev.key === "ArrowLeft") { ev.preventDefault(); stepRecord(-1); return; }
+    }
   }
 });
 function stepRecord(d) {
