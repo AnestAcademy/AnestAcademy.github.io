@@ -30,6 +30,7 @@
     const initialTheme = readStoredTheme();
     if (initialTheme) applyTheme(initialTheme);
   </script>
+  <link rel="stylesheet" href="./assets/css/palette.css">
   <style>
     :root {
       color-scheme: dark;
@@ -39,13 +40,13 @@
       --control-active-bg: rgb(126 98 228 / .34);
       --control-active-hover: rgb(138 110 238 / .44);
       --control-active-ink: #f3f0ff;
+      --control-active-border: var(--rule);
       --sheen: rgb(228 232 255 / .07);
       --ink: #f0f1f8;
       --ink-2: #b9bed2;
       --ink-3: #a2a9c1;
       --rule: #2b3042;
       --rule-2: #565f7b;
-      --accent: #afa5ff;
       --mesh-start: #a38dd6;
       --mesh-mid: #7863b0;
       --mesh-highlight: #4d3c7d;
@@ -92,16 +93,16 @@
       --canvas: #ffffff;
       --raised: #ffffff;
       --hover: #eef1fa;
-      --control-active-bg: #e6e0ff;
-      --control-active-hover: #dcd4ff;
-      --control-active-ink: #3d2e9e;
+      --control-active-bg: var(--accent-soft);
+      --control-active-hover: var(--accent-muted);
+      --control-active-ink: var(--accent-emphasis);
+      --control-active-border: var(--accent-border);
       --sheen: rgb(255 255 255 / .92);
       --ink: #161a30;
       --ink-2: #3b4462;
       --ink-3: #555f7e;
       --rule: #d5dced;
       --rule-2: #58638c;
-      --accent: #3d2e9e;
       --mesh-start: #a88ce6;
       --mesh-mid: #8a6fd4;
       --mesh-highlight: #694fb4;
@@ -117,8 +118,8 @@
       --planet-ringed: #ad491b;
       --planet-crystal: #b02a63;
       --satellite-bg: rgb(255 255 255 / .94);
-      --satellite-border: rgb(88 99 140 / .44);
-      --satellite-active: linear-gradient(135deg, #efeaff, #e0d6ff);
+      --satellite-border: var(--accent-border);
+      --satellite-active: var(--accent-soft);
       --satellite-shadow: 0 4px 12px -2px rgb(24 28 64 / .16);
       --satellite-halo-opacity: .94;
       --star-blue: 20 108 186;
@@ -126,13 +127,13 @@
       --star-gold: 178 118 18;
       --star-amber: 184 78 30;
       --star-ice: 68 92 142;
-      --card-bg: linear-gradient(155deg, rgb(255 255 255 / .96), rgb(249 248 255 / .96) 55%, rgb(240 238 252 / .94));
-      --card-rim: linear-gradient(135deg, rgb(76 58 164 / .52), rgb(132 108 212 / .20) 45%, rgb(76 58 164 / .56));
+      --card-bg: var(--accent-soft);
+      --card-rim: var(--accent-border);
       --card-shadow: 0 1px 0 var(--sheen) inset, 0 22px 54px -18px rgb(28 28 74 / .32), 0 0 32px -8px rgb(104 82 204 / .22);
-      --portrait-border: rgb(118 96 198 / .52);
+      --portrait-border: var(--accent-border);
       --portrait-glow-alpha: .54;
-      --dest-link-ink: #432ea0;
-      --dest-link-hover: #241672;
+      --dest-link-ink: var(--accent);
+      --dest-link-hover: var(--accent-emphasis);
     }
 
     *,
@@ -253,13 +254,13 @@
     .control:is([aria-pressed="true"], [aria-expanded="true"], [data-paused="true"]) {
       color: var(--control-active-ink);
       background: var(--control-active-bg);
-      border-color: var(--rule);
+      border-color: var(--control-active-border);
     }
 
     .control:is([aria-pressed="true"], [aria-expanded="true"], [data-paused="true"]):hover {
       color: var(--control-active-ink);
       background: var(--control-active-hover);
-      border-color: var(--rule);
+      border-color: var(--control-active-border);
     }
 
     .speed-panel {
@@ -1797,7 +1798,7 @@
     <section class="destination-card" id="destinationCard" aria-labelledby="destCode" hidden>
       <div class="planet-frame" id="planetFrame" aria-hidden="true">
         <div class="planet-spinner" id="planetSpinner">
-          <img id="planetImg" src="./assets/planet-ccdv.jpg" alt="" width="256" height="256">
+          <img id="planetImg" src="./assets/images/planet-ccdv.jpg" alt="" width="256" height="256">
           <canvas id="planetCanvas" width="256" height="256" aria-hidden="true"></canvas>
         </div>
         <div class="star-portrait" id="starPortrait">
@@ -1841,29 +1842,29 @@
   <script>
     const EXAMS = [
       {
-        id: "CCDV-P", vendor: "Anthropic", name: "Claude Certified Developer", questions: 142,
+        id: "CCDV-P", vendor: "Anthropic", name: "Claude Certified Developer", questions: 172,
         level: "Professional", shape: "sphere", star: "blue", live3d: "iceMoon", orbitPlanetScale: .86,
-        planetSrc: "./assets/planet-ccdv-ice.jpg", orbitPlanetSrc: "./assets/planet-ccdv-ice.jpg", portraitGlow: "126 220 255"
+        planetSrc: "./assets/images/planet-ccdv-ice.jpg", orbitPlanetSrc: "./assets/images/planet-ccdv-ice.jpg", portraitGlow: "126 220 255"
       },
       {
         id: "CCAR-F", vendor: "Anthropic", name: "Claude Certified Architect", questions: 338,
         level: "Foundations", shape: "crystal", star: "rose", orbitPlanetScale: .82,
-        planetSrc: "./assets/planet-ab731.jpg", orbitPlanetSrc: "./assets/planet-ab731.png", portraitGlow: "255 138 184"
+        planetSrc: "./assets/images/planet-ab731.jpg", orbitPlanetSrc: "./assets/images/planet-ab731.png", portraitGlow: "255 138 184"
       },
       {
         id: "GH-600", vendor: "Microsoft", name: "Developing in Agentic AI Systems", questions: 98,
         level: "Intermediate", shape: "octahedron", star: "gold", orbitPlanetScale: .94,
-        planetSrc: "./assets/planet-gh600.jpg", orbitPlanetSrc: "./assets/planet-gh600.png", portraitGlow: "255 212 104"
+        planetSrc: "./assets/images/planet-gh600.jpg", orbitPlanetSrc: "./assets/images/planet-gh600.png", portraitGlow: "255 212 104"
       },
       {
         id: "AB-620", vendor: "Microsoft", name: "Designing and Building Integrated AI Agent Solutions in Copilot Studio",
         questions: 111, level: "Associate", shape: "ringed", star: "amber", orbitPlanetScale: 1.04,
-        planetSrc: "./assets/planet-ab620.jpg", orbitPlanetSrc: "./assets/planet-ab620.png", portraitGlow: "255 154 88"
+        planetSrc: "./assets/images/planet-ab620.jpg", orbitPlanetSrc: "./assets/images/planet-ab620.png", portraitGlow: "255 154 88"
       },
       {
         id: "AB-731", vendor: "Microsoft", name: "AI Transformation Leader",
-        questions: null, level: "Beginner", shape: "cube", star: "violet", ringed: true, live3d: "ringed", orbitPlanetScale: 1,
-        planetSrc: "./assets/planet-ccar.jpg", orbitPlanetSrc: "./assets/planet-ccar.png", planetScale: .86, portraitGlow: "198 138 255"
+        questions: 110, level: "Beginner", shape: "cube", star: "violet", ringed: true, live3d: "ringed", orbitPlanetScale: 1,
+        planetSrc: "./assets/images/planet-ccar.jpg", orbitPlanetSrc: "./assets/images/planet-ccar.png", planetScale: .86, portraitGlow: "198 138 255"
       }
     ];
 
@@ -1876,7 +1877,7 @@
         orbitLabel: "Dashed comet orbit",
         defaultVisible: false,
         live3d: "evap",
-        thumbSrc: "./assets/planet-vespera.jpg",
+        thumbSrc: "./assets/images/planet-vespera.jpg",
         swatchBg: "radial-gradient(circle at 30% 28%, #efe6ff 0%, #8a64d8 36%, #2b1854 74%, #150b2e 100%)",
         swatchAccent: "radial-gradient(circle at 64% 66%, rgba(255, 168, 62, .95) 0%, rgba(255, 110, 24, .45) 36%, transparent 66%)",
         swatchGlow: "rgba(74, 224, 255, .58)"
@@ -1888,7 +1889,7 @@
         orbitLabel: "Gold dashed orbit",
         defaultVisible: false,
         live3d: "lava",
-        thumbSrc: "./assets/planet-ignis.jpg",
+        thumbSrc: "./assets/images/planet-ignis.jpg",
         swatchBg: "radial-gradient(circle at 30% 28%, #4c3b38 0%, #241718 52%, #0e0809 100%)",
         swatchAccent: "radial-gradient(circle at 60% 62%, rgba(255, 134, 24, .92) 0%, rgba(212, 42, 8, .48) 38%, transparent 70%)",
         swatchGlow: "rgba(255, 118, 36, .62)"
@@ -1900,7 +1901,7 @@
         orbitLabel: "Gold dashed orbit",
         defaultVisible: false,
         live3d: "ecumenopolis",
-        thumbSrc: "./assets/planet-aurelia.jpg",
+        thumbSrc: "./assets/images/planet-aurelia.jpg",
         swatchBg: "radial-gradient(circle at 30% 28%, #b8c4d6 0%, #4e5a6e 48%, #10131e 88%)",
         swatchAccent: "radial-gradient(circle at 72% 68%, rgba(255, 200, 92, .88) 0%, rgba(255, 152, 42, .35) 38%, transparent 70%)",
         swatchGlow: "rgba(255, 198, 102, .56)"
@@ -1912,7 +1913,7 @@
         orbitLabel: "Gold dashed orbit",
         defaultVisible: false,
         live3d: "shattered",
-        thumbSrc: "./assets/planet-kaelus.jpg",
+        thumbSrc: "./assets/images/planet-kaelus.jpg",
         swatchBg: "radial-gradient(circle at 50% 50%, #78ecff 0%, #5838b8 38%, #24242b 68%, #0e0e14 100%)",
         swatchAccent: "radial-gradient(circle at 50% 50%, rgba(92, 224, 255, .85) 0%, rgba(146, 86, 255, .42) 38%, transparent 72%)",
         swatchGlow: "rgba(96, 188, 255, .66)"

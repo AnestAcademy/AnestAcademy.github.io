@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AnestLearning exam bank v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "meta", "topics", "categories", "scenarios", "assets", "questions"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "title", "vendor", "level", "pass_score", "languages"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z0-9]+(-[A-Z0-9]+)*$" },
+        "title": { "$ref": "#/$defs/nonempty" },
+        "vendor": { "$ref": "#/$defs/nonempty" },
+        "level": { "$ref": "#/$defs/nonempty" },
+        "pass_score": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+        "languages": { "type": "array", "uniqueItems": true, "contains": { "const": "en" }, "items": { "enum": ["en", "vi"] } },
+        "source": { "$ref": "#/$defs/nonempty" },
+        "source_url": { "$ref": "#/$defs/url" }
+      }
+    },
+    "topics": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "title"],
+        "properties": {
+          "id": { "$ref": "#/$defs/number" },
+          "title": { "$ref": "#/$defs/text" },
+          "kind": { "enum": ["practice", "case_study"] }
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "title"],
+        "properties": { "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "blocks"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "$ref": "#/$defs/text" },
+          "blocks": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object", "additionalProperties": false, "required": ["type", "text"],
+                  "properties": {
+                    "type": { "enum": ["heading", "text", "html", "code"] },
+                    "text": { "$ref": "#/$defs/text" }
+                  }
+                },
+                { "$ref": "#/$defs/imageBlock" }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "type": "string", "pattern": "^\\./assets/images/[A-Za-z0-9_.-]+\\.(webp|png|jpg|jpeg|gif|svg)$" }
+    },
+    "questions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/question" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$" },
+    "number": { "type": "integer", "minimum": 1 },
+    "nonempty": { "type": "string", "pattern": "\\S" },
+    "url": { "type": "string", "pattern": "^https?://[^\\s]+$" },
+    "text": {
+      "type": "object", "additionalProperties": false, "required": ["en"],
+      "properties": {
+        "en": { "$ref": "#/$defs/nonempty" },
+        "vi": { "type": "string" }
+      }
+    },
+    "imageBlock": {
+      "type": "object", "required": ["type", "asset_id", "alt"], "additionalProperties": false,
+      "properties": {
+        "type": { "const": "image" },
+        "asset_id": { "$ref": "#/$defs/id" },
+        "alt": { "type": "string" }
+      }
+    },
+    "image": {
+      "type": "object", "required": ["asset_id", "alt"], "additionalProperties": false,
+      "properties": { "asset_id": { "$ref": "#/$defs/id" }, "alt": { "type": "string" } }
+    },
+    "options": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "text"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "text": { "$ref": "#/$defs/text" },
+          "source_id": { "$ref": "#/$defs/id" },
+          "legacy_text": { "$ref": "#/$defs/nonempty" }
+        }
+      }
+    },
+    "ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "template": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "oneOf": [
+          { "type": "string" },
+          {
+            "type": "object", "required": ["slot_id"], "additionalProperties": false,
+            "properties": { "slot_id": { "$ref": "#/$defs/id" } }
+          }
+        ]
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["title", "url"], "additionalProperties": false,
+        "properties": { "title": { "$ref": "#/$defs/nonempty" }, "url": { "$ref": "#/$defs/url" } }
+      }
+    },
+    "explanation": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "properties": {
+        "summary": { "$ref": "#/$defs/nonempty" },
+        "details_html": { "$ref": "#/$defs/nonempty" },
+        "memory_tip": { "$ref": "#/$defs/nonempty" },
+        "question_analysis": { "$ref": "#/$defs/nonempty" },
+        "related_knowledge": { "$ref": "#/$defs/nonempty" },
+        "recommendation": { "$ref": "#/$defs/nonempty" },
+        "keywords_html": { "$ref": "#/$defs/nonempty" },
+        "elimination_html": { "type": "array", "items": { "$ref": "#/$defs/nonempty" } },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["term", "meaning"],
+            "properties": { "term": { "$ref": "#/$defs/nonempty" }, "meaning": { "$ref": "#/$defs/nonempty" } }
+          }
+        },
+        "option_analysis": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["option_id", "reason"],
+            "properties": { "option_id": { "$ref": "#/$defs/id" }, "reason": { "$ref": "#/$defs/nonempty" } }
+          }
+        },
+        "row_analysis": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["row_id", "reason"],
+            "properties": { "row_id": { "$ref": "#/$defs/id" }, "reason": { "$ref": "#/$defs/nonempty" } }
+          }
+        },
+        "citation": { "$ref": "#/$defs/nonempty" },
+        "references": { "$ref": "#/$defs/references" }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "number", "topic_id", "question", "type", "layout", "explanation"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$" },
+        "number": { "$ref": "#/$defs/number" },
+        "topic_id": { "$ref": "#/$defs/number" },
+        "category_id": { "$ref": "#/$defs/id" },
+        "question": { "$ref": "#/$defs/text" },
+        "instructions": { "$ref": "#/$defs/text" },
+        "scenario_id": { "$ref": "#/$defs/id" },
+        "scenario": { "$ref": "#/$defs/text" },
+        "images": { "type": "array", "items": { "$ref": "#/$defs/image" } },
+        "explanation": { "$ref": "#/$defs/explanation" },
+        "source": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "file": { "$ref": "#/$defs/nonempty" },
+            "number": { "$ref": "#/$defs/number" },
+            "set": { "$ref": "#/$defs/number" },
+            "question_in_set": { "$ref": "#/$defs/number" },
+            "url": { "$ref": "#/$defs/url" },
+            "original_answers": { "$ref": "#/$defs/ids" },
+            "original_row_answers": {
+              "type": "object", "minProperties": 1,
+              "propertyNames": { "$ref": "#/$defs/id" },
+              "additionalProperties": { "$ref": "#/$defs/id" }
+            }
+          }
+        }
+      },
+      "not": { "required": ["scenario", "scenario_id"] },
+      "oneOf": [
+        {
+          "required": ["options", "correct_answers"],
+          "properties": {
+            "type": { "enum": ["single_choice", "multiple_choice"] },
+            "layout": { "const": "standard" },
+            "options": { "$ref": "#/$defs/options", "type": "array", "maxItems": 26 },
+            "correct_answers": { "$ref": "#/$defs/ids" }
+          },
+          "if": { "properties": { "type": { "const": "single_choice" } } },
+          "then": { "properties": { "correct_answers": { "type": "array", "maxItems": 1 } } },
+          "else": { "properties": { "correct_answers": { "type": "array", "minItems": 2 } } }
+        },
+        {
+          "required": ["rows"],
+          "properties": {
+            "type": { "const": "yes_no" },
+            "layout": { "const": "matrix" },
+            "rows": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["id", "text", "correct_answer"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/id" },
+                  "text": { "$ref": "#/$defs/text" },
+                  "correct_answer": { "enum": ["yes", "no"] }
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": ["rows"],
+          "properties": {
+            "type": { "const": "dropdown" },
+            "layout": { "enum": ["standard", "inline", "code"] },
+            "rows": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["id", "options", "correct_answer"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/id" },
+                  "label": { "$ref": "#/$defs/text" },
+                  "options": { "$ref": "#/$defs/options" },
+                  "correct_answer": { "$ref": "#/$defs/id" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": ["options", "allow_reuse", "rows"],
+          "properties": {
+            "type": { "const": "drag_drop" },
+            "layout": { "enum": ["matching", "sequence", "code"] },
+            "allow_reuse": { "type": "boolean" },
+            "options": { "$ref": "#/$defs/options" },
+            "rows": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["id", "correct_answer"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/id" },
+                  "label": { "$ref": "#/$defs/text" },
+                  "legacy_order": { "$ref": "#/$defs/ids" },
+                  "correct_answer": { "$ref": "#/$defs/id" }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "if": { "properties": { "layout": { "enum": ["inline", "code"] } } },
+          "then": { "required": ["template"], "properties": { "template": { "$ref": "#/$defs/template" } } }
+        },
+        {
+          "if": { "properties": { "layout": { "const": "code" } } },
+          "then": { "properties": { "code_language": { "$ref": "#/$defs/nonempty" } } }
+        }
+      ]
+    }
+  }
+}

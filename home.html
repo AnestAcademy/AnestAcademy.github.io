@@ -1,0 +1,2111 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a10">
+  <meta name="description" content="Practice question banks and mock exams for technical certifications.">
+  <title>Practice Exams | ANEST</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+  <link rel="preload" as="image" href="./assets/images/deep-space.jpg">
+  <link rel="preload" as="image" href="./assets/images/galaxy-disk.jpg">
+  <link rel="stylesheet" href="./assets/css/palette.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      /* Shared color values with the exam trainers and existing masthead. */
+      --canvas: #06040e;
+      --surface: #12141e;
+      --raised: #181b28;
+      --hover: #202437;
+      --sunken: #0d0f17;
+      --glass: rgb(17 19 30 / .84);
+      --sheen: rgb(228 232 255 / .07);
+      --ink: #f0f1f8;
+      --ink-2: #b9bed2;
+      --ink-3: #a2a9c1;
+      --rule: #2b3042;
+      --rule-2: #565f7b;
+      --on-primary: #fff;
+      --thumb: #434a65;
+      --shadow: 0 1px 0 var(--sheen) inset, 0 12px 28px -20px rgb(0 0 0 / .8);
+
+      /* Star-map cosmic tokens (Dark) */
+      --space-bg: radial-gradient(ellipse 92% 72% at 50% 54%, #180c36 0%, #0c0620 45%, #05030e 86%, #04020a 100%);
+      --panel-bg: linear-gradient(155deg, rgb(28 18 62 / .58), rgb(13 9 32 / .72) 56%, rgb(22 14 48 / .66));
+      --panel-border: rgb(198 176 255 / .34);
+      --panel-border-strong: rgb(226 208 255 / .58);
+      --panel-glow: 0 1px 0 rgb(255 255 255 / .08) inset, 0 20px 52px -18px rgb(4 1 16 / .92), 0 0 34px -8px rgb(146 96 255 / .36);
+      --panel-divider: linear-gradient(90deg, transparent, rgb(206 184 255 / .24) 16%, rgb(206 184 255 / .24) 84%, transparent);
+      --orbit-stroke: rgb(220 202 255 / .38);
+      --orbit-stroke-dim: rgb(186 164 248 / .22);
+      --leader-core: #f8f2ff;
+      --leader-glow: #c884ff;
+      --node-ring: rgb(232 214 255 / .84);
+      --node-halo: rgb(228 112 255 / .62);
+      --node-tag-bg: rgb(14 9 32 / .82);
+      --node-tag-border: rgb(202 178 255 / .38);
+
+      --display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --gutter: clamp(14px, 2.3vw, 36px);
+      --top-gap: max(12px, env(safe-area-inset-top));
+      --top-height: 66px;
+      font-family: var(--sans);
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--top-gap) + var(--top-height) + 12px);
+      scrollbar-color: var(--thumb) transparent;
+      scrollbar-width: thin;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      isolation: isolate;
+      position: relative;
+      color: var(--ink);
+      background: var(--canvas);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    h1, h2, h3, p { margin: 0; }
+    a, button { touch-action: manipulation; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .wrap {
+      width: min(1480px, calc(100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right))));
+      margin-inline: auto;
+    }
+
+    /* ==================== FLOATING TOP-RIGHT CONTROLS (PAUSE + MENU) ==================== */
+    .top-controls {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .control {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      color: var(--ink-2);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      background: var(--panel-bg);
+      box-shadow: var(--panel-glow);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      backdrop-filter: blur(18px) saturate(145%);
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1;
+      transition: color 160ms ease, border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+    .control:hover,
+    .control[aria-expanded="true"] {
+      color: var(--ink);
+      border-color: var(--panel-border-strong);
+      transform: translateY(-1px);
+    }
+    .control[aria-expanded="true"] {
+      background: linear-gradient(155deg, rgb(66 40 138 / .72), rgb(24 15 56 / .86));
+    }
+    .motion-symbol { width: 10px; height: 13px; border-inline: 3px solid currentColor; }
+    .control[data-paused="true"] .motion-symbol {
+      width: 0;
+      height: 0;
+      border: solid transparent;
+      border-width: 7px 0 7px 11px;
+      border-left-color: currentColor;
+    }
+    .menu-symbol {
+      position: relative;
+      width: 16px;
+      height: 12px;
+      display: block;
+    }
+    .menu-symbol span {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1.8px;
+      border-radius: 99px;
+      background: currentColor;
+      transition: transform 220ms cubic-bezier(.22, 1, .36, 1), opacity 160ms ease, top 220ms cubic-bezier(.22, 1, .36, 1);
+    }
+    .menu-symbol span:nth-child(1) { top: 0; }
+    .menu-symbol span:nth-child(2) { top: 5px; }
+    .menu-symbol span:nth-child(3) { top: 10px; }
+    .control[aria-expanded="true"] .menu-symbol span:nth-child(1) {
+      top: 5px;
+      transform: rotate(45deg);
+    }
+    .control[aria-expanded="true"] .menu-symbol span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0.3);
+    }
+    .control[aria-expanded="true"] .menu-symbol span:nth-child(3) {
+      top: 5px;
+      transform: rotate(-45deg);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ==================== STAR-MAP HERO STAGE ==================== */
+    .starmap-hero {
+      position: relative;
+      flex: 1;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--space-bg);
+      isolation: isolate;
+    }
+
+    /* Layer 0: 100% pure deep outer space starry sky */
+    .sky-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .sky-backdrop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 50%;
+      display: block;
+      user-select: none;
+    }
+
+    /* Layer 1: GPU-accelerated 3D Perspective Rotating Spiral Galaxy Disk */
+    .galaxy-rig {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+    .galaxy-plane {
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      width: 1000px;
+      height: 1000px;
+      transform-origin: center center;
+      will-change: transform;
+    }
+    .galaxy-disk {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      will-change: transform;
+      mix-blend-mode: screen;
+      -webkit-mask-image: radial-gradient(circle, #000 54%, transparent 94%);
+      mask-image: radial-gradient(circle, #000 54%, transparent 94%);
+    }
+    .galaxy-disk-aura {
+      opacity: 0.42;
+      filter: blur(10px) saturate(1.25);
+    }
+
+    /* Layer 2: Live rotating starfield, core pulse & orbiting comet tracers */
+    .starlight-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Layer 3: Vector orbital rings, graduated ticks & real-time dynamic leader line */
+    .orbit-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* Interactive stage container overlaying the full star-map viewport */
+    .stage-ui {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Slide-in Floating Glass Filter Panel from the right */
+    .filter-panel {
+      position: fixed;
+      top: calc(max(16px, env(safe-area-inset-top)) + 52px);
+      right: max(16px, env(safe-area-inset-right));
+      width: min(224px, calc(100vw - 32px));
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--panel-border-strong);
+      background: linear-gradient(155deg, rgb(28 18 62 / .86), rgb(12 8 30 / .92) 58%, rgb(20 12 46 / .90));
+      box-shadow: var(--panel-glow);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      backdrop-filter: blur(22px) saturate(155%);
+      display: flex;
+      flex-direction: column;
+      z-index: 32;
+      transform: translateX(calc(100% + 28px));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: transform 280ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease, visibility 0s linear 280ms;
+    }
+    .filter-panel[data-open="true"] {
+      transform: translateX(0);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: transform 320ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease, visibility 0s linear 0s;
+    }
+    .filter-panel::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(155deg, rgb(255 255 255 / .46), transparent 28%, transparent 74%, rgb(198 170 255 / .38));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .filter-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      padding: 15px 14px;
+      border: 0;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 15px;
+      font-weight: 500;
+      text-align: left;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .filter-btn + .filter-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 12px;
+      right: 12px;
+      height: 1px;
+      background: var(--panel-divider);
+      pointer-events: none;
+    }
+    .filter-btn .filter-ico {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      flex: none;
+      color: var(--ink-2);
+      transition: color 180ms ease, filter 180ms ease;
+    }
+    .filter-btn .filter-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .filter-btn .filter-label {
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .filter-btn .filter-count {
+      margin-top: 2px;
+      font: 500 11px/1.1 var(--mono);
+      opacity: .66;
+    }
+    .filter-btn:hover {
+      color: var(--ink);
+      background: rgb(164 134 255 / .12);
+    }
+    .filter-btn:hover .filter-ico {
+      color: var(--ink);
+    }
+    .filter-btn[aria-pressed="true"] {
+      color: var(--ink);
+      background: linear-gradient(90deg, rgb(146 98 255 / .26), rgb(146 98 255 / .05));
+    }
+    .filter-btn[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 12px;
+      bottom: 12px;
+      width: 2.5px;
+      border-radius: 99px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .filter-btn[aria-pressed="true"] .filter-ico {
+      color: var(--accent);
+      filter: drop-shadow(0 0 8px rgb(175 148 255 / .72));
+    }
+
+    /* Dynamic Floating Destination Preview Card (hidden until a star is clicked, positioned near star) */
+    .destination-card {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: clamp(336px, 26.5vw, 396px);
+      padding: 16px;
+      border-radius: 20px;
+      border: none;
+      background: linear-gradient(155deg, rgb(28 18 62 / .8), rgb(12 8 30 / .90) 50%, rgb(20 12 46 / .8));
+      box-shadow: var(--panel-glow);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      backdrop-filter: blur(22px) saturate(155%);
+      display: grid;
+      grid-template-columns: 115px minmax(0, 1fr);
+      gap: 15px;
+      align-items: center;
+      z-index: 15;
+      will-change: transform, opacity;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 220ms ease, visibility 0s linear 220ms, border-color 200ms ease, filter 220ms ease;
+    }
+    .destination-card[data-visible="true"] {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 240ms ease, visibility 0s linear 0s, border-color 200ms ease, filter 220ms ease;
+    }
+    .dest-close {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 15px;
+      background: transparent;
+      color: var(--ink-3);
+      display: grid;
+      place-items: center;
+      transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+    }
+    .dest-close:hover {
+      color: var(--ink);
+      background: rgb(164 134 255 / .16);
+      border-color: var(--panel-border);
+    }
+    #leaderGroup {
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+    #leaderGroup[data-visible="true"] {
+      opacity: 1;
+    }
+    .destination-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1.3px;
+      background: linear-gradient(135deg, rgb(255 255 255 / .58) 0%, rgb(196 164 255 / .18) 25%, transparent 50%, rgb(196 164 255 / .24) 75%, rgb(255 255 255 / .68) 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .planet-frame {
+      position: relative;
+      width: 115px;
+      height: 115px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 28%, #100c28 0%, #060412 58%, #04030b 100%);
+      border: 1px solid rgb(206 188 255 / .32);
+      box-shadow: 0 0 26px -6px var(--planet-glow, rgb(120 190 255 / .56)), inset 0 0 18px rgb(0 0 0 / .65);
+      transition: box-shadow 260ms ease;
+    }
+    .planet-spinner {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      will-change: transform;
+    }
+    .planet-spinner img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      mix-blend-mode: screen;
+      transform: scale(var(--planet-scale, 1.02));
+      -webkit-mask-image: radial-gradient(circle, #000 84%, transparent 100%);
+      mask-image: radial-gradient(circle, #000 84%, transparent 100%);
+      transition: opacity 200ms ease, transform 280ms cubic-bezier(.22, 1, .36, 1);
+    }
+    .planet-frame.is-switching .planet-spinner img {
+      opacity: 0.42;
+      transform: scale(calc(var(--planet-scale, 1.02) * 0.92));
+    }
+    /* Stationary 3D directional lighting & terminator shadow over the spinning planet */
+    .planet-lighting {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 26% 24%, rgb(255 255 255 / .24) 0%, transparent 44%),
+        radial-gradient(circle at 76% 78%, rgb(4 2 14 / .52) 0%, transparent 60%);
+    }
+    /* Delicate orbiting satellite ring inside the planet thumbnail */
+    .planet-orbit-glint {
+      position: absolute;
+      inset: -6px;
+      pointer-events: none;
+      will-change: transform;
+    }
+    .planet-orbit-glint::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 8px 2px var(--planet-glow, #93c5fd);
+      transform: translateX(-50%);
+    }
+
+    .dest-body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dest-title {
+      padding-right: 24px;
+      font-family: var(--display);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+    .dest-sub {
+      color: var(--ink-2);
+      font-size: 12px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .dest-kicker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 2px;
+      font: 600 11px/1.2 var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .dest-kicker .dot-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: .65;
+    }
+    .dest-cta {
+      margin-top: 4px;
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+      color: #cbb8ff;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+      transition: color 160ms ease, text-shadow 180ms ease;
+    }
+    .dest-cta:hover {
+      color: #ffffff;
+      text-shadow: 0 0 14px rgb(196 152 255 / .72);
+    }
+    .dest-cta svg {
+      transition: transform 160ms ease;
+    }
+    .dest-cta:hover svg {
+      transform: translateX(3px);
+    }
+
+    /* Interactive Orbiting Luminous Star Waypoint Nodes */
+    .waypoint-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      pointer-events: none;
+    }
+    .star-node {
+      position: absolute;
+      left: 0;
+      top: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      pointer-events: auto;
+      will-change: transform, opacity;
+      transition: opacity 260ms ease;
+    }
+    .star-node[data-dimmed="true"] {
+      opacity: 0.28;
+    }
+    .star-node[data-dimmed="true"]:hover,
+    .star-node[data-dimmed="true"]:focus-visible {
+      opacity: 0.96;
+    }
+    .star-halo {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--star-rgb-1, 255, 138, 255), 0.92) 0%, rgba(var(--star-rgb-2, 198, 98, 255), 0.46) 36%, transparent 70%);
+      opacity: 0.72;
+      transform: scale(0.92);
+      transition: opacity 240ms ease, transform 260ms cubic-bezier(.22, 1, .36, 1);
+    }
+    /* Outer calibrated crosshair astrolabe reticle (matches reference target glow) */
+    .star-reticle {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      color: var(--star-tint, rgb(236 218 255 / .86));
+      opacity: 0.54;
+      will-change: transform;
+      filter: drop-shadow(0 0 6px rgba(var(--star-rgb-1, 222, 134, 255), 0.72));
+      transition: opacity 240ms ease, filter 240ms ease;
+    }
+    .star-reticle svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    /* Crisp bright solid glowing inner ring */
+    .star-ring {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.55px solid var(--star-tint, rgb(248 236 255 / .92));
+      box-shadow: 0 0 12px rgba(var(--star-rgb-1, 236, 128, 255), 0.80), inset 0 0 8px rgba(var(--star-rgb-1, 236, 128, 255), 0.36);
+      transition: width 240ms cubic-bezier(.22, 1, .36, 1), height 240ms cubic-bezier(.22, 1, .36, 1), border-width 200ms ease, border-color 200ms ease, box-shadow 240ms ease;
+    }
+    /* Blazing luminous star point at the center of each exam node */
+    .star-core {
+      position: relative;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow:
+        0 0 8px 2px #ffffff,
+        0 0 20px 6px rgba(var(--star-rgb-1, 238, 128, 255), 0.94),
+        0 0 36px 12px rgba(var(--star-rgb-2, 168, 92, 255), 0.56);
+      transition: width 220ms ease, height 220ms ease, box-shadow 220ms ease;
+    }
+
+    .star-node:hover .star-halo,
+    .star-node:focus-visible .star-halo {
+      opacity: 0.94;
+      transform: scale(1.22);
+    }
+    .star-node:hover .star-reticle,
+    .star-node:focus-visible .star-reticle {
+      opacity: 0.92;
+    }
+    .star-node:hover .star-ring,
+    .star-node:focus-visible .star-ring {
+      width: 26px;
+      height: 26px;
+      border-color: #ffffff;
+    }
+    .star-node:hover .star-core,
+    .star-node:focus-visible .star-core {
+      width: 12px;
+      height: 12px;
+    }
+
+    .star-node[aria-pressed="true"] .star-halo {
+      opacity: 1;
+      transform: scale(1.52);
+      animation: starPulse 3.0s ease-in-out infinite;
+    }
+    .star-node[aria-pressed="true"] .star-reticle {
+      opacity: 1;
+      color: var(--star-tint, #f8edff);
+      filter: drop-shadow(0 0 9px rgba(var(--star-rgb-1, 242, 132, 255), 0.96));
+    }
+    .star-node[aria-pressed="true"] .star-ring {
+      width: 28px;
+      height: 28px;
+      border-width: 2.1px;
+      border-color: #ffffff;
+      box-shadow:
+        0 0 18px rgba(var(--star-rgb-1, 244, 124, 255), 0.98),
+        0 0 32px rgba(var(--star-rgb-2, 186, 92, 255), 0.68),
+        inset 0 0 12px rgba(var(--star-rgb-1, 244, 124, 255), 0.68);
+    }
+    .star-node[aria-pressed="true"] .star-core {
+      width: 13px;
+      height: 13px;
+      box-shadow:
+        0 0 12px 4px #ffffff,
+        0 0 28px 10px rgba(var(--star-rgb-1, 248, 122, 255), 0.98),
+        0 0 48px 18px rgba(var(--star-rgb-2, 176, 86, 255), 0.68);
+    }
+
+    .star-tag {
+      position: absolute;
+      top: calc(100% + 1px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--node-tag-border);
+      background: var(--node-tag-bg);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color: var(--ink);
+      font: 600 12px/1.2 var(--mono);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px -6px rgb(4 2 14 / .78);
+      transition: border-color 180ms ease, background 180ms ease, transform 180ms ease, color 180ms ease;
+    }
+    .star-node[aria-pressed="true"] .star-tag {
+      border-color: var(--panel-border-strong);
+      color: #fff;
+      background: linear-gradient(135deg, rgb(134 76 248 / .92), rgb(82 38 190 / .94));
+      box-shadow: 0 4px 20px rgb(142 84 255 / .58);
+    }
+    .star-node:hover .star-tag {
+      transform: translateX(-50%) translateY(1px);
+      border-color: var(--panel-border-strong);
+    }
+
+    @keyframes starPulse {
+      0%, 100% { transform: scale(1.46); opacity: .78; }
+      50% { transform: scale(1.76); opacity: 1; }
+    }
+    body[data-motion-paused="true"] .star-node[aria-pressed="true"] .star-halo {
+      animation: none;
+    }
+
+    /* ==================== RESPONSIVE BREAKPOINTS ==================== */
+    @media (max-width: 1080px) {
+      .destination-card {
+        width: clamp(290px, 32vw, 340px);
+        padding: 15px 16px;
+        grid-template-columns: 86px minmax(0, 1fr);
+        gap: 13px;
+      }
+      .planet-frame {
+        width: 86px;
+        height: 86px;
+      }
+      .dest-title { font-size: 19px; }
+    }
+
+    @media (max-width: 820px) {
+      .starmap-hero {
+        min-height: 100svh;
+      }
+      .stage-ui {
+        position: relative;
+        inset: auto;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 0;
+        padding-top: calc(max(16px, env(safe-area-inset-top)) + 48px);
+        padding-bottom: max(20px, env(safe-area-inset-bottom));
+      }
+      .waypoint-layer {
+        position: relative;
+        flex: 1;
+        min-height: clamp(360px, 68svh, 580px);
+        width: 100%;
+      }
+      .destination-card {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        top: auto;
+        bottom: max(14px, env(safe-area-inset-bottom));
+        width: auto;
+        grid-template-columns: 84px minmax(0, 1fr);
+        padding: 15px 16px;
+        transform: translate3d(0, 18px, 0) !important;
+        transition: transform 260ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease, visibility 0s linear 260ms;
+      }
+      .destination-card[data-visible="true"] {
+        transform: translate3d(0, 0, 0) !important;
+        transition: transform 280ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease, visibility 0s linear 0s;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --gutter: 12px;
+      }
+      .top-controls {
+        top: max(12px, env(safe-area-inset-top));
+        right: max(12px, env(safe-area-inset-right));
+      }
+      .filter-panel {
+        top: calc(max(12px, env(safe-area-inset-top)) + 50px);
+        right: max(12px, env(safe-area-inset-right));
+      }
+      .planet-frame { width: 78px; height: 78px; }
+      .destination-card { grid-template-columns: 78px minmax(0, 1fr); gap: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root { scroll-behavior: auto; }
+      .dest-cta, .star-node, .star-halo, .star-reticle, .star-ring, .star-core, .planet-spinner img, .filter-panel, .menu-symbol span, .destination-card { transition: none; animation: none; }
+      .dest-cta:hover, .control:hover { transform: none; }
+    }
+
+    @media (forced-colors: active) {
+      .sky-backdrop, .galaxy-rig, .starlight-canvas, .orbit-overlay, #motionSwitch { display: none; }
+      .control, .filter-panel, .destination-card, .dest-cta { border-color: ButtonText; }
+    }
+  </style>
+</head>
+
+<body id="top">
+  <!-- Top-Right Floating Controls: Pause + Slide-in Filter Menu -->
+  <div class="top-controls">
+    <button class="control" type="button" id="motionSwitch" hidden aria-label="Pause motion">
+      <span class="motion-symbol" aria-hidden="true"></span>
+    </button>
+    <button class="control" type="button" id="menuToggle" aria-expanded="false" aria-controls="filterPanel" aria-label="Open exam filters" title="Filter exams">
+      <span class="menu-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </div>
+
+  <!-- Right Slide-in Category Filter Drawer -->
+  <nav class="filter-panel" id="filterPanel" data-open="false" aria-label="Exam providers">
+    <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">
+      <span class="filter-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>
+          <circle cx="12" cy="12" r="6.4" stroke-opacity="0.78"/>
+          <ellipse cx="12" cy="12" rx="10.4" ry="4.4" transform="rotate(-28 12 12)"/>
+          <circle cx="18.2" cy="8.2" r="1.35" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <span class="filter-meta">
+        <span class="filter-label">All Exams</span>
+        <span class="filter-count">4 banks</span>
+      </span>
+    </button>
+
+    <button class="filter-btn" type="button" data-filter="anthropic" aria-pressed="false">
+      <span class="filter-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="12" cy="12" r="5.5"/>
+          <ellipse cx="12" cy="12" rx="10.6" ry="3.7" transform="rotate(-24 12 12)"/>
+        </svg>
+      </span>
+      <span class="filter-meta">
+        <span class="filter-label">Anthropic</span>
+        <span class="filter-count">2 banks</span>
+      </span>
+    </button>
+
+    <button class="filter-btn" type="button" data-filter="microsoft" aria-pressed="false">
+      <span class="filter-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="9.2" r="1.6" fill="currentColor" stroke="none"/>
+          <path d="M12 11.4v8.4"/>
+          <path d="M8.6 12.6a4.8 4.8 0 0 1 0-6.8M15.4 5.8a4.8 4.8 0 0 1 0 6.8"/>
+          <path d="M5.8 15.2a8.6 8.6 0 0 1 0-12M18.2 3.2a8.6 8.6 0 0 1 0 12"/>
+        </svg>
+      </span>
+      <span class="filter-meta">
+        <span class="filter-label">Microsoft</span>
+        <span class="filter-count">2 banks</span>
+      </span>
+    </button>
+  </nav>
+
+  <main>
+    <section class="starmap-hero" id="starmap" aria-labelledby="title">
+      <h1 class="sr-only" id="title">Practice Exams</h1>
+
+      <!-- Layer 0: 100% pure deep outer space starry sky -->
+      <div class="sky-backdrop" aria-hidden="true">
+        <img src="./assets/images/deep-space.jpg" alt="" width="1344" height="756" decoding="async" fetchpriority="high">
+      </div>
+
+      <!-- Layer 1: Continuously rotating 3D-tilted spiral galaxy disk -->
+      <div class="galaxy-rig" aria-hidden="true">
+        <div class="galaxy-plane" id="galaxyPlane">
+          <img class="galaxy-disk galaxy-disk-aura" id="galaxyDiskAura" src="./assets/images/galaxy-disk.jpg" alt="" width="1024" height="1024" decoding="async">
+          <img class="galaxy-disk" id="galaxyDiskMain" src="./assets/images/galaxy-disk.jpg" alt="" width="1024" height="1024" decoding="async" fetchpriority="high">
+        </div>
+      </div>
+
+      <!-- Layer 2: Rotating twinkling starfield, core shimmer & orbiting comet tracers -->
+      <canvas class="starlight-canvas" id="starlightCanvas" aria-hidden="true"></canvas>
+
+      <!-- Layer 3: Elliptical Orbital Rings, Graduated Tick Arc & Real-Time Leader Line -->
+      <svg class="orbit-overlay" id="orbitOverlay" aria-hidden="true">
+        <defs>
+          <filter id="lineGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.4" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <filter id="medStarGlow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="2.4" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <g id="orbitRingsGroup"></g>
+        <g id="decorOrbitGroup"></g>
+        <g id="leaderGroup" data-visible="false">
+          <path id="leaderGlowPath" fill="none" stroke="var(--leader-glow)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.58" filter="url(#lineGlow)"/>
+          <path id="leaderCorePath" fill="none" stroke="var(--leader-core)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle id="leaderEndDot" r="3.2" fill="var(--leader-core)" filter="url(#lineGlow)"/>
+        </g>
+      </svg>
+
+      <!-- Interactive Floating HUD: Orbiting Star Waypoints -->
+      <div class="stage-ui" id="stageUI">
+        <!-- Interactive Orbiting Star Buttons -->
+        <div class="waypoint-layer" id="waypointLayer" role="group" aria-label="Interactive exam star map"></div>
+      </div>
+
+      <!-- Dynamic Floating Destination Preview Card (positioned near the clicked star) -->
+      <aside class="destination-card" id="destinationCard" data-visible="false" aria-live="polite">
+        <button class="dest-close" type="button" id="destClose" aria-label="Close preview" title="Close">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+        <div class="planet-frame" id="planetFrame" aria-hidden="true">
+          <div class="planet-spinner" id="planetSpinner">
+            <img id="planetImg" src="./assets/images/planet-ccdv.jpg" alt="" width="256" height="256">
+          </div>
+          <div class="planet-lighting"></div>
+          <div class="planet-orbit-glint" id="planetOrbitGlint"></div>
+        </div>
+        <div class="dest-body">
+          <h2 class="dest-title" id="destCode">CCDV-P</h2>
+          <p class="dest-sub" id="destName">Claude Certified Developer · Professional</p>
+          <div class="dest-kicker">
+            <span id="destVendor">Anthropic</span>
+            <span class="dot-sep" aria-hidden="true"></span>
+            <span id="destMeta">172 questions</span>
+          </div>
+          <a class="dest-cta" id="destLink" href="./CCDV-P.html">
+            <span>Start Practice</span>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4"/></svg>
+          </a>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    // ==================== ORBITING EXAM PLANETS REGISTRY ====================
+    // Each exam star carries a distinct real-sky stellar spectral signature
+    // (Blue-White O/B star, Violet-Magenta nebula star, Solar Gold G-star, Warm Amber-Orange K-star).
+    const EXAMS = [
+      {
+        id: "CCDV-P",
+        vendor: "Anthropic",
+        filter: "anthropic",
+        name: "Claude Certified Developer",
+        level: "Professional",
+        questions: 172,
+        href: "./CCDV-P.html",
+        planetSrc: "./assets/images/planet-ccdv.jpg",
+        planetGlow: "rgba(120, 206, 255, 0.62)",
+        starRgb1: "148, 226, 255",
+        starRgb2: "68, 168, 255",
+        starTint: "#dff5ff",
+        leaderGlow: "#7dd3fc",
+        orbitIndex: 0,
+        baseAngle: 0.08,
+        orbitSpeed: 0.105,  // Inner orbit revolves faster (Kepler motion)
+        spinSpeed: 18       // Self-rotation deg/s
+      },
+      {
+        id: "CCAR-F",
+        vendor: "Anthropic",
+        filter: "anthropic",
+        name: "Claude Certified Architect",
+        level: "Foundations",
+        questions: 338,
+        href: "./CCAR-F.html",
+        planetSrc: "./assets/images/planet-ccar.jpg",
+        planetGlow: "rgba(198, 138, 255, 0.62)",
+        planetScale: 0.86,
+        starRgb1: "244, 132, 255",
+        starRgb2: "174, 86, 255",
+        starTint: "#f6e6ff",
+        leaderGlow: "#d896ff",
+        orbitIndex: 1,
+        baseAngle: 2.94,
+        orbitSpeed: 0.082,
+        spinSpeed: -14
+      },
+      {
+        id: "GH-600",
+        vendor: "Microsoft",
+        filter: "microsoft",
+        name: "Developing in Agentic AI Systems",
+        level: "Intermediate",
+        questions: 98,
+        href: "./GH-600.html",
+        planetSrc: "./assets/images/planet-gh600.jpg",
+        planetGlow: "rgba(255, 212, 104, 0.62)",
+        starRgb1: "255, 222, 118",
+        starRgb2: "255, 162, 54",
+        starTint: "#fff3cc",
+        leaderGlow: "#ffd46b",
+        orbitIndex: 2,
+        baseAngle: 1.88,
+        orbitSpeed: 0.062,
+        spinSpeed: 15
+      },
+      {
+        id: "AB-620",
+        vendor: "Microsoft",
+        filter: "microsoft",
+        name: "Designing and Building Integrated AI Agent Solutions in Copilot Studio",
+        level: "Associate",
+        questions: 111,
+        href: "./AB-620.html",
+        planetSrc: "./assets/images/planet-ab620.jpg",
+        planetGlow: "rgba(255, 154, 88, 0.62)",
+        starRgb1: "255, 168, 98",
+        starRgb2: "255, 102, 58",
+        starTint: "#ffe6d1",
+        leaderGlow: "#ff9e5e",
+        orbitIndex: 2,
+        baseAngle: 0.56,
+        orbitSpeed: 0.062,
+        spinSpeed: -16
+      },
+      {
+        id: "AB-731",
+        vendor: "Microsoft",
+        filter: "microsoft",
+        name: "AI Transformation Leader",
+        level: "Beginner",
+        questions: 110,
+        href: "./AB-731.html",
+        planetSrc: "./assets/images/planet-ab731.jpg",
+        planetGlow: "rgba(198, 138, 255, 0.62)",
+        starRgb1: "226, 158, 255",
+        starRgb2: "162, 96, 255",
+        starTint: "#f3e8ff",
+        leaderGlow: "#c68aff",
+        orbitIndex: 3,
+        baseAngle: -1.42,
+        orbitSpeed: 0.056,
+        spinSpeed: 14
+      }
+    ];
+
+    EXAMS.forEach(e => { const im = new Image(); im.src = e.planetSrc; });
+
+    // Real-universe stellar spectral palettes (blue-white, pure white, solar gold, warm amber-orange, nebula rose, cyan)
+    const SPECTRAL = {
+      blueWhite: { core: "#f0f9ff", mid: "148, 224, 255", outer: "74, 162, 255", spike: "206, 240, 255" },
+      gold:      { core: "#fffbeb", mid: "255, 218, 112", outer: "255, 158, 46", spike: "255, 236, 178" },
+      orange:    { core: "#fff4eb", mid: "255, 164, 92",  outer: "255, 96, 48",  spike: "255, 206, 162" },
+      rose:      { core: "#fff2fd", mid: "255, 124, 238", outer: "194, 78, 255", spike: "255, 194, 252" },
+      iceWhite:  { core: "#ffffff", mid: "212, 236, 255", outer: "136, 184, 255", spike: "238, 248, 255" },
+      cyan:      { core: "#ecfeff", mid: "110, 231, 255", outer: "56, 189, 248",  spike: "186, 244, 255" }
+    };
+
+    // Rich catalog of medium stars, cross stars, ringed reticles & mini star-systems weaving inside the spiral arms
+    const DECOR_NODES = [
+      // 9 crisp medium ringed reticle stars (varied colors, ticks & scales)
+      { orbitIndex: 1, baseAngle: -2.42, speed: 0.082, kind: "reticle", ticks: false, color: "#cdeeff", scale: 0.92 },
+      { orbitIndex: 2, baseAngle: -0.78, speed: 0.062, kind: "reticle", ticks: true,  color: "#ffe296", scale: 1.02 },
+      { orbitIndex: 3, baseAngle: 2.38,  speed: 0.056, kind: "reticle", ticks: true,  color: "#ffbe86", scale: 0.96 },
+      { orbitIndex: 4, baseAngle: 1.05,  speed: 0.052, kind: "reticle", ticks: true,  color: "#eef6ff", scale: 1.04 },
+      { orbitIndex: 2, baseAngle: -1.96, speed: 0.062, kind: "reticle", ticks: false, color: "#ffd88a", scale: 0.84 },
+      { orbitIndex: 6, baseAngle: 0.82,  speed: 0.092, kind: "reticle", ticks: true,  color: "#a8e6ff", scale: 0.86 },
+      { orbitIndex: 7, baseAngle: -1.35, speed: 0.068, kind: "reticle", ticks: false, color: "#f3c4ff", scale: 0.88 },
+      { orbitIndex: 8, baseAngle: 2.84,  speed: 0.050, kind: "reticle", ticks: true,  color: "#fff0bf", scale: 0.94 },
+      { orbitIndex: 8, baseAngle: -0.34, speed: 0.050, kind: "reticle", ticks: false, color: "#ffc999", scale: 0.82 },
+
+      // 2 miniature multi-ring star systems nestled on opposite spiral flanks (warm gold + cool ice-blue)
+      { orbitIndex: 3, baseAngle: 3.36,  speed: 0.056, kind: "subsystem", theme: "gold" },
+      { orbitIndex: 6, baseAngle: -1.68, speed: 0.092, kind: "subsystem", theme: "cyan" },
+
+      // 11 luminous 8-point flare stars across real cosmic stellar colors
+      { orbitIndex: 3, baseAngle: -2.08, speed: 0.056, kind: "flare", size: 1.15, phase: 0.4, spectrum: "gold" },
+      { orbitIndex: 3, baseAngle: 2.86,  speed: 0.056, kind: "flare", size: 0.98, phase: 2.1, spectrum: "blueWhite" },
+      { orbitIndex: 4, baseAngle: -0.22, speed: 0.052, kind: "flare", size: 1.12, phase: 1.3, spectrum: "orange" },
+      { orbitIndex: 2, baseAngle: 1.32,  speed: 0.062, kind: "flare", size: 1.06, phase: 3.7, spectrum: "rose" },
+      { orbitIndex: 1, baseAngle: -0.92, speed: 0.082, kind: "flare", size: 0.94, phase: 5.0, spectrum: "iceWhite" },
+      { orbitIndex: 6, baseAngle: 2.48,  speed: 0.092, kind: "flare", size: 0.90, phase: 1.8, spectrum: "gold" },
+      { orbitIndex: 7, baseAngle: 0.44,  speed: 0.068, kind: "flare", size: 1.02, phase: 4.4, spectrum: "cyan" },
+      { orbitIndex: 7, baseAngle: -2.74, speed: 0.068, kind: "flare", size: 0.95, phase: 0.9, spectrum: "orange" },
+      { orbitIndex: 8, baseAngle: -1.46, speed: 0.050, kind: "flare", size: 1.08, phase: 2.7, spectrum: "rose" },
+      { orbitIndex: 8, baseAngle: 1.72,  speed: 0.050, kind: "flare", size: 0.96, phase: 5.5, spectrum: "blueWhite" },
+      { orbitIndex: 0, baseAngle: 1.94,  speed: 0.105, kind: "flare", size: 0.86, phase: 3.1, spectrum: "gold" },
+
+      // 7 crisp 4-point diamond cross stars (matching bright pure-white/ice cross stars in screenshot #4)
+      { orbitIndex: 5, baseAngle: -1.52, speed: 0.048, kind: "cross", size: 1.05, phase: 0.6, spectrum: "iceWhite" },
+      { orbitIndex: 5, baseAngle: 0.68,  speed: 0.048, kind: "cross", size: 0.92, phase: 2.8, spectrum: "blueWhite" },
+      { orbitIndex: 7, baseAngle: 1.95,  speed: 0.068, kind: "cross", size: 0.96, phase: 1.4, spectrum: "gold" },
+      { orbitIndex: 4, baseAngle: -2.54, speed: 0.052, kind: "cross", size: 0.88, phase: 4.2, spectrum: "iceWhite" },
+      { orbitIndex: 6, baseAngle: -0.45, speed: 0.092, kind: "cross", size: 0.84, phase: 3.5, spectrum: "cyan" },
+      { orbitIndex: 2, baseAngle: 2.52,  speed: 0.062, kind: "cross", size: 0.94, phase: 5.1, spectrum: "orange" },
+      { orbitIndex: 8, baseAngle: 0.32,  speed: 0.050, kind: "cross", size: 0.90, phase: 0.2, spectrum: "iceWhite" },
+
+      // 15 medium glowing star beads gliding along all 9 interior orbits
+      { orbitIndex: 5, baseAngle: -2.35, speed: 0.048, kind: "bead", r: 2.8, phase: 0.8, spectrum: "blueWhite" },
+      { orbitIndex: 5, baseAngle: -0.58, speed: 0.048, kind: "bead", r: 2.6, phase: 2.4, spectrum: "gold" },
+      { orbitIndex: 5, baseAngle: 1.24,  speed: 0.048, kind: "bead", r: 2.9, phase: 4.1, spectrum: "orange" },
+      { orbitIndex: 4, baseAngle: 2.22,  speed: 0.052, kind: "bead", r: 2.7, phase: 1.7, spectrum: "iceWhite" },
+      { orbitIndex: 2, baseAngle: 2.95,  speed: 0.062, kind: "bead", r: 2.6, phase: 3.2, spectrum: "gold" },
+      { orbitIndex: 1, baseAngle: 1.14,  speed: 0.082, kind: "bead", r: 2.6, phase: 0.2, spectrum: "blueWhite" },
+      { orbitIndex: 0, baseAngle: -2.25, speed: 0.105, kind: "bead", r: 2.5, phase: 5.4, spectrum: "orange" },
+      { orbitIndex: 4, baseAngle: -1.42, speed: 0.052, kind: "bead", r: 2.5, phase: 2.9, spectrum: "rose" },
+      { orbitIndex: 6, baseAngle: -2.92, speed: 0.092, kind: "bead", r: 2.4, phase: 1.1, spectrum: "cyan" },
+      { orbitIndex: 6, baseAngle: 1.54,  speed: 0.092, kind: "bead", r: 2.6, phase: 3.9, spectrum: "gold" },
+      { orbitIndex: 7, baseAngle: -0.42, speed: 0.068, kind: "bead", r: 2.7, phase: 2.0, spectrum: "blueWhite" },
+      { orbitIndex: 7, baseAngle: 2.76,  speed: 0.068, kind: "bead", r: 2.5, phase: 4.8, spectrum: "rose" },
+      { orbitIndex: 8, baseAngle: -2.66, speed: 0.050, kind: "bead", r: 2.8, phase: 0.5, spectrum: "orange" },
+      { orbitIndex: 8, baseAngle: 0.96,  speed: 0.050, kind: "bead", r: 2.5, phase: 3.4, spectrum: "iceWhite" },
+      { orbitIndex: 3, baseAngle: 0.52,  speed: 0.056, kind: "bead", r: 2.6, phase: 5.8, spectrum: "cyan" }
+    ];
+
+    function makePrng(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    // ==================== ROTATING GALAXY & ORBITAL STAR-MAP ENGINE ====================
+    function initStarMap() {
+      const hero = document.getElementById("starmap");
+      const canvas = document.getElementById("starlightCanvas");
+      const ctx = canvas.getContext("2d");
+      const galaxyPlane = document.getElementById("galaxyPlane");
+      const galaxyDiskMain = document.getElementById("galaxyDiskMain");
+      const galaxyDiskAura = document.getElementById("galaxyDiskAura");
+      const orbitOverlay = document.getElementById("orbitOverlay");
+      const orbitRingsGroup = document.getElementById("orbitRingsGroup");
+      const decorOrbitGroup = document.getElementById("decorOrbitGroup");
+      const leaderGroup = document.getElementById("leaderGroup");
+      const leaderGlowPath = document.getElementById("leaderGlowPath");
+      const leaderCorePath = document.getElementById("leaderCorePath");
+      const leaderEndDot = document.getElementById("leaderEndDot");
+      const waypointLayer = document.getElementById("waypointLayer");
+      const destCard = document.getElementById("destinationCard");
+      const destClose = document.getElementById("destClose");
+      const planetFrame = document.getElementById("planetFrame");
+      const planetSpinner = document.getElementById("planetSpinner");
+      const planetOrbitGlint = document.getElementById("planetOrbitGlint");
+      const planetImg = document.getElementById("planetImg");
+      const filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
+
+      let activeFilter = "all";
+      let selectedId = null; // Hidden by default until user clicks a star
+      let width = 0, height = 0, dpr = 1;
+      let galaxyTime = 0;   // Continuous time for galaxy disk, starfield & planet self-spin
+      let orbitTime = 0;    // Smoothly hover-damped time for orbiting star nodes
+      let starHover = false;
+      let cardHover = false;
+      let orbitVel = 1;     // Smoothly eases 1 -> 0 while hovering a star or the open card
+      let switchTimer = 0;
+      let cachedGeo = null;
+      let cardX = 0, cardY = 0, cardSide = "right", snapCardNext = true;
+
+      destCard.addEventListener("pointerenter", () => { cardHover = true; });
+      destCard.addEventListener("pointerleave", () => { cardHover = false; });
+      destCard.addEventListener("focusin", () => { cardHover = true; });
+      destCard.addEventListener("focusout", ev => {
+        if (!destCard.contains(ev.relatedTarget)) cardHover = false;
+      });
+      destClose.addEventListener("click", () => clearSelection());
+
+      // Wheeling background starfield with realistic O-B-A-F-G-K cosmic stellar colors
+      const rand = makePrng(20261216);
+      const skySpectrum = [
+        [255, 252, 255], // pure white (A)
+        [180, 226, 255], // blue-white (B/O)
+        [136, 204, 255], // hot ice-blue (O)
+        [255, 244, 206], // cream-white (F)
+        [255, 218, 122], // solar yellow-gold (G)
+        [255, 168, 96],  // warm cosmic orange (K)
+        [228, 190, 255]  // soft nebula violet
+      ];
+      function pickStarRgb() {
+        const r = rand();
+        if (r < 0.22) return skySpectrum[0];
+        if (r < 0.44) return skySpectrum[1];
+        if (r < 0.56) return skySpectrum[2];
+        if (r < 0.70) return skySpectrum[3];
+        if (r < 0.84) return skySpectrum[4];
+        if (r < 0.94) return skySpectrum[5];
+        return skySpectrum[6];
+      }
+      const wheelStars = Array.from({ length: 165 }, () => ({
+        radiusFrac: 0.08 + Math.pow(rand(), 0.72) * 0.96,
+        angle: rand() * Math.PI * 2,
+        angularVel: 0.014 + rand() * 0.022,
+        size: 0.65 + Math.pow(rand(), 2.8) * 2.2,
+        phase: rand() * Math.PI * 2,
+        speed: 1.1 + rand() * 2.2,
+        flare: rand() < 0.16,
+        rgb: pickStarRgb()
+      }));
+
+      // Scattered rhythmic breathing 8-point flare stars in the 4 open corners (random cosmic color each load)
+      const spectralKeys = Object.keys(SPECTRAL);
+      const cornerCoords = [
+        // Top-left corner
+        { u: 0.065, v: 0.13, size: 0.96 },
+        { u: 0.165, v: 0.08, size: 0.47 },
+        { u: 0.115, v: 0.28, size: 0.84 },
+        // Top-right corner (clear of top-right controls)
+        { u: 0.785, v: 0.10, size: 0.88 },
+        { u: 0.885, v: 0.21, size: 0.49 },
+        { u: 0.935, v: 0.34, size: 0.92 },
+        // Bottom-left corner
+        { u: 0.055, v: 0.71, size: 0.82 },
+        { u: 0.145, v: 0.84, size: 1.00 },
+        { u: 0.235, v: 0.91, size: 0.46 },
+        { u: 0.085, v: 0.92, size: 0.51 },
+        // Bottom-right corner
+        { u: 0.935, v: 0.73, size: 0.94 },
+        { u: 0.845, v: 0.86, size: 0.86 },
+        { u: 0.755, v: 0.91, size: 0.47 },
+        { u: 0.910, v: 0.92, size: 0.51 }
+      ];
+      const cornerFlareStars = cornerCoords.map((pt, i) => ({
+        u: pt.u + (Math.random() - 0.5) * 0.024,
+        v: pt.v + (Math.random() - 0.5) * 0.024,
+        size: pt.size,
+        spectrum: spectralKeys[Math.floor(Math.random() * spectralKeys.length)],
+        phase: (i * 1.13 + Math.random() * 1.6) % (Math.PI * 2),
+        speed: 0.75 + Math.random() * 0.70
+      }));
+
+      // Create interactive orbiting luminous star waypoint buttons
+      const nodeEntries = new Map();
+      EXAMS.forEach(exam => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "star-node";
+        btn.dataset.examId = exam.id;
+        btn.dataset.filter = exam.filter;
+        btn.style.setProperty("--star-rgb-1", exam.starRgb1);
+        btn.style.setProperty("--star-rgb-2", exam.starRgb2);
+        btn.style.setProperty("--star-tint", exam.starTint);
+        btn.setAttribute("aria-label", `${exam.id}: ${exam.name} (${exam.questions} questions)`);
+        btn.innerHTML = `
+          <span class="star-halo" aria-hidden="true"></span>
+          <span class="star-reticle" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round">
+              <circle cx="32" cy="32" r="25" stroke-width="1" stroke-opacity="0.82"/>
+              <circle cx="32" cy="32" r="21" stroke-width="0.9" stroke-dasharray="2.4 3.4" stroke-opacity="0.72"/>
+              <path d="M32 2v9M32 53v9M2 32h9M53 32h9" stroke-width="1.15" stroke-opacity="0.9"/>
+            </svg>
+          </span>
+          <span class="star-ring" aria-hidden="true"></span>
+          <span class="star-core" aria-hidden="true"></span>
+          <span class="star-tag">${exam.id}</span>
+        `;
+        btn.addEventListener("pointerenter", () => { starHover = true; });
+        btn.addEventListener("pointerleave", () => { starHover = false; });
+        btn.addEventListener("focus", () => { starHover = true; });
+        btn.addEventListener("blur", () => { starHover = false; });
+        btn.addEventListener("click", () => {
+          if (selectedId === exam.id) {
+            clearSelection();
+          } else {
+            selectExam(exam.id);
+          }
+        });
+        btn.addEventListener("dblclick", () => {
+          window.location.href = exam.href;
+        });
+        waypointLayer.appendChild(btn);
+        nodeEntries.set(exam.id, {
+          btn,
+          reticleEl: btn.querySelector(".star-reticle")
+        });
+      });
+
+      // Decorative orbiting medium star SVG nodes (reticles + 2 miniature multi-ring star systems)
+      const ns = "http://www.w3.org/2000/svg";
+      const decorElements = DECOR_NODES.filter(dn => dn.kind === "reticle" || dn.kind === "subsystem").map(dn => {
+        const g = document.createElementNS(ns, "g");
+        let moonEl = null;
+        if (dn.kind === "reticle") {
+          const inner = document.createElementNS(ns, "g");
+          if (dn.scale && dn.scale !== 1) inner.setAttribute("transform", `scale(${dn.scale})`);
+          g.setAttribute("filter", "url(#medStarGlow)");
+          if (dn.ticks) {
+            const outer = document.createElementNS(ns, "circle");
+            outer.setAttribute("r", "14");
+            outer.setAttribute("fill", "none");
+            outer.setAttribute("stroke", "var(--orbit-stroke)");
+            outer.setAttribute("stroke-width", "0.75");
+            outer.setAttribute("opacity", "0.55");
+            inner.appendChild(outer);
+
+            const cross = document.createElementNS(ns, "path");
+            cross.setAttribute("d", "M0,-18 L0,-10.5 M0,10.5 L0,18 M-18,0 L-10.5,0 M10.5,0 L18,0");
+            cross.setAttribute("stroke", "var(--orbit-stroke)");
+            cross.setAttribute("stroke-width", "0.85");
+            cross.setAttribute("opacity", "0.72");
+            inner.appendChild(cross);
+          }
+          const ring = document.createElementNS(ns, "circle");
+          ring.setAttribute("r", dn.ticks ? "8.8" : "7.4");
+          ring.setAttribute("fill", "none");
+          ring.setAttribute("stroke", dn.color || "var(--leader-core)");
+          ring.setAttribute("stroke-width", "1.3");
+          ring.setAttribute("opacity", "0.86");
+          inner.appendChild(ring);
+
+          const core = document.createElementNS(ns, "circle");
+          core.setAttribute("r", dn.ticks ? "3.2" : "2.7");
+          core.setAttribute("fill", "#ffffff");
+          core.setAttribute("stroke", dn.color || "#ffffff");
+          core.setAttribute("stroke-width", "0.8");
+          core.setAttribute("opacity", "0.98");
+          inner.appendChild(core);
+          g.appendChild(inner);
+        } else if (dn.kind === "subsystem") {
+          const isCyan = dn.theme === "cyan";
+          g.setAttribute("filter", "url(#medStarGlow)");
+          const innerWrap = document.createElementNS(ns, "g");
+          innerWrap.setAttribute("transform", isCyan ? "rotate(18) scale(0.84)" : "rotate(-14)");
+
+          const rOuter = document.createElementNS(ns, "ellipse");
+          rOuter.setAttribute("rx", "34");
+          rOuter.setAttribute("ry", "15");
+          rOuter.setAttribute("fill", "none");
+          rOuter.setAttribute("stroke", isCyan ? "#bae6fd" : "#d4e6ff");
+          rOuter.setAttribute("stroke-width", "0.9");
+          rOuter.setAttribute("opacity", "0.64");
+          innerWrap.appendChild(rOuter);
+
+          const rMid = document.createElementNS(ns, "ellipse");
+          rMid.setAttribute("rx", "23");
+          rMid.setAttribute("ry", "10.2");
+          rMid.setAttribute("fill", "none");
+          rMid.setAttribute("stroke", isCyan ? "#7dd3fc" : "#ffd88a");
+          rMid.setAttribute("stroke-width", "0.95");
+          rMid.setAttribute("stroke-dasharray", "3 4");
+          rMid.setAttribute("opacity", "0.84");
+          innerWrap.appendChild(rMid);
+
+          const rInner = document.createElementNS(ns, "ellipse");
+          rInner.setAttribute("rx", "13");
+          rInner.setAttribute("ry", "5.8");
+          rInner.setAttribute("fill", "none");
+          rInner.setAttribute("stroke", isCyan ? "#e0f2fe" : "#fff1cc");
+          rInner.setAttribute("stroke-width", "1.05");
+          rInner.setAttribute("opacity", "0.9");
+          innerWrap.appendChild(rInner);
+
+          const halo = document.createElementNS(ns, "circle");
+          halo.setAttribute("r", "9.5");
+          halo.setAttribute("fill", isCyan ? "#38bdf8" : "#ffbd59");
+          halo.setAttribute("opacity", "0.48");
+          innerWrap.appendChild(halo);
+
+          const sun = document.createElementNS(ns, "circle");
+          sun.setAttribute("r", "4.2");
+          sun.setAttribute("fill", isCyan ? "#f0f9ff" : "#fff9e8");
+          innerWrap.appendChild(sun);
+
+          // Tiny orbiting micro-satellite dot revolving on the subsystem's local ring
+          moonEl = document.createElementNS(ns, "circle");
+          moonEl.setAttribute("r", "2.1");
+          moonEl.setAttribute("fill", "#ffffff");
+          innerWrap.appendChild(moonEl);
+
+          g.appendChild(innerWrap);
+        }
+        decorOrbitGroup.appendChild(g);
+        return { dn, g, moonEl };
+      });
+      const canvasDecorStars = DECOR_NODES.filter(dn => dn.kind === "flare" || dn.kind === "cross" || dn.kind === "bead");
+
+      // Keyboard arrow cycling across visible exam planets
+      waypointLayer.addEventListener("keydown", ev => {
+        if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+        const pool = EXAMS.filter(e => activeFilter === "all" || e.filter === activeFilter);
+        if (!pool.length) return;
+        const cur = Math.max(0, pool.findIndex(e => e.id === selectedId));
+        const next = pool[(cur + (ev.key === "ArrowRight" ? 1 : pool.length - 1)) % pool.length];
+        ev.preventDefault();
+        selectExam(next.id);
+        nodeEntries.get(next.id)?.btn.focus();
+      });
+
+      // Compute unified galaxy & elliptical orbital geometry
+      function computeGeometry() {
+        const isMobile = window.innerWidth <= 820;
+        const heroRect = hero.getBoundingClientRect();
+        const layerRect = waypointLayer.getBoundingClientRect();
+        const cardRect = destCard.getBoundingClientRect();
+
+        let cx, cy, rxBase, ryRatio, tilt;
+        if (isMobile) {
+          cx = (layerRect.left - heroRect.left) + layerRect.width * 0.50;
+          cy = (layerRect.top - heroRect.top) + layerRect.height * 0.47;
+          rxBase = Math.min(layerRect.width * 0.42, layerRect.height * 0.68);
+          ryRatio = 0.55;
+          tilt = -0.08;
+        } else {
+          const topOffset = layerRect.top - heroRect.top;
+          const availH = Math.max(360, height - topOffset);
+          cx = width * 0.50;
+          cy = topOffset + availH * 0.49;
+          rxBase = Math.min(width * 0.32, availH * 0.58);
+          ryRatio = 0.51;
+          tilt = -0.075;
+        }
+
+        const orbits = [
+          // 0..2: Primary concentric galaxy orbits embedded within the spiral arms
+          { cx, cy, rx: rxBase * 0.50, ry: rxBase * 0.50 * ryRatio, rot: tilt - 0.04,  style: "dashed" },
+          { cx, cy, rx: rxBase * 0.76, ry: rxBase * 0.76 * ryRatio, rot: tilt + 0.025, style: "primary" },
+          { cx, cy, rx: rxBase * 1.02, ry: rxBase * 1.02 * ryRatio, rot: tilt - 0.02,  style: "subtle" },
+          // 3..8: Eccentric intersecting & dotted orbits weaving organically inside the spiral arms
+          { cx: cx - rxBase * 0.13, cy: cy - rxBase * 0.04, rx: rxBase * 0.90, ry: rxBase * 0.42, rot: tilt + 0.25, style: "intersect" },
+          { cx: cx + rxBase * 0.12, cy: cy + rxBase * 0.04, rx: rxBase * 0.88, ry: rxBase * 0.39, rot: tilt - 0.27, style: "intersect" },
+          { cx: cx - rxBase * 0.03, cy: cy - rxBase * 0.02, rx: rxBase * 1.00, ry: rxBase * 0.32, rot: tilt - 0.15, style: "dotted" },
+          { cx: cx + rxBase * 0.05, cy: cy - rxBase * 0.03, rx: rxBase * 0.64, ry: rxBase * 0.31, rot: tilt + 0.34, style: "subtle" },
+          { cx: cx - rxBase * 0.08, cy: cy + rxBase * 0.05, rx: rxBase * 0.84, ry: rxBase * 0.36, rot: tilt - 0.36, style: "dotted" },
+          { cx: cx + rxBase * 0.06, cy: cy - rxBase * 0.02, rx: rxBase * 0.95, ry: rxBase * 0.45, rot: tilt + 0.13, style: "subtle" }
+        ];
+        return { cx, cy, rxBase, ryRatio, tilt, orbits, isMobile, heroRect, layerRect, cardRect };
+      }
+
+      function pointOnOrbit(geo, orbitIndex, angle) {
+        const o = geo.orbits[orbitIndex];
+        const lx = o.rx * Math.cos(angle);
+        const ly = o.ry * Math.sin(angle);
+        const cr = Math.cos(o.rot), sr = Math.sin(o.rot);
+        return {
+          x: o.cx + lx * cr - ly * sr,
+          y: o.cy + lx * sr + ly * cr
+        };
+      }
+
+      // Position the 3D-tilted galaxy disk container & rebuild static elliptical SVG rings
+      function rebuildStaticGeometry() {
+        if (!width || !height) return;
+        const geo = computeGeometry();
+        cachedGeo = geo;
+
+        // Size & tilt the rotating spiral galaxy plane proportionally to the viewport
+        const diskDiameter = geo.rxBase * 2.95;
+        const tiltDeg = (geo.tilt * 180) / Math.PI;
+        galaxyPlane.style.width = `${diskDiameter.toFixed(1)}px`;
+        galaxyPlane.style.height = `${diskDiameter.toFixed(1)}px`;
+        galaxyPlane.style.left = `${geo.cx.toFixed(1)}px`;
+        galaxyPlane.style.top = `${geo.cy.toFixed(1)}px`;
+        galaxyPlane.style.transform = `translate(-50%, -50%) rotate(${tiltDeg.toFixed(2)}deg) scaleY(${geo.ryRatio.toFixed(3)})`;
+
+        orbitOverlay.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        orbitRingsGroup.textContent = "";
+
+        geo.orbits.forEach(o => {
+          const deg = (o.rot * 180) / Math.PI;
+          const ell = document.createElementNS(ns, "ellipse");
+          ell.setAttribute("cx", o.cx.toFixed(1));
+          ell.setAttribute("cy", o.cy.toFixed(1));
+          ell.setAttribute("rx", o.rx.toFixed(1));
+          ell.setAttribute("ry", o.ry.toFixed(1));
+          ell.setAttribute("transform", `rotate(${deg.toFixed(2)} ${o.cx.toFixed(1)} ${o.cy.toFixed(1)})`);
+          ell.setAttribute("fill", "none");
+          if (o.style === "primary") {
+            ell.setAttribute("stroke", "var(--orbit-stroke)");
+            ell.setAttribute("stroke-width", "1.15");
+          } else if (o.style === "intersect") {
+            ell.setAttribute("stroke", "var(--orbit-stroke)");
+            ell.setAttribute("stroke-width", "0.92");
+            ell.setAttribute("opacity", "0.78");
+          } else if (o.style === "dotted") {
+            ell.setAttribute("stroke", "var(--orbit-stroke)");
+            ell.setAttribute("stroke-width", "0.95");
+            ell.setAttribute("stroke-dasharray", "2 6.5");
+            ell.setAttribute("opacity", "0.72");
+          } else if (o.style === "dashed") {
+            ell.setAttribute("stroke", "var(--orbit-stroke-dim)");
+            ell.setAttribute("stroke-width", "0.95");
+            ell.setAttribute("stroke-dasharray", "3 6");
+          } else {
+            ell.setAttribute("stroke", "var(--orbit-stroke-dim)");
+            ell.setAttribute("stroke-width", "0.92");
+          }
+          orbitRingsGroup.appendChild(ell);
+        });
+
+        // Helper to draw fine astrolabe graduation ticks along an orbital arc segment
+        function addArcTicks(orbitIndex, startA, spanA, tickCount, opacity = 0.88) {
+          const o = geo.orbits[orbitIndex];
+          const tickPath = [];
+          for (let i = 0; i <= tickCount; i++) {
+            const a = startA + (i / tickCount) * spanA;
+            const cosA = Math.cos(a), sinA = Math.sin(a);
+            const p0 = pointOnOrbit(geo, orbitIndex, a);
+            const nxL = cosA / o.rx;
+            const nyL = sinA / o.ry;
+            const nLen = Math.hypot(nxL, nyL) || 1;
+            const ux = nxL / nLen, uy = nyL / nLen;
+            const cr = Math.cos(o.rot), sr = Math.sin(o.rot);
+            const nx = ux * cr - uy * sr;
+            const ny = ux * sr + uy * cr;
+            const len = i % 8 === 0 ? 11 : (i % 4 === 0 ? 7 : 4);
+            tickPath.push(`M${p0.x.toFixed(1)},${p0.y.toFixed(1)} L${(p0.x + nx * len).toFixed(1)},${(p0.y + ny * len).toFixed(1)}`);
+          }
+          const ticks = document.createElementNS(ns, "path");
+          ticks.setAttribute("d", tickPath.join(" "));
+          ticks.setAttribute("stroke", "var(--orbit-stroke)");
+          ticks.setAttribute("stroke-width", "0.95");
+          ticks.setAttribute("opacity", String(opacity));
+          orbitRingsGroup.appendChild(ticks);
+        }
+
+        // Graduated radial tick marks along the bottom-right & upper-left interior spiral arcs
+        addArcTicks(2, 0.08, 1.48, 56, 0.88);
+        addArcTicks(8, -2.55, 0.85, 28, 0.54);
+      }
+
+      // Position destinationCard smoothly beside the selected star & route the glowing leader line
+      function positionCardAndLeader(geo, pt, dt) {
+        if (geo.isMobile) {
+          const cardRect = destCard.getBoundingClientRect();
+          const heroRect = geo.heroRect;
+          const endX = Math.max(24, Math.min(width - 24, pt.x));
+          const endY = Math.max(120, cardRect.top - heroRect.top + 1);
+          const midY = pt.y + (endY - pt.y) * 0.56;
+          const d = `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)} L ${endX.toFixed(1)} ${midY.toFixed(1)} L ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+          leaderGlowPath.setAttribute("d", d);
+          leaderCorePath.setAttribute("d", d);
+          leaderEndDot.setAttribute("cx", endX.toFixed(1));
+          leaderEndDot.setAttribute("cy", endY.toFixed(1));
+          return;
+        }
+
+        const cardW = destCard.offsetWidth || 356;
+        const cardH = destCard.offsetHeight || 142;
+        const gapX = 64;
+        const pad = 18;
+        const topControlsClear = 68;
+
+        // Choose left or right side relative to the star with hysteresis to prevent flickering
+        if (snapCardNext) {
+          cardSide = (pt.x + gapX + cardW + pad <= width) ? "right" : "left";
+        } else if (cardSide === "right" && pt.x + gapX + cardW + pad > width + 18) {
+          cardSide = "left";
+        } else if (cardSide === "left" && pt.x - gapX - cardW - pad < -18) {
+          cardSide = "right";
+        }
+
+        const rawX = cardSide === "right" ? pt.x + gapX : pt.x - gapX - cardW;
+        const targetX = Math.max(pad, Math.min(width - pad - cardW, rawX));
+        const minTop = targetX + cardW > width - 118 ? topControlsClear : pad;
+        // Prefer slightly above-center of the star so the leader line angles cleanly like the reference
+        const rawY = pt.y > height * 0.34 ? pt.y - cardH * 0.68 : pt.y - cardH * 0.25;
+        const targetY = Math.max(minTop, Math.min(height - pad - cardH, rawY));
+
+        if (snapCardNext) {
+          cardX = targetX;
+          cardY = targetY;
+          snapCardNext = false;
+        } else {
+          const smooth = Math.min(1, (dt || 0.016) * 10);
+          cardX += (targetX - cardX) * smooth;
+          cardY += (targetY - cardY) * smooth;
+        }
+
+        destCard.style.transform = `translate3d(${cardX.toFixed(1)}px, ${cardY.toFixed(1)}px, 0)`;
+
+        // Route the glowing SVG leader line from star center to the nearest crisp edge of the card
+        const left = cardX;
+        const right = cardX + cardW;
+        const top = cardY;
+        const bottom = cardY + cardH;
+
+        let d, endX, endY;
+        if (left >= pt.x + 18) {
+          endX = left + 1;
+          endY = Math.max(top + 28, Math.min(bottom - 28, top + cardH * 0.60));
+          const elbowX = endX - Math.min(34, Math.max(14, (endX - pt.x) * 0.36));
+          d = `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)} L ${elbowX.toFixed(1)} ${endY.toFixed(1)} L ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+        } else if (right <= pt.x - 18) {
+          endX = right - 1;
+          endY = Math.max(top + 28, Math.min(bottom - 28, top + cardH * 0.60));
+          const elbowX = endX + Math.min(34, Math.max(14, (pt.x - endX) * 0.36));
+          d = `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)} L ${elbowX.toFixed(1)} ${endY.toFixed(1)} L ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+        } else if (top >= pt.y + 12) {
+          endX = Math.max(left + 32, Math.min(right - 32, pt.x));
+          endY = top + 1;
+          const kneeY = endY - Math.min(32, Math.max(14, (endY - pt.y) * 0.38));
+          d = `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)} L ${endX.toFixed(1)} ${kneeY.toFixed(1)} L ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+        } else {
+          endX = Math.max(left + 32, Math.min(right - 32, pt.x));
+          endY = bottom - 1;
+          const kneeY = endY + Math.min(32, Math.max(14, (pt.y - endY) * 0.38));
+          d = `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)} L ${endX.toFixed(1)} ${kneeY.toFixed(1)} L ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+        }
+        leaderGlowPath.setAttribute("d", d);
+        leaderCorePath.setAttribute("d", d);
+        leaderEndDot.setAttribute("cx", endX.toFixed(1));
+        leaderEndDot.setAttribute("cy", endY.toFixed(1));
+      }
+
+      // Render one full animation frame: galaxy rotation, planet orbits, planet self-spin & canvas starlight
+      function renderFrame(dt = 0.016) {
+        if (!width || !height || !cachedGeo) return;
+        const geo = cachedGeo;
+
+        // 1. Rotate the 3D-tilted spiral galaxy disk & differential aura smoothly
+        const mainDeg = (galaxyTime * 4.8) % 360;
+        const auraDeg = (galaxyTime * 3.0) % 360;
+        galaxyDiskMain.style.transform = `rotate(${mainDeg.toFixed(3)}deg)`;
+        galaxyDiskAura.style.transform = `scale(1.09) rotate(${auraDeg.toFixed(3)}deg)`;
+
+        // 2. Rotate the featured planet & orbiting micro-glint inside the Right Destination Card
+        const previewDeg = (galaxyTime * 11.5) % 360;
+        const glintDeg = (galaxyTime * 38) % 360;
+        planetSpinner.style.transform = `rotate(${previewDeg.toFixed(2)}deg)`;
+        planetOrbitGlint.style.transform = `rotate(${glintDeg.toFixed(2)}deg)`;
+
+        // 3. Orbit all 4 exam star nodes along their elliptical rings + gently rotate calibrated reticle
+        const offsetX = geo.layerRect.left - geo.heroRect.left;
+        const offsetY = geo.layerRect.top - geo.heroRect.top;
+        let selectedPt = null;
+
+        for (const exam of EXAMS) {
+          const angle = exam.baseAngle + orbitTime * exam.orbitSpeed;
+          const pt = pointOnOrbit(geo, exam.orbitIndex, angle);
+          // 3D depth scaling: slightly smaller on far back arc, larger on close front arc
+          const depth = 0.5 + 0.5 * Math.sin(angle);
+          const scale = 0.88 + depth * 0.22;
+          const isSelected = exam.id === selectedId;
+          const entry = nodeEntries.get(exam.id);
+          if (entry) {
+            const x = pt.x - offsetX;
+            const y = pt.y - offsetY;
+            entry.btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+            entry.btn.style.zIndex = String(isSelected ? 10 : Math.round(4 + depth * 4));
+            const reticleScale = isSelected ? 1.04 : 0.68;
+            entry.reticleEl.style.transform = `rotate(${((-galaxyTime * 16) % 360).toFixed(1)}deg) scale(${reticleScale})`;
+          }
+          if (isSelected) selectedPt = pt;
+        }
+
+        if (selectedPt) {
+          positionCardAndLeader(geo, selectedPt, dt);
+        }
+
+        // 4. Orbit decorative ambient star reticles & miniature local star systems (with orbiting micro-moons)
+        for (const item of decorElements) {
+          const a = item.dn.baseAngle + orbitTime * item.dn.speed;
+          const pt = pointOnOrbit(geo, item.dn.orbitIndex, a);
+          item.g.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+          if (item.moonEl) {
+            const ma = galaxyTime * (item.dn.theme === "cyan" ? -1.15 : 0.92);
+            item.moonEl.setAttribute("cx", (Math.cos(ma) * 23).toFixed(1));
+            item.moonEl.setAttribute("cy", (Math.sin(ma) * 10.2).toFixed(1));
+          }
+        }
+
+        // 5. Canvas: breathing galactic core shimmer, slowly wheeling starfield & orbiting comet tracers
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const pulse = 0.78 + 0.22 * Math.sin(galaxyTime * 1.05);
+        const coreR = geo.rxBase * 0.49;
+        const coreGlow = ctx.createRadialGradient(geo.cx, geo.cy, 0, geo.cx, geo.cy, coreR);
+        coreGlow.addColorStop(0, `rgba(255, 248, 255, ${(0.28 * pulse).toFixed(3)})`);
+        coreGlow.addColorStop(0.32, `rgba(202, 146, 255, ${(0.14 * pulse).toFixed(3)})`);
+        coreGlow.addColorStop(1, "rgba(140, 80, 255, 0)");
+        ctx.fillStyle = coreGlow;
+        ctx.beginPath();
+        ctx.arc(geo.cx, geo.cy, coreR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wheeling starry field rotating around the cosmic center in real cosmic spectral colors
+        const maxSkyR = Math.hypot(width, height) * 0.62;
+        for (const s of wheelStars) {
+          const a = s.angle + galaxyTime * s.angularVel;
+          const sx = geo.cx + Math.cos(a) * s.radiusFrac * maxSkyR;
+          const sy = geo.cy + Math.sin(a) * s.radiusFrac * maxSkyR * 0.68;
+          if (sx < -20 || sx > width + 20 || sy < -20 || sy > height + 20) continue;
+
+          const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(galaxyTime * s.speed + s.phase));
+          const alpha = 0.92 * twinkle;
+          const [r, g, b] = s.rgb;
+          const color = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+
+          if (s.flare) {
+            const glowR = s.size * 4.5;
+            const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, glowR);
+            sg.addColorStop(0, `rgba(255,255,255,${alpha.toFixed(3)})`);
+            sg.addColorStop(0.35, `rgba(${r},${g},${b},${(alpha * 0.55).toFixed(3)})`);
+            sg.addColorStop(1, `rgba(${r},${g},${b},0)`);
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.arc(sx, sy, glowR, 0, Math.PI * 2);
+            ctx.fill();
+
+            const len = s.size * (3.6 + twinkle * 2.8);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 0.72;
+            ctx.beginPath();
+            ctx.moveTo(sx - len, sy);
+            ctx.lineTo(sx + len, sy);
+            ctx.moveTo(sx, sy - len);
+            ctx.lineTo(sx, sy + len);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = s.flare ? "#ffffff" : color;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        function drawFlareStar(x, y, sz, sp, shimmer, alphaScale = 1) {
+          ctx.save();
+          if (alphaScale < 1) ctx.globalAlpha = alphaScale;
+
+          const haloR = 19 * sz * (0.90 + 0.16 * shimmer);
+          const g = ctx.createRadialGradient(x, y, 0, x, y, haloR);
+          g.addColorStop(0, "rgba(255, 255, 255, 1)");
+          g.addColorStop(0.22, `rgba(${sp.mid}, ${(0.92 * shimmer).toFixed(3)})`);
+          g.addColorStop(0.54, `rgba(${sp.outer}, ${(0.38 * shimmer).toFixed(3)})`);
+          g.addColorStop(1, `rgba(${sp.outer}, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, haloR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tapered 8-point optical diffraction rays fading softly at the tips
+          const spike = 16.5 * sz * (0.86 + 0.24 * shimmer);
+          const diag = spike * 0.50;
+          const hGrad = ctx.createLinearGradient(x - spike, y, x + spike, y);
+          hGrad.addColorStop(0, `rgba(${sp.spike}, 0)`);
+          hGrad.addColorStop(0.5, `rgba(${sp.spike}, ${(0.88 * shimmer).toFixed(3)})`);
+          hGrad.addColorStop(1, `rgba(${sp.spike}, 0)`);
+          ctx.strokeStyle = hGrad;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(x - spike, y);
+          ctx.lineTo(x + spike, y);
+          ctx.stroke();
+
+          const vGrad = ctx.createLinearGradient(x, y - spike, x, y + spike);
+          vGrad.addColorStop(0, `rgba(${sp.spike}, 0)`);
+          vGrad.addColorStop(0.5, `rgba(${sp.spike}, ${(0.88 * shimmer).toFixed(3)})`);
+          vGrad.addColorStop(1, `rgba(${sp.spike}, 0)`);
+          ctx.strokeStyle = vGrad;
+          ctx.beginPath();
+          ctx.moveTo(x, y - spike);
+          ctx.lineTo(x, y + spike);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(${sp.spike}, ${(0.46 * shimmer).toFixed(3)})`;
+          ctx.lineWidth = 0.72;
+          ctx.beginPath();
+          ctx.moveTo(x - diag, y - diag);
+          ctx.lineTo(x + diag, y + diag);
+          ctx.moveTo(x - diag, y + diag);
+          ctx.lineTo(x + diag, y - diag);
+          ctx.stroke();
+
+          ctx.fillStyle = sp.core;
+          ctx.beginPath();
+          ctx.arc(x, y, 3.1 * sz, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Rhythmically breathing random-colored 8-point flare stars in the 4 open corners
+        for (const cs of cornerFlareStars) {
+          const cxPos = cs.u * width;
+          const cyPos = cs.v * height;
+          const wave = 0.5 + 0.5 * Math.sin(galaxyTime * cs.speed + cs.phase);
+          // Smooth breathing curve: softly dims down to 0.16 and swells smoothly to full radiant bloom
+          const breath = Math.pow(wave, 1.35);
+          const sp = SPECTRAL[cs.spectrum] || SPECTRAL.blueWhite;
+          drawFlareStar(cxPos, cyPos, cs.size * (0.76 + 0.28 * breath), sp, 0.35 + 0.65 * breath, 0.16 + 0.84 * breath);
+        }
+
+        // Medium glowing spectral flare stars, 4-point cross stars & orbit beads
+        for (const st of canvasDecorStars) {
+          const a = st.baseAngle + orbitTime * st.speed;
+          const p = pointOnOrbit(geo, st.orbitIndex, a);
+          const shimmer = 0.72 + 0.28 * Math.sin(galaxyTime * 2.1 + (st.phase || 0));
+          const sp = SPECTRAL[st.spectrum] || SPECTRAL.blueWhite;
+
+          if (st.kind === "flare") {
+            drawFlareStar(p.x, p.y, st.size || 1, sp, shimmer);
+          } else if (st.kind === "cross") {
+            // Crisp bright 4-point diamond cross star (matching bright white cross star in reference)
+            const sz = st.size || 1;
+            const haloR = 11 * sz * (0.90 + 0.14 * shimmer);
+            const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+            g.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+            g.addColorStop(0.40, `rgba(${sp.mid}, ${(0.56 * shimmer).toFixed(3)})`);
+            g.addColorStop(1, `rgba(${sp.outer}, 0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+            ctx.fill();
+
+            const arm = 12 * sz * (0.86 + 0.22 * shimmer);
+            ctx.strokeStyle = `rgba(${sp.spike}, ${(0.92 * shimmer).toFixed(3)})`;
+            ctx.lineWidth = 1.15;
+            ctx.beginPath();
+            ctx.moveTo(p.x - arm, p.y);
+            ctx.lineTo(p.x + arm, p.y);
+            ctx.moveTo(p.x, p.y - arm);
+            ctx.lineTo(p.x, p.y + arm);
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2.2 * sz, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Medium luminous stellar orbit bead
+            const r = st.r || 2.6;
+            const haloR = r * 4.5;
+            const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+            g.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+            g.addColorStop(0.36, `rgba(${sp.mid}, ${(0.68 * shimmer).toFixed(3)})`);
+            g.addColorStop(1, `rgba(${sp.outer}, 0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = sp.core;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 0.75, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 11 luminous orbiting satellites & comet probes streaking gently along all 9 interior orbits
+        const tracerOrbits = [
+          { idx: 0, speed: 0.175, phase: 0.00, rgb: "160, 224, 255", ring: false },
+          { idx: 1, speed: 0.145, phase: 2.15, rgb: "255, 218, 126", ring: true  },
+          { idx: 1, speed: -0.12, phase: 5.10, rgb: "194, 238, 255", ring: false },
+          { idx: 2, speed: 0.12,  phase: 4.30, rgb: "224, 168, 255", ring: false },
+          { idx: 3, speed: 0.135, phase: 1.15, rgb: "255, 168, 104", ring: true  },
+          { idx: 4, speed: -0.11, phase: 3.45, rgb: "194, 238, 255", ring: false },
+          { idx: 5, speed: 0.105, phase: 0.75, rgb: "255, 228, 152", ring: false },
+          { idx: 6, speed: 0.16,  phase: 2.85, rgb: "126, 228, 255", ring: true  },
+          { idx: 7, speed: -0.13, phase: 1.60, rgb: "255, 174, 120", ring: false },
+          { idx: 8, speed: 0.11,  phase: 4.95, rgb: "238, 178, 255", ring: false },
+          { idx: 8, speed: -0.095, phase: 1.90, rgb: "184, 232, 255", ring: false }
+        ];
+        for (const tr of tracerOrbits) {
+          const dir = tr.speed >= 0 ? 1 : -1;
+          const headA = galaxyTime * tr.speed + tr.phase;
+          const tailSteps = 15;
+          for (let k = tailSteps; k >= 1; k--) {
+            const frac = 1 - k / tailSteps;
+            const p0 = pointOnOrbit(geo, tr.idx, headA - dir * k * 0.022);
+            const p1 = pointOnOrbit(geo, tr.idx, headA - dir * (k - 1) * 0.022);
+            ctx.strokeStyle = `rgba(${tr.rgb}, ${(frac * 0.58).toFixed(3)})`;
+            ctx.lineWidth = 0.7 + frac * 1.9;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+          const head = pointOnOrbit(geo, tr.idx, headA);
+          const g = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, 13.5);
+          g.addColorStop(0, "rgba(255, 252, 255, 0.98)");
+          g.addColorStop(0.35, `rgba(${tr.rgb}, 0.66)`);
+          g.addColorStop(1, `rgba(${tr.rgb}, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(head.x, head.y, 13.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (tr.ring) {
+            ctx.strokeStyle = `rgba(${tr.rgb}, 0.72)`;
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.arc(head.x, head.y, 6.2, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        ctx.resetTransform();
+      }
+
+      function clearSelection() {
+        selectedId = null;
+        cardHover = false;
+        destCard.dataset.visible = "false";
+        leaderGroup.dataset.visible = "false";
+        nodeEntries.forEach(({ btn }) => {
+          btn.setAttribute("aria-pressed", "false");
+        });
+        renderFrame();
+      }
+
+      function selectExam(examId, animatePlanet = true) {
+        const exam = EXAMS.find(e => e.id === examId);
+        if (!exam) return;
+        const wasHidden = selectedId === null;
+        selectedId = exam.id;
+        snapCardNext = true;
+
+        nodeEntries.forEach(({ btn }, id) => {
+          btn.setAttribute("aria-pressed", String(id === selectedId));
+        });
+
+        document.getElementById("destVendor").textContent = exam.vendor;
+        document.getElementById("destMeta").textContent = `${exam.questions} questions`;
+        document.getElementById("destCode").textContent = exam.id;
+        document.getElementById("destName").textContent = `${exam.name} · ${exam.level}`;
+        document.getElementById("destLink").href = exam.href;
+        planetFrame.style.setProperty("--planet-glow", exam.planetGlow);
+        planetFrame.style.setProperty("--planet-scale", String(exam.planetScale ?? 1.02));
+        leaderGlowPath.setAttribute("stroke", exam.leaderGlow || "var(--leader-glow)");
+
+        if (animatePlanet && !wasHidden && planetImg.getAttribute("src") !== exam.planetSrc) {
+          clearTimeout(switchTimer);
+          planetFrame.classList.add("is-switching");
+          switchTimer = setTimeout(() => {
+            planetImg.src = exam.planetSrc;
+            planetFrame.classList.remove("is-switching");
+          }, 110);
+        } else {
+          planetImg.src = exam.planetSrc;
+        }
+
+        // Position card immediately beside the clicked star before revealing
+        renderFrame();
+        destCard.dataset.visible = "true";
+        leaderGroup.dataset.visible = "true";
+      }
+
+      function applyFilter(filterName) {
+        activeFilter = filterName;
+        filterBtns.forEach(btn => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.filter === filterName));
+        });
+        const matching = EXAMS.filter(e => filterName === "all" || e.filter === filterName);
+        nodeEntries.forEach(({ btn }, id) => {
+          const exam = EXAMS.find(e => e.id === id);
+          btn.dataset.dimmed = String(filterName !== "all" && exam.filter !== filterName);
+        });
+        if (selectedId && !matching.some(e => e.id === selectedId)) {
+          clearSelection();
+        } else {
+          renderFrame();
+        }
+      }
+
+      // Slide-in filter drawer controls
+      const menuToggle = document.getElementById("menuToggle");
+      const filterPanel = document.getElementById("filterPanel");
+      let menuOpen = false;
+
+      function setMenuOpen(next) {
+        menuOpen = Boolean(next);
+        filterPanel.dataset.open = String(menuOpen);
+        document.body.dataset.menuOpen = String(menuOpen);
+        menuToggle.setAttribute("aria-expanded", String(menuOpen));
+        const label = menuOpen ? "Close exam filters" : "Open exam filters";
+        menuToggle.setAttribute("aria-label", label);
+        menuToggle.title = label;
+      }
+
+      menuToggle.addEventListener("click", () => setMenuOpen(!menuOpen));
+      document.addEventListener("pointerdown", ev => {
+        const target = ev.target;
+        if (menuOpen && !filterPanel.contains(target) && !menuToggle.contains(target)) {
+          setMenuOpen(false);
+        }
+        if (
+          selectedId &&
+          !destCard.contains(target) &&
+          !target.closest?.(".star-node") &&
+          !filterPanel.contains(target) &&
+          !target.closest?.(".top-controls")
+        ) {
+          clearSelection();
+        }
+      });
+      document.addEventListener("keydown", ev => {
+        if (ev.key !== "Escape") return;
+        if (menuOpen) {
+          setMenuOpen(false);
+          menuToggle.focus();
+        } else if (selectedId) {
+          const prevId = selectedId;
+          clearSelection();
+          nodeEntries.get(prevId)?.btn.focus();
+        }
+      });
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          applyFilter(btn.dataset.filter);
+          setMenuOpen(false);
+        });
+      });
+
+      function resize() {
+        const rect = hero.getBoundingClientRect();
+        width = Math.max(1, Math.round(rect.width));
+        height = Math.max(1, Math.round(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        snapCardNext = true;
+        rebuildStaticGeometry();
+        renderFrame();
+      }
+
+      // Motion switch integration (preserves existing #motionSwitch behavior)
+      const motionButton = document.getElementById("motionSwitch");
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      let paused = false, inView = true, frame = 0, lastNow = 0;
+
+      function animate(now) {
+        let dt = 0.016;
+        if (lastNow) {
+          dt = Math.min((now - lastNow) / 1000, 0.1);
+          galaxyTime += dt;
+          // Smoothly damp orbital speed toward 0 while hovering/focusing a star or the open preview card
+          const targetVel = (starHover || cardHover) ? 0 : 1;
+          orbitVel += (targetVel - orbitVel) * Math.min(1, dt * 8);
+          orbitTime += dt * orbitVel;
+        }
+        lastNow = now;
+        renderFrame(dt);
+        frame = requestAnimationFrame(animate);
+      }
+
+      function syncMotion() {
+        cancelAnimationFrame(frame);
+        lastNow = 0;
+        motionButton.hidden = reduced.matches;
+        motionButton.dataset.paused = String(paused);
+        document.body.dataset.motionPaused = String(paused || reduced.matches);
+        const label = paused ? "Resume motion" : "Pause motion";
+        motionButton.setAttribute("aria-label", label);
+        motionButton.title = label;
+        if (!reduced.matches && !paused && inView && !document.hidden) {
+          frame = requestAnimationFrame(animate);
+        }
+      }
+
+      motionButton.addEventListener("click", () => { paused = !paused; syncMotion(); });
+      reduced.addEventListener("change", syncMotion);
+      document.addEventListener("visibilitychange", syncMotion);
+      new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; syncMotion(); }).observe(hero);
+      new ResizeObserver(resize).observe(hero);
+      window.addEventListener("resize", () => requestAnimationFrame(resize));
+
+      snapCardNext = true;
+      resize();
+      syncMotion();
+    }
+
+    initStarMap();
+  </script>
+</body>
+
+</html>

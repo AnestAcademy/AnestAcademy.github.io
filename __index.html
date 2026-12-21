@@ -1,749 +1,726 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
-  <!-- Required meta tags -->
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <link rel="icon" type="image/x-icon" href="assets/images/cover/favicon.ico">
-  <!-- Font Awesome CSS -->
-  <link rel="stylesheet" href="assets/css/all.css">
-  <!-- Bootstrap CSS -->
-  <link rel="stylesheet" href="assets/css/bootstrap/bootstrap.min.css">
-  <!-- Custom CSS -->
-  <link rel="stylesheet" href="assets/css/anest/color-modes.css">
-  <link rel="stylesheet" href="assets/css/anest/common.css">
-  <link rel="stylesheet" href="assets/css/anest/animation.css">
-  <link rel="stylesheet" href="assets/css/anest/__index.css">
-  <!-- Title -->
-  <title>Anest - Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a10">
+  <meta name="description" content="Practice question banks and mock exams for technical certifications.">
+  <title>Practice Exams | ANEST</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>
+    const themeKey = "examtrainer.theme";
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f1f3fb" : "#090a10";
+    }
+    function readStoredTheme() {
+      try {
+        const saved = localStorage.getItem(themeKey) || localStorage.getItem("examtrainer.index.theme");
+        if (saved === "light" || saved === "dark") return saved;
+      } catch { /* The theme switch also works without storage. */ }
+      return null;
+    }
+    const initTheme = readStoredTheme();
+    if (initTheme) applyTheme(initTheme);
+  </script>
+  <link rel="stylesheet" href="./assets/css/palette.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      /* Shared color values with the GH-600 trainer. */
+      --canvas: #090a10;
+      --surface: #12141e;
+      --raised: #181b28;
+      --hover: #202437;
+      --sunken: #0d0f17;
+      --glass: rgb(17 19 30 / .84);
+      --sheen: rgb(228 232 255 / .07);
+      --ink: #f0f1f8;
+      --ink-2: #b9bed2;
+      --ink-3: #a2a9c1;
+      --rule: #2b3042;
+      --rule-2: #565f7b;
+      --on-primary: #fff;
+      --thumb: #434a65;
+      --shadow: 0 1px 0 var(--sheen) inset, 0 12px 28px -20px rgb(0 0 0 / .8);
+      --ambient: rgb(114 91 246 / .15);
+      --hero-violet: rgb(128 98 247 / .28);
+      --hero-grid: rgb(189 195 255 / .055);
+      --title-gradient: linear-gradient(100deg, #e6deff, #b3a4ff 52%, #86d9f3);
+
+      --dot: rgb(189 195 255 / .15);
+      --mesh-start: #b3a4ff;
+      --mesh-highlight: #e6deff;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --gutter: clamp(14px, 2.3vw, 36px);
+      --top-gap: max(12px, env(safe-area-inset-top));
+      --top-height: 66px;
+      font-family: var(--sans);
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--top-gap) + var(--top-height) + 12px);
+      scrollbar-color: var(--thumb) transparent;
+      scrollbar-width: thin;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --canvas: #f1f3fb;
+      --surface: #fff;
+      --raised: #f6f7fd;
+      --hover: #ecedfa;
+      --sunken: #fafaff;
+      --glass: rgb(251 251 255 / .88);
+      --sheen: rgb(255 255 255 / .85);
+      --ink: #1c2035;
+      --ink-2: #424b66;
+      --ink-3: #5b6480;
+      --rule: #dbe0f0;
+      --rule-2: #8b94b1;
+      --thumb: #b2bad3;
+      --shadow: 0 1px 0 var(--sheen) inset, 0 12px 30px -22px rgb(40 49 100 / .28);
+      --ambient: rgb(133 110 251 / .20);
+      --hero-violet: rgb(156 126 255 / .21);
+      --hero-grid: rgb(85 76 161 / .08);
+      --title-gradient: linear-gradient(100deg, #35288e, #5840b1 52%, #126884);
+
+      --dot: rgb(85 76 161 / .18);
+      --mesh-start: #5840b1;
+      --mesh-highlight: #35288e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      isolation: isolate;
+      position: relative;
+      color: var(--ink);
+      background: var(--canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: calc(var(--top-gap) + 16px);
+      z-index: 2;
+      pointer-events: none;
+      background: var(--canvas);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--top-gap) + 6px), transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--top-gap) + 6px), transparent 100%);
+    }
+    /* One continuous coordinate field behind the header, hero and catalogue. */
+    .coordinate-field {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 76% 35%, var(--hero-violet), transparent 43%),
+        radial-gradient(ellipse at 96% 75%, var(--ambient), transparent 55%),
+        linear-gradient(90deg, var(--hero-grid) 1px, transparent 1px) center top / 112px 112px,
+        linear-gradient(var(--hero-grid) 1px, transparent 1px) center top / 112px 112px,
+        radial-gradient(circle, var(--dot) .75px, transparent 1px) center top / 16px 16px;
+    }
+    .coordinate-field::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(103deg, var(--canvas) 0%, transparent 57%);
+      opacity: .63;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    h1, h2, h3, p { margin: 0; }
+    a, button { touch-action: manipulation; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .wrap {
+      width: min(1480px, calc(100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right))));
+      margin-inline: auto;
+    }
+
+    .masthead {
+      position: sticky;
+      top: var(--top-gap);
+      z-index: 3;
+      width: min(1480px, calc(100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right))));
+      min-height: var(--top-height);
+      margin: var(--top-gap) auto 0;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      background: linear-gradient(var(--sheen), transparent 80%), var(--glass);
+      box-shadow: var(--shadow);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
+    }
+    .controls, .brand { display: flex; align-items: center; flex: none; }
+    .brand {
+      gap: 8px;
+      color: var(--accent);
+      font-size: 30px;
+      font-weight: 600;
+    }
+    .brand-mark {
+      position: relative;
+      width: 48px;
+      height: 32px;
+      color: var(--accent);
+      background: radial-gradient(circle, currentColor 0 2.5px, transparent 3px);
+    }
+    .brand-mark::before, .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 7px 0;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      transform: rotate(-38deg);
+    }
+    .brand-mark::after { transform: rotate(38deg); }
+    .nav-group {
+      margin-inline-start: clamp(0px, 1.1vw, 18px);
+      padding: 4px;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      background: var(--sunken);
+    }
+    .nav-link {
+      display: block;
+      padding: 5px 11px;
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .nav-link:hover { background: var(--hover); }
+    .controls { margin-inline-start: auto; gap: 8px; }
+    .control {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      color: var(--ink-2);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      background: var(--raised);
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1;
+    }
+    .control svg { display: block; }
+    .control:hover { color: var(--ink); border-color: var(--rule-2); background: var(--hover); }
+    .motion-symbol { width: 10px; height: 13px; border-inline: 3px solid currentColor; }
+    .control[data-paused="true"] .motion-symbol {
+      width: 0;
+      height: 0;
+      border: solid transparent;
+      border-width: 7px 0 7px 11px;
+      border-left-color: currentColor;
+    }
+
+    main { flex: 1; display: flex; flex-direction: column; }
+    .hero {
+      flex: 1;
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(0, 1.2fr);
+      align-items: center;
+      min-height: max(clamp(330px, 45svh, 620px), calc(100svh - 408px));
+    }
+    .hero-copy { z-index: 1; padding-block: clamp(32px, 5svh, 72px); }
+    h1 {
+      width: fit-content;
+      font-size: 120px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    h1 span { display: block; color: var(--accent); }
+    @supports (background-clip: text) {
+      h1 span { background: var(--title-gradient); background-clip: text; color: transparent; }
+    }
+    .hero-copy p { margin-block: 20px 24px; color: var(--ink-2); font-size: clamp(16px, 1.35vw, 19px); line-height: 1.55; }
+    .primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 46px;
+      padding: 10px 18px;
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      color: var(--on-primary);
+      background: var(--accent-solid);
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .primary:hover { filter: brightness(1.12); }
+    .plot {
+      position: relative;
+      align-self: stretch;
+      min-width: 0;
+      pointer-events: none;
+    }
+    .plot canvas {
+      position: absolute;
+      color: var(--accent);
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: calc(100% + 2 * var(--plot-bleed, 0px));
+      transform: translateY(-50%);
+    }
+
+    .catalog { padding-block: 12px 48px; }
+    .catalog:last-of-type { padding-bottom: max(clamp(28px, 5svh, 76px), env(safe-area-inset-bottom)); }
+    .catalog-head { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); margin-bottom: 20px; }
+    h2 { font-size: clamp(20px, 2.25vw, 24px); line-height: 1.25; font-weight: 450; }
+    .total { order: 1; color: var(--ink-2); font: 12px/1.5 var(--mono); }
+    .exams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .exam-link {
+      --card-accent: var(--accent);
+      position: relative;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      background: linear-gradient(125deg, var(--sheen), transparent 70%), var(--surface);
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+    .exam-link::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: clamp(18px, 1.8vw, 22px);
+      width: 38px;
+      height: 2px;
+      background: var(--card-accent);
+    }
+    .architect { --card-accent: var(--mesh-start); }
+    .professional { --card-accent: var(--ink-3); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .glyph {
+      color: var(--card-accent);
+      background: var(--hover);
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      font: 650 14px/1 var(--mono);
+    }
+    .glyph svg { display: block; }
+    .layers {
+      width: 14px;
+      height: 14px;
+      transform: translateY(-2px) rotate(-30deg) skewX(30deg) scaleY(.78);
+      border: 1.5px solid currentColor;
+      box-shadow: -2px 3px 0 -1px var(--hover), -3px 4px 0 -1px currentColor;
+    }
+    .professional .layers {
+      box-shadow: -2px 3px 0 -1px var(--hover), -3px 4px 0 -1px currentColor,
+                  -4px 6px 0 -1px var(--hover), -5px 7px 0 -1px currentColor;
+    }
+    .exam-code { font: 600 clamp(23px, 2.2vw, 32px)/1.18 var(--mono); }
+    .exam-name { margin-block: 5px 17px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+    .card-meta {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 12px;
+      color: var(--ink-2);
+      font: 12px/1.5 var(--mono);
+    }
+    .level { color: var(--card-accent); }
+    @media (hover: hover) {
+      .exam-link:hover { transform: translateY(-3px); border-color: var(--card-accent); }
+    }
+    @media (max-width: 740px) {
+      .hero { display: flex; min-height: 400px; }
+      .hero-copy { padding-block: 42px; }
+      h1 { font-size: clamp(53px, 10vw, 75px); }
+      .hero-copy p { max-width: 22ch; margin-block: 12px 18px; }
+      .plot { position: absolute; inset: 0 calc(-1 * var(--gutter)) 0 30%; }
+      .plot canvas { mask-image: linear-gradient(90deg, transparent, #000 38%); }
+      .catalog { padding-top: 8px; padding-bottom: 30px;}
+      .catalog-head { margin-bottom: 14px; }
+      .total { font-size: 11px; }
+      .exams { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .exam-link {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas: "icon code" "icon name" "icon meta";
+        align-items: center;
+        gap: 2px 14px;
+        padding: 16px;
+      }
+      .card-head { display: contents; }
+      .glyph { grid-area: icon; }
+      .exam-code { grid-area: code; }
+      .exam-name { grid-area: name; margin: 0; font-size: 14px; }
+      .card-meta { grid-area: meta; justify-content: flex-start; gap: 4px 10px; margin-top: 3px; padding: 0; border: 0; }
+    }
+    @media (max-width: 560px) {
+      .hero {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        grid-template-areas: "title plot" "intro intro" "action action";
+        column-gap: 4px;
+        align-content: center;
+        padding-block: 34px;
+      }
+      .hero-copy { display: contents; }
+      h1 { grid-area: title; font-size: clamp(32px, 10.5vw, 62px);}
+      .hero-copy p { grid-area: intro; max-width: none; margin-block: 10px 16px; }
+      .primary { grid-area: action; justify-self: start; }
+      .plot {
+        grid-area: plot;
+        position: relative;
+        inset: auto;
+        height: clamp(108px, 33vw, 175px);
+        margin-block: var(--plot-bleed, 0px);
+        margin-right: calc(-1 * var(--gutter));
+      }
+      .plot canvas { mask-image: none; }
+      .catalog-head { flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+      .catalog-head::after { display: none; }
+      .total { white-space: nowrap; }
+    }
+    @media (max-width: 640px) {
+      :root {
+        --gutter: 12px;
+        --top-gap: max(8px, env(safe-area-inset-top));
+        --top-height: 58px;
+      }
+      .masthead { gap: 8px; padding: 8px; }
+      .brand { gap: 6px; }
+      .nav-group { margin-inline-start: 0; }
+      .nav-link { padding-inline: 7px; font-size: 12px; }
+      .controls { gap: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root { scroll-behavior: auto; }
+      .exam-link { transition: none; }
+      .exam-link:hover { transform: none; }
+    }
+    @media (forced-colors: active) {
+      .coordinate-field, .plot, #motionSwitch { display: none; }
+      h1 span { background: none; color: CanvasText; }
+      .exam-link, .control, .primary { border-color: ButtonText; }
+    }
+  </style>
 </head>
 
-<body id="page-top" data-spy="scroll" data-target=".navbar" data-offset="50" onload="startTime()">
-  <!-- Start hero -->
+<body id="top">
+  <div class="coordinate-field" aria-hidden="true"></div>
+  <header class="masthead">
+    <a class="brand" href="#top" aria-label="ANEST — back to top">
+      <span class="brand-mark" aria-hidden="true"></span>
+    </a>
+    <div class="controls">
+      <button class="control" type="button" id="motionSwitch" hidden aria-label="Pause motion">
+        <span class="motion-symbol" aria-hidden="true"></span>
+      </button>
+      <a class="control" id="uiSwitch" href="./new-index.html" aria-label="Switch UI" title="Switch UI">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.8 6.2A5.5 5.5 0 0 1 13.1 5.9M13.1 3.3v2.6h-2.6"/>
+          <path d="M13.2 9.8A5.5 5.5 0 0 1 2.9 10.1M2.9 12.7v-2.6h2.6"/>
+        </svg>
+      </a>
+      <button class="control" type="button" id="themeSwitch" hidden aria-label="Switch to light theme">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
 
-  <section id="menu">
-    <div class="container">
-      <nav class="navbar navbar-expand-lg justify-content">
-        <div class="site-branding">
-          <a href="index.html">
-            <img src="assets/images/cover/logo.png">
-          </a>
-        </div>
-        <div class="site-navigation">
-          <ul class="navbar-nav">
-            <li class="nav-item">
-              <a class="nav-link" href="index.html"><i class="fas fa-home fa-fw"></i>Trang chủ</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#course"><i class="fas fa-code fa-fw"></i>Khóa học</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#mentor"><i class="fas fa-user fa-fw"></i>Giảng viên - Mentor</a>
-            </li>
-            <li class="nav-item">
-              <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" data-display="static" aria-haspopup="true" aria-expanded="false">
-                  <i class="fas fa-star-half-alt fa-fw"></i>Giao diện
-                </a>
-                <div class="dropdown-menu dropdown-menu-md-right" aria-labelledby="navbarDropdownMenuLink">
-                  <a class="dropdown-item" href="javascript:void(0)" data-bs-theme-value="light">
-                    <i class="fas fa-sun fa-fw mr-2"></i>Sáng
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
-                      <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                    </svg>
-                  </a>
-                  <a class="dropdown-item" href="javascript:void(0)" data-bs-theme-value="dark">
-                    <i class="fas fa-moon fa-fw mr-2"></i>Tối
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
-                      <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                    </svg>
-                  </a>
-                  <a class="dropdown-item" href="javascript:void(0)" data-bs-theme-value="auto">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-circle-half mr-2" viewBox="0 0 16 16">
-                      <path d="M8 15A7 7 0 1 0 8 1v14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z"/>
-                    </svg>Tự động
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
-                      <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                    </svg>
-                  </a>
-                  <div class="dropdown-divider"></div>
-                  <h6 class="dropdown-header">Màu sắc</h6>
-                  <div class="color-theme" style="margin-top: 8px !important;">
-                    <a href="javascript:void(0)" data-toggle="tooltip" data-placement="top" title="Màu Tan" data-bs-color-value="tan" class="color" style="background-color: #c7af8b;">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
-                        <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                      </svg>
-                    </a>
-                    <a href="javascript:void(0)" data-toggle="tooltip" data-placement="top" title="Màu Vàng" data-bs-color-value="yellow" class="color" style="background-color: #f8d06d;">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
-                        <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                      </svg>
-                    </a>
-                    <a href="javascript:void(0)" data-toggle="tooltip" data-placement="top" title="Màu Cam" data-bs-color-value="orange" class="color" style="background-color: #fd7e14;">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
-                        <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                      </svg>
-                    </a>
-                    <a href="javascript:void(0)" data-toggle="tooltip" data-placement="top" title="Màu Đỏ" data-bs-color-value="red" class="color" style="background-color: #dc3545;">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
-                        <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                      </svg>
-                    </a>
-                  </div>
-                  <div class="color-theme mb-1">
-                    <a href="javascript:void(0)" data-toggle="tooltip" data-placement="top" title="Màu Xanh Lá" data-bs-color-value="green" class="color" style="background-color: #03bb63;">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
-                        <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                      </svg>
-                    </a>
-                    <a href="javascript:void(0)" data-toggle="tooltip" data-placement="top" title="Màu Xanh Mòng Két" data-bs-color-value="teal" class="color" style="background-color: #20c997;">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
-                        <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                      </svg>
-                    </a>
-                    <a href="javascript:void(0)" data-toggle="tooltip" data-placement="top" title="Màu Lam" data-bs-color-value="cyan" class="color" style="background-color: #0dcaf0;">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
-                        <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                      </svg>
-                    </a>
-                    <a href="javascript:void(0)" data-toggle="tooltip" data-placement="top" title="Màu Hồng" data-bs-color-value="pink" class="color" style="background-color: #d63384;">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
-                        <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                      </svg>
-                    </a>
-                  </div>
-                </div>
-              </li>
-            </li>
-          </ul>
-          <div id="btn-collapse" class="hamburger-menu d-lg-none rotate">
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
+  <main>
+    <section class="hero wrap" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">Practice <span>Exams</span></h1>
+        <p>Choose a question bank to start practicing.</p>
+      </div>
+      <div class="plot" aria-hidden="true"><canvas id="fieldPlot"></canvas></div>
+    </section>
+
+    <section class="catalog wrap" id="exams" aria-labelledby="catalog-title" tabindex="-1">
+      <div class="catalog-head">
+        <h2 id="catalog-title">Anthropic</h2>
+      </div>
+      <nav class="exams" aria-labelledby="catalog-title">
+        <a class="exam-link" href="./CCDV-P.html">
+          <div class="card-head" aria-hidden="true">
+            <span class="glyph">&lt;/&gt;</span>
           </div>
-        </div>
+          <h3 class="exam-code">CCDV-P</h3>
+          <p class="exam-name">Claude Certified Developer</p>
+          <div class="card-meta"><span class="level">Professional</span><span>172 questions</span></div>
+        </a>
+        <a class="exam-link architect" href="./CCAR-F.html">
+          <div class="card-head" aria-hidden="true">
+            <span class="glyph"><span class="layers"></span></span>
+          </div>
+          <h3 class="exam-code">CCAR-F</h3>
+          <p class="exam-name">Claude Certified Architect</p>
+          <div class="card-meta"><span class="level">Foundations</span><span>338 questions</span></div>
+        </a>
       </nav>
-    </div>
-  </section>
+    </section>
 
-  <section id="cover">
-    <div class="container bg-color-secondary">
-      <div class="row">
-        <div class="col-lg-9">
-          <div class="text-left">
-            <h1>WE ARE <span class="color-highlight">ANEST.</span></h1>
-            <p>TIẾT KIỆM THỜI GIAN CỦA BẠN BẰNG SỰ LỰA CHỌN ĐÚNG ĐẮN_</p>
-          </div>
-        </div>
-        <div class="col-lg-3">
-          <div class="wrap">
-            <img src="assets/images/1.svg" alt="Mobirise" class="image-1 animated-elements1">
-            <img src="assets/images/2.svg" alt="Mobirise" class="image-2 animated-elements2">
-            <img src="assets/images/3.svg" alt="Mobirise" class="image-3 animated-elements3">
-            <img src="assets/images/4.svg" alt="Mobirise" class="image-4 animated-elements4">
-            <img src="assets/images/5.svg" alt="Mobirise" class="image-5 animated-elements5">
-            <img src="assets/images/6.svg" alt="Mobirise" class="image-6 animated-elements6">
-          </div>
-        </div>
+    <section class="catalog wrap" id="microsoft" aria-labelledby="microsoft-title" tabindex="-1">
+      <div class="catalog-head">
+        <h2 id="microsoft-title">Microsoft</h2>
       </div>
-    </div>
-  </section>
+      <nav class="exams" aria-labelledby="microsoft-title">
+        <a class="exam-link" href="./GH-600.html">
+          <div class="card-head" aria-hidden="true">
+            <span class="glyph"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.8"/><circle cx="4.5" cy="12.5" r="1.8"/><circle cx="11.5" cy="5.5" r="1.8"/><path d="M4.5 5.3v5.4M11.5 7.3c0 2.6-2.4 3.4-7 3.4"/></svg></span>
+          </div>
+          <h3 class="exam-code">GH-600</h3>
+          <p class="exam-name">Developing in Agentic AI Systems</p>
+          <div class="card-meta"><span class="level">Intermediate</span><span>98 questions</span></div>
+        </a>
+        <a class="exam-link architect" href="./AB-620.html">
+          <div class="card-head" aria-hidden="true">
+            <span class="glyph"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="4" width="11.6" height="8.5" rx="2.2"/><path d="M8 1.5v2.5M5.6 8.2h.01M10.4 8.2h.01M5.8 10.5h4.4"/></svg></span>
+          </div>
+          <h3 class="exam-code">AB-620</h3>
+          <p class="exam-name">Designing and Building Integrated AI Agent Solutions in Copilot Studio</p>
+          <div class="card-meta"><span class="level">Associate</span><span>111 questions</span></div>
+        </a>
+        <a class="exam-link" href="./AB-731.html">
+          <div class="card-head" aria-hidden="true">
+            <span class="glyph"><span class="layers"></span></span>
+          </div>
+          <h3 class="exam-code">AB-731</h3>
+          <p class="exam-name">AI Transformation Leader</p>
+          <div class="card-meta"><span class="level">Beginner</span><span>110 questions</span></div>
+        </a>
+        <a class="exam-link architect" href="./AB-100.html" hidden>
+          <div class="card-head" aria-hidden="true">
+            <span class="glyph"><span class="layers"></span></span>
+          </div>
+          <h3 class="exam-code">AB-100</h3>
+          <p class="exam-name">Agentic AI Business Solutions Architect</p>
+          <div class="card-meta"><span class="level">Expert</span><span>123 questions</span></div>
+        </a>
+      </nav>
+    </section>
+  </main>
+  <script>
+    // A parametric magnetic torus: the mesh is geometry, not an image or a video.
+    function mountFieldPlot() {
+      const canvas = document.getElementById("fieldPlot");
+      const plot = canvas.parentElement;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
 
-  <section id="description">
-    <div class="container">
-      <div class="row">
-        <div class="col-md-12 col-lg-5">
-          <div class="text-left">
-            <h1 class="title">Why <span class="color-highlight">ANEST?</span></h1>
-            <h6 class="sub-title"><span class="color-highlight">WE CREATE</span> AWESOME COURSE</h6>
-            <p class="quote">
-              <i class="fas fa-quote-left"></i> &nbsp;&nbsp; Chúng tôi giảng dạy dựa trên kinh nghiệm thực tế.
-              </br>Bạn đang ở đúng nơi cần lựa chọn.&nbsp;
-              <i class="fas fa-quote-right"></i>
-            </p>
-            <div>
-              <a class="btn btn-outline-bottom-bold btn-highlight btn-success" href="javascript:void(0)" onclick="showMore()">Xem thêm</a>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-12 col-lg-7">
-          <div class="row">
-            <div class="col-sm-12">
-              <div class="box bg-color-secondary d-flex">
-                <i class="fas fa-chevron-circle-right color-secondary-highlight"></i>
-                <p><span class="color-secondary-highlight font-weight-500">Học sinh THPT</span> muốn sớm bắt đầu sự nghiệp, nhanh chóng nắm bắt cơ hội việc làm hot nhất thời đại 4.0</p>
-              </div>
-            </div>
-            <div class="col-sm-12">
-              <div class="box bg-color-secondary d-flex">
-                <i class="fas fa-chevron-circle-right color-secondary-highlight"></i>
-                <p><span class="color-secondary-highlight font-weight-500">Sinh viên CNTT</span> chưa vững kiến thức, kỹ năng, muốn học bài bản, cần môi trường học thực tế, đào tạo sát nhu cầu nhân lực doanh nghiệp.</p>
-              </div>
-            </div>
-            <div class="col-sm-12">
-              <div class="box bg-color-secondary d-flex">
-                <i class="fas fa-chevron-circle-right color-secondary-highlight"></i>
-                <p><span class="color-secondary-highlight font-weight-500">Sinh viên hoặc nhân sự trái ngành</span> muốn chuyển ngành sang làm lập trình viên, môi trường làm việc và chế độ đãi ngộ tốt hơn.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+      const tau = 2 * Math.PI;
+      const curves = [];
+      function surface(u, v) {
+        const cu = Math.cos(u), su = Math.sin(u), cv = Math.cos(v), sv = Math.sin(v);
+        const tube = .9 * (.32 + .035 * Math.cos(3 * u));
+        const radius = 1 + tube * cv;
+        return { x: radius * cu, y: radius * su, z: tube * sv + .18 * Math.sin(2 * u),
+          nx: cv * cu, ny: cv * su, nz: sv };
+      }
+      function loop(samples, pointAt) {
+        return Array.from({ length: samples + 1 }, (_, i) => pointAt(tau * i / samples));
+      }
+      for (let i = 0; i < 48; i++) {
+        curves.push(loop(100, u => surface(u, 2 * u + tau * i / 48)));
+      }
+      for (let i = 0; i < 52; i++) {
+        curves.push(loop(32, v => surface(tau * i / 52, v)));
+      }
 
-  <section class="course-intro">
-    <div class="container align-center">
-      <div class="row">
-        <div class="col-lg-6 col-md-12 relative align-right">
-          <div class="wrap-1">
-            <div class="mbr-parallax-background img1">
-            </div>
-            <div class="mbr-parallax-background img2">
-            </div>
-            <div class="mbr-parallax-background img3">
-            </div>
-          </div>
-        </div>
-        <div class="col-md-12 col-lg-6 m-auto">
-          <div class="text-right">
-            <h1 class="title"><span class="color-highlight">Everything</span> you need.</h1>
-            <h6 class="sub-title"><span class="color-highlight">WE ARE HERE</span> FOR YOU</h6>
-            <p>ANEST có tất cả các khóa học mà bạn cần từ cơ bản đến nâng cao.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+      let width = 0, height = 0, scale = 1, density = 1, time = 0;
+      let meshInk, trackInk, nodeInk;
+      function refreshInk() {
+        const style = getComputedStyle(canvas);
+        meshInk = ctx.createLinearGradient(-scale, -scale * .4, scale, scale * .5);
+        meshInk.addColorStop(0, style.getPropertyValue("--mesh-start").trim());
+        meshInk.addColorStop(.5, style.color);
+        nodeInk = style.getPropertyValue("--mesh-highlight").trim();
+        meshInk.addColorStop(1, nodeInk);
+        trackInk = style.getPropertyValue("--rule-2").trim();
+      }
 
-  <section id="course">
-    <div class="container">
-      <div class="row">
-        <div class="col-4">
-          <div class="text-left">
-            <h1 class="title">Courses</h1>
-            <h6 class="sub-title"><span class="color-highlight">READY</span> FOR YOU</h6>
-            <p>Những khóa học sẵn sàng cho bạn tham gia và khám phá.</p>
-            <a class="btn btn-outline-bottom-bold btn-highlight btn-success" href="courses.html">Xem thêm</a>
-          </div>
-        </div>
-        <div class="col-8">
-          <div class="list-course card-row" id="style-online">
-            <div class="card bg-color-secondary">
-              <div class="card-header">
-              </div>
-              <div class="card-body">
-                <div class="d-flex">
-                  <div class="icon">
-                    <i class="fab fa-html5" style="color: var(--color-text-orange); margin-top: 8px;"></i>
-                  </div>
-                  <div class="course-name">
-                    <h5>Front-end Developer</h5>
-                  </div>
-                </div>
-                <div class="tags">
-                  <a href="" class="tag">Beginner</a>
-                  <a href="" class="tag">Student</a>
-                  <a href="" class="tag">Worker</a>
-                </div>
-              </div>
-            </div>
-            <div class="card bg-color-secondary">
-              <div class="card-header">
-              </div>
-              <div class="card-body">
-                <div class="d-flex">
-                  <div class="icon">
-                    <i class="fab fa-node-js" style="color: var(--color-text-yellow)"></i>
-                  </div>
-                  <div class="course-name">
-                    <h5>Javascript Essentials</h5>
-                  </div>
-                </div>
-                <div class="tags">
-                  <a href="" class="tag">Người mới bắt đầu</a>
-                </div>
-              </div>
-            </div>
-            <div class="card bg-color-secondary">
-              <div class="card-header">
-              </div>
-              <div class="card-body">
-                <div class="d-flex">
-                  <div class="icon">
-                    <svg style="color: var(--blue)" xmlns="http://www.w3.org/2000/svg" width="42" height="42" fill="currentColor" class="bi bi-c-circle" viewBox="0 0 16 16">
-                      <path d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8Zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0ZM8.146 4.992c-1.212 0-1.927.92-1.927 2.502v1.06c0 1.571.703 2.462 1.927 2.462.979 0 1.641-.586 1.729-1.418h1.295v.093c-.1 1.448-1.354 2.467-3.03 2.467-2.091 0-3.269-1.336-3.269-3.603V7.482c0-2.261 1.201-3.638 3.27-3.638 1.681 0 2.935 1.054 3.029 2.572v.088H9.875c-.088-.879-.768-1.512-1.729-1.512Z"></path>
-                    </svg>
-                  </div>
-                  <div class="course-name">
-                    <h5>C Essentials</h5>
-                  </div>
-                </div>
-                <div class="tags">
-                  <a href="" class="tag">Beginner</a>
-                </div>
-              </div>
-            </div>
-            <div class="card bg-color-secondary">
-              <div class="card-header">
-              </div>
-              <div class="card-body">
-                <div class="d-flex">
-                  <div class="icon">
-                    <svg style="color: var(--purple)" xmlns="http://www.w3.org/2000/svg" width="42" height="42" fill="currentColor" class="bi bi-database" viewBox="0 0 16 16">
-                      <path d="M4.318 2.687C5.234 2.271 6.536 2 8 2s2.766.27 3.682.687C12.644 3.125 13 3.627 13 4c0 .374-.356.875-1.318 1.313C10.766 5.729 9.464 6 8 6s-2.766-.27-3.682-.687C3.356 4.875 3 4.373 3 4c0-.374.356-.875 1.318-1.313ZM13 5.698V7c0 .374-.356.875-1.318 1.313C10.766 8.729 9.464 9 8 9s-2.766-.27-3.682-.687C3.356 7.875 3 7.373 3 7V5.698c.271.202.58.378.904.525C4.978 6.711 6.427 7 8 7s3.022-.289 4.096-.777A4.92 4.92 0 0 0 13 5.698ZM14 4c0-1.007-.875-1.755-1.904-2.223C11.022 1.289 9.573 1 8 1s-3.022.289-4.096.777C2.875 2.245 2 2.993 2 4v9c0 1.007.875 1.755 1.904 2.223C4.978 15.71 6.427 16 8 16s3.022-.289 4.096-.777C13.125 14.755 14 14.007 14 13V4Zm-1 4.698V10c0 .374-.356.875-1.318 1.313C10.766 11.729 9.464 12 8 12s-2.766-.27-3.682-.687C3.356 10.875 3 10.373 3 10V8.698c.271.202.58.378.904.525C4.978 9.71 6.427 10 8 10s3.022-.289 4.096-.777A4.92 4.92 0 0 0 13 8.698Zm0 3V13c0 .374-.356.875-1.318 1.313C10.766 14.729 9.464 15 8 15s-2.766-.27-3.682-.687C3.356 13.875 3 13.373 3 13v-1.302c.271.202.58.378.904.525C4.978 12.71 6.427 13 8 13s3.022-.289 4.096-.777c.324-.147.633-.323.904-.525Z"></path>
-                    </svg>
-                  </div>
-                  <div class="course-name">
-                    <h5>Database / SQL</h5>
-                  </div>
-                </div>
-                <div class="tags">
-                  <a href="" class="tag">Beginner</a>
-                  <a href="" class="tag">Worker</a>
-                </div>
-              </div>
-            </div>
-            <div class="card bg-color-secondary">
-              <div class="card-header">
-              </div>
-              <div class="card-body">
-                <div class="d-flex">
-                  <div class="icon">
-                    <i class="fab fa-java" style="color: var(--color-text-red)"></i>
-                  </div>
-                  <div class="course-name">
-                    <h5>Java SE Developer Advanced</h5>
-                  </div>
-                </div>
-                <div class="tags">
-                  <a href="" class="tag">Worker</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="row">
+      function draw() {
+        if (!width || !height) return;
+        ctx.setTransform(density, 0, 0, density, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        ctx.translate(width * .51, height * .50);
+        const r = scale;
 
-      </div>
-    </div>
-  </section>
+        // Inclined reference orbits, with larger ticks every eighth division.
+        ctx.save();
+        ctx.rotate(-.29);
+        ctx.strokeStyle = trackInk;
+        ctx.lineWidth = .85;
+        ctx.globalAlpha = .72;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 1.60 * r, .89 * r, 0, 0, tau);
+        for (let i = 0; i < 96; i++) {
+          const a = tau * i / 96, x = 1.6 * r * Math.cos(a), y = .89 * r * Math.sin(a);
+          const length = i % 8 === 0 ? 6 : 2;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + length * Math.cos(a), y + length * Math.sin(a));
+        }
+        ctx.stroke();
+        ctx.restore();
 
-  <section id="follow">
-    <div class="container">
-      <div class="row">
-        <div class="col-sm-6 col-md-6 col-lg-4">
-          <a href="https://www.facebook.com/groups/anest.learning" target="_blank">
-            <div class="box bg-color-secondary">
-              <div class="media">
-                <i class="fab fa-facebook color-blue"></i>
-                <div class="media-body">
-                  <h4>FOR STUDENTS</h4>
-                  <p>Khóa học dành cho sinh viên</p>
-                </div>
-              </div>
-            </div>
-          </a>
-        </div>
-        <div class="col-sm-6 col-md-6 col-lg-4">
-          <a href="https://www.youtube.com/channel/UCP_JjK3orweIJ23HZ8kniJA" target="_blank">
-            <div class="box bg-color-secondary">
-              <div class="media">
-                <i class="fab fa-youtube color-red"></i>
-                <div class="media-body">
-                  <h4>FOR BEGINNERS</h4>
-                  <p>Khóa học dành cho người mới</p>
-                </div>
-              </div>
-            </div>
-          </a>
-        </div>
-        <div class="col-sm-6 col-md-6 col-lg-4">
-          <a href="mailto:anest.academy@gmail.com">
-            <div class="box bg-color-secondary">
-              <div class="media">
-                <i class="far fa-envelope color-gg"></i>
-                <div class="media-body">
-                  <h4>FOR WORKERS</h4>
-                  <p>Khóa học dành cho người đi làm</p>
-                </div>
-              </div>
-            </div>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
+        ctx.strokeStyle = trackInk;
+        ctx.globalAlpha = .65;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 5]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 1.75 * r, .48 * r, .32, 0, tau);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
-  <section id="follow">
-    <div class="container">
-      <div class="row">
-        <div class="col-12">
-          <div class="text-right">
-            <h1 class="title">Follow <span class="color-highlight">US</span></h1>
-            <h6 class="sub-title"><span class="color-highlight">KEEP</span> IN TOUCH</h6>
-            <p>Cập nhật những tin tức - bài học miễn phí nhanh nhất.</p>
-          </div>
-        </div>
-        <div class="col-sm-6 col-md-6 col-lg-3">
-          <a href="https://www.facebook.com/groups/anest.learning" target="_blank">
-            <div class="box bg-color-secondary">
-              <div class="media">
-                <i class="fab fa-facebook color-blue"></i>
-                <div class="media-body">
-                  <h4>Facebook</h4>
-                  <p>NEWS FEED</p>
-                </div>
-              </div>
-            </div>
-          </a>
-        </div>
-        <div class="col-sm-6 col-md-6 col-lg-3">
-          <a href="https://www.youtube.com/channel/UCP_JjK3orweIJ23HZ8kniJA" target="_blank">
-            <div class="box bg-color-secondary">
-              <div class="media">
-                <i class="fab fa-youtube color-red"></i>
-                <div class="media-body">
-                  <h4>YouTube</h4>
-                  <p>VIDEO</p>
-                </div>
-              </div>
-            </div>
-          </a>
-        </div>
-        <div class="col-sm-6 col-md-6 col-lg-3">
-          <a href="mailto:anest.academy@gmail.com">
-            <div class="box bg-color-secondary">
-              <div class="media">
-                <i class="far fa-envelope color-gg"></i>
-                <div class="media-body">
-                  <h4>Gmail</h4>
-                  <p>ANEST.ACADEMY</p>
-                </div>
-              </div>
-            </div>
-          </a>
-        </div>
-        <div class="col-sm-6 col-md-6 col-lg-3">
-          <a href="tel:0973876107">
-            <div class="box bg-color-secondary">
-              <div class="media">
-                <i class="fas fa-phone-square-alt color-green"></i>
-                <div class="media-body">
-                  <h4>Mobile</h4>
-                  <p>0973 --- ---</p>
-                </div>
-              </div>
-            </div>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="faq">
-    <div class="container">
-      <div class="row">
-        <div class="col-12">
-          <div class="text-left">
-            <h1 class="title">Q <span class="highlight">&</span> A</h1>
-            <h6 class="sub-title"><span class="highlight">KNOW</span> US BETTER</h6>
-            <p>Những câu hỏi thường gặp. Bạn hỏi - chúng tôi trả lời.</p>
-          </div>
-        </div>
-        <div class="col-md-12">
-          <div class="accordion" id="accordion">
-            <div class="collapse-panel">
-              <a data-toggle="collapse" href="#collapse-1" role="button" aria-expanded="false" aria-controls="collapse1" class="collapsed">
-                Đối tượng của ANEST là những ai? <i class="fas fa-angle-down float-right"></i>
-              </a>
-              <div class="collapse" id="collapse-1" data-parent="#accordion">
-                <div class="card card-body">
-                  ANEST có tất cả các khóa học dành cho mọi đối tượng, những người mới bắt đầu học lập trình, những người đã có kiến thức căn bản hay là những người muốn học để đi làm. Hãy liên hệ với ANEST để được tư vấn khóa học phù hợp nhất với bạn.
-                </div>
-              </div>
-            </div>
-            <div class="collapse-panel">
-              <a data-toggle="collapse" href="#collapse-2" role="button" aria-expanded="false" aria-controls="collapse2" class="collapsed">
-                Khi đi học cần chuẩn bị những gì? <i class="fas fa-angle-down float-right"></i>
-              </a>
-              <div class="collapse" id="collapse-2" data-parent="#accordion">
-                <div class="card card-body">
-                  Bạn chỉ cần chuẩn bị máy tính xách tay để thực hành code và giấy bút để ghi chép lại những kiến thức quan trọng.
-                </div>
-              </div>
-            </div>
-            <div class="collapse-panel">
-              <a data-toggle="collapse" href="#collapse-3" role="button" aria-expanded="false" aria-controls="collapse3" class="collapsed">
-                Nếu trong quá trình học có việc bận đột xuất thì có được học bù không? <i class="fas fa-angle-down float-right"></i>
-              </a>
-              <div class="collapse" id="collapse-3" data-parent="#accordion">
-                <div class="card card-body">
-                  Bạn hoàn toàn có thể đi học bù vào các lớp cùng khóa đang mở. Nếu không có lớp - ANEST sẽ sắp xếp mentor dạy bù riêng cho bạn vào thời gian thích hợp. Trong trường hợp bạn có việc phải nghỉ cả khóa học, bạn hoàn toàn có thể học lại khóa học đó hoàn toàn
-                  miễn phí. Ở ANEST - bạn chỉ cần bỏ tiền duy nhất cho một khóa học và có thể học lại bao nhiêu lần không giới hạn.
-                </div>
-              </div>
-            </div>
-            <div class="collapse-panel">
-              <a data-toggle="collapse" href="#collapse-4" role="button" aria-expanded="false" aria-controls="collapse4" class="collapsed">
-                Khi có câu hỏi hoặc thắc mắc liên quan đến bài học thì học viên sẽ được hỗ trợ qua kênh nào? <i class="fas fa-angle-down float-right"></i>
-              </a>
-              <div class="collapse" id="collapse-4" data-parent="#accordion">
-                <div class="card card-body">
-                  Bạn sẽ được hỗ trợ 24/7 qua các kênh online như facebook... hoặc được hỗ trợ trực tiếp tại trung tâm.
-                </div>
-              </div>
-            </div>
-            <div class="collapse-panel">
-              <a data-toggle="collapse" href="#collapse-5" role="button" aria-expanded="false" aria-controls="collapse5" class="collapsed">
-                Ngoài những khóa học đang có, trung tâm có dự định mở thêm những khóa học nào khác nữa không? <i class="fas fa-angle-down float-right"></i>
-              </a>
-              <div class="collapse" id="collapse-5" data-parent="#accordion">
-                <div class="card card-body">
-                  Ngoài những khóa đang giảng dạy, ANEST sẽ mở thêm các khóa học lập trình khác nếu học viên mong muốn và đủ số lượng mở lớp. ANEST luôn luôn lắng nghe các phản hồi và mong muốn của học viên để mang lại những trải nghiệm tốt nhất khi học tại ANEST.
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact">
-    <div class="container bg-color-secondary">
-      <div class="row">
-        <div class="col-12 col-sm-12 col-md-12 col-lg-6">
-          <h1 class="title">Contact <span class="highlight">US</span></h1>
-          <p>Hãy nói với chúng tôi suy nghĩ, mong muốn - góp ý của bạn.</p>
-          <div class="wrap">
-            <img src="assets/images/1.svg" alt="Mobirise" class="image-1 animated-elements1">
-            <img src="assets/images/2.svg" alt="Mobirise" class="image-2 animated-elements2">
-            <img src="assets/images/3.svg" alt="Mobirise" class="image-3 animated-elements3">
-            <img src="assets/images/4.svg" alt="Mobirise" class="image-4 animated-elements4">
-            <img src="assets/images/5.svg" alt="Mobirise" class="image-5 animated-elements5">
-            <img src="assets/images/6.svg" alt="Mobirise" class="image-6 animated-elements6">
-          </div>
-        </div>
-        <div class="col-12 col-sm-12 col-md-12 col-lg-6">
-          <form id="contact-form">
-            <input type="hidden" name="time" id="time" />
-            <div class="form-contact">
-              <div class="form-row">
-                <div class="col-md-12">
-                  <div class="input-group">
-                    <input type="text" class="form-control" name="name" id="name" placeholder="Họ và tên">
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="input-group">
-                    <input type="text" class="form-control" name="email" id="email" placeholder="Email">
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="input-group">
-                    <input type="text" class="form-control" name="phone-number" id="phone-number" placeholder="Số điện thoại">
-                  </div>
-                </div>
-              </div>
-              <div class="form-group">
-                <textarea class="form-control" rows="3" name="content" id="content" placeholder="Nhập nội dung"></textarea>
-              </div>
-              <div class="text-center">
-                <button type="submit" class="btn btn-outline-bottom-bold btn-highlight btn-highlight-icon btn-success mt-2" id="submit-form">
-                  <i class="fab fa-telegram-plane fa-fw mr-1"></i>Gửi thông tin
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="location" onmouseover="x()" onmouseout="y()">
-    <div class="container-fluid">
-      <div class="row">
-        <div class="col-12 p-0">
-          <div id="gmap"></div>
-          <script>
-            function myMap() {
-              var myCenter = new google.maps.LatLng(21.012942, 105.518902);
-              var mapCanvas = document.getElementById("gmap");
-              var mapOptions = {
-                center: myCenter,
-                zoom: 16
-              };
-              var map = new google.maps.Map(mapCanvas, mapOptions);
-              var marker = new google.maps.Marker({
-                position: myCenter
-              });
-              marker.setMap(map);
-              infowindow.open(map, marker);
+        const yaw = .4 + time * .095, pitch = .91 + .07 * Math.sin(time * .11), roll = -.32;
+        const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const cr = Math.cos(roll), sr = Math.sin(roll);
+        const front = new Path2D(), back = new Path2D();
+        for (const curve of curves) {
+          let lastX = 0, lastY = 0, lastPath = null;
+          for (let i = 0; i < curve.length; i++) {
+            const p = curve[i];
+            const x = cy * p.x - sy * p.y, y = sy * p.x + cy * p.y;
+            const projectedY = y * cp - p.z * sp;
+            const perspective = r / (1 - .09 * (y * sp + p.z * cp));
+            const screenX = (x * cr - projectedY * sr) * perspective;
+            const screenY = (x * sr + projectedY * cr) * perspective;
+            const normalZ = (sy * p.nx + cy * p.ny) * sp + p.nz * cp;
+            const path = normalZ > 0 ? front : back;
+            if (i > 0) {
+              if (lastPath !== path) path.moveTo(lastX, lastY);
+              path.lineTo(screenX, screenY);
+              lastPath = path;
             }
-          </script>
-          <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB2LlIj3sk2akFpnpNcXzX9_NS08Xda1sE&callback=myMap"></script>
-        </div>
-      </div>
-    </div>
-  </section>
+            lastX = screenX;
+            lastY = screenY;
+          }
+        }
+        ctx.strokeStyle = meshInk;
+        ctx.lineWidth = .7;
+        ctx.globalAlpha = .24;
+        ctx.stroke(back);
+        ctx.lineWidth = 2.5;
+        ctx.globalAlpha = .09;
+        ctx.stroke(front);
+        ctx.lineWidth = .9;
+        ctx.globalAlpha = .9;
+        ctx.stroke(front);
 
-  <!-- Footer -->
-  <section id="footer">
-    <div class="container">
-      <div class="row f-top">
-        <div class="col-12 col-sm-12 col-md-5 info">
-          <img src="assets/images/cover/logo.png">
-          <p>Học lập trình cùng <span class="color-secondary-highlight font-weight-500">ANEST</span></p>
-          <ul>
-            <li><i class="far fa-envelope fa-fw mr-2"></i>anest.academy@gmail.com</li>
-            <li><i class="fas fa-phone fa-fw mr-2"></i>(+84) 0973 --- ---</li>
-            <li><i class="fas fa-map-marker-alt fa-fw mr-2"></i>Thôn 3 - Thạch Hoà - Thạch Thất - HN</li>
-          </ul>
-        </div>
-        <div class="col-12 col-sm-12 col-md-4 course">
-          <h6>KHÓA HỌC</h6>
-          <p>Các khóa học lập trình sẵn sàng</p>
-          <ul>
-            <li>Java</li>
-            <li>Javascript</li>
-            <li>Database</li>
-            <li>HTML/CSS</li>
-            <li>VueJS</li>
-          </ul>
-        </div>
-        <div class="col-12 col-sm-12 col-md-3 social">
-          <h6>FOLLOW US</h6>
-          <p>Cập nhật những tin tức - bài học nhanh nhất</p>
-          <ul>
-            <li>
-              <a href="https://www.facebook.com/groups/anest.learning" target="_blank">
-                <i class="fab fa-facebook-square"></i>
-              </a>
-              <a href="https://www.youtube.com/channel/UCP_JjK3orweIJ23HZ8kniJA" target="_blank">
-                <i class="fab fa-youtube"></i>
-              </a>
-            </li>
-            <li>
-              <a href="courses.html" class="btn btn-outline-bottom-bold btn-highlight btn-highlight-icon btn-success mt-4"><i class="fas fa-edit fa-fw mr-1"></i>Đăng ký khoá học</a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-  <section id="signature">
-    <div class="container">
-      <div class="row f-bot">
-        <div class="col-12 col-sm-12 col-md-6 clock">
-          <i class="far fa-clock color-secondary-highlight fa-fw mr-1"></i><span id=clock></span>
-        </div>
-        <div class="col-12 col-sm-12 col-md-6 copyright">
-          <span>Copyright © 2020 ANEST ACADEMY</span>
-        </div>
-      </div>
-    </div>
-  </section>
+        // Two tracers on the dashed orbit, not interactive controls.
+        ctx.rotate(.32);
+        ctx.fillStyle = nodeInk;
+        for (const offset of [0, Math.PI]) {
+          const a = time * .17 + offset + .45;
+          const x = 1.75 * r * Math.cos(a), y = .48 * r * Math.sin(a);
+          ctx.globalAlpha = .16;
+          ctx.beginPath(); ctx.arc(x, y, 6, 0, tau); ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.beginPath(); ctx.arc(x, y, 2.4, 0, tau); ctx.fill();
+        }
+        ctx.resetTransform();
+      }
 
-  <!-- Scroll to Top Button-->
-  <a class="scroll-to-top" href="#page-top">
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-chevron-up" viewBox="0 0 16 16">
-      <path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708l6-6z"/>
-    </svg>
-  </a>
+      function resize() {
+        width = plot.clientWidth;
+        const layoutHeight = plot.clientHeight;
+        scale = Math.min(width / 3.65, layoutHeight / 2.20);
+        // Expand the canvas for the full rotation without changing the drawing scale.
+        height = Math.max(layoutHeight, Math.ceil(scale * 2.85));
+        plot.style.setProperty("--plot-bleed", (height - layoutHeight) / 2 + "px");
+        density = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * density);
+        canvas.height = Math.round(height * density);
+        refreshInk();
+        draw();
+      }
 
-  <!-- Modal about-->
-  <div class="modal fade" id="aboutModal" tabindex="-1" role="dialog" aria-labelledby="aboutModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="mb-0">Về chúng tôi</h4>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div>
-            <p>–&nbsp; <span>ANEST</span> là nơi không chỉ để lập trình, chúng tôi thành lập với tầm nhìn tạo nên một môi trường học tập thú vị - tốt nhất cho học viên. Biến việc học lập trình khô khan trở nên thú vị và dễ tiếp thu hơn bằng sự nỗ lực và
-              tâm huyết của người giảng dạy. Bên cạnh đó kiến thức giảng dạy phải luôn mang tính thực tiễn, cập nhật theo xu hướng phát triển không ngừng của công nghệ trong thời đại cách mạng công nghiệp 4.0 đang diễn ra.
-            </p>
-            <p>–&nbsp; <span>ANEST</span> không định hướng giảng dạy những thứ quá to lớn, những công nghệ mới ra ngay vì cái gì mới cũng cần được kiểm chứng và tiếp nhận từ thực tế và thời gian. Chúng tôi tập trung vào những cái cơ bản - cốt lõi nhất của
-              lập trình, đó là tư duy và cảm hứng học tập. <span>ANEST</span> là nơi dạy tư duy, định hướng cho bản thân mỗi học viên khi bước chân vào con đường trở thành một lập trình viên. Chúng tôi mong muốn mang lại cho học viên những thứ thực tiễn
-              và có nền tảng nhất trong lập trình, để từ đó các bạn có thể lựa chọn con đường đi sau này.
-            </p>
-            <p class="mb-0">–&nbsp; <span>ANEST</span> còn tập trung vào môi trường học tập, cung cấp cho học viên không gian tốt nhất để học và thư giãn sau những giờ code căng thẳng, để học viên cảm thấy
-              <span>ANEST</span> như là nhà, là nơi đến học một lần sẽ muốn trờ lại thêm nhiều lần nữa.
-            </p>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-md btn-dark-3" data-dismiss="modal">Đóng</button>
-        </div>
-      </div>
-    </div>
-  </div>
+      const motionButton = document.getElementById("motionSwitch");
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      let paused = false, inView = true, frame = 0, lastDraw = 0;
+      function animate(now) {
+        if (!lastDraw || now - lastDraw >= 1000 / 24) {
+          if (lastDraw) time += Math.min((now - lastDraw) / 1000, .15);
+          lastDraw = now;
+          draw();
+        }
+        frame = requestAnimationFrame(animate);
+      }
+      function syncMotion() {
+        cancelAnimationFrame(frame);
+        lastDraw = 0;
+        motionButton.hidden = reduced.matches;
+        motionButton.dataset.paused = String(paused);
+        const label = paused ? "Resume motion" : "Pause motion";
+        motionButton.setAttribute("aria-label", label);
+        motionButton.title = label;
+        if (!reduced.matches && !paused && inView && !document.hidden) frame = requestAnimationFrame(animate);
+      }
+      motionButton.addEventListener("click", () => { paused = !paused; syncMotion(); });
+      reduced.addEventListener("change", syncMotion);
+      document.addEventListener("visibilitychange", syncMotion);
+      new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; syncMotion(); }).observe(canvas);
+      new ResizeObserver(resize).observe(plot);
+      resize();
+      syncMotion();
+      return () => { refreshInk(); draw(); };
+    }
 
-  <!-- Modal find mentor -->
-  <div class="modal fade" id="findMentorModal" tabindex="-1" role="dialog" aria-labelledby="findMentorModal" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4>Thông tin liên hệ</h4>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
-        </div>
-        <div class="modal-body px-3 py-0">
-          <div class="row">
-            <div class="col-12">
-              <p class="mb-3">Bạn có nhu cầu tìm gia sư riêng hoặc cho nhóm từ 3 - 5 người để đạt chất lượng, hiệu quả tốt nhất vui lòng liên hệ:</p>
-              <i class="fab fa-facebook-messenger fa-fw mr-3"></i><a href="https://www.facebook.com/s2.mask" target="_blank" class="color-yellow">&nbsp;Đinh Tuấn Anh</a><br />
-              <i class="fas fa-phone fa-fw mr-3"></i>(+84) 0973 --- ---<br />
-              <i class="far fa-envelope fa-fw mr-3"></i>anhdt0407@gmail.com
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-md btn-dark-3" data-dismiss="modal">Đóng</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast error -->
-  <div style="position: fixed; top: 100px; right: 20px; z-index: 9999;">
-    <div id="toastError" class="toast hide toast-error" role="alert" aria-live="assertive" aria-atomic="true" data-delay="4000">
-      <div class="toast-body">
-        Vui lòng điền đầy đủ tất cả thông tin.
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast success -->
-  <div style="position: fixed; top: 100px; right: 20px; z-index: 9999;">
-    <div id="toastSuccess" class="toast hide toast-success" role="alert" aria-live="assertive" aria-atomic="true" data-delay="6000">
-      <div class="toast-body">
-        Gửi thông tin thành công, chúng tôi sẽ phản hồi lại nhanh nhất có thể. Xin cảm ơn!
-      </div>
-    </div>
-  </div>
-
-  <!-- Bootstrap core JavaScript-->
-  <!-- jQuery first, then Popper.js, then Bootstrap JS -->
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
-  <script src="assets/js/bootstrap/bootstrap.bundle.min.js"></script>
-
-  <!-- Custom scripts for all pages-->
-  <script src="assets/js/anest/anest.js"></script>
-  <script src="assets/js/anest/jarallax.min.js"></script>
-  <script src="assets/js/anest/animation.js"></script>
-  <script src="assets/js/anest/color-modes.js"></script>
-  <script src="assets/js/anest/index.js"></script>
-
-  <!-- Custom scripts for current pages-->
-  <script src="assets/js/anest/contact.js"></script>
+    const repaintPlot = mountFieldPlot();
+    const toggle = document.getElementById("themeSwitch");
+    function updateThemeLabel() {
+      const action = document.documentElement.dataset.theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+      toggle.setAttribute("aria-label", action);
+      toggle.title = action;
+    }
+    toggle.hidden = false;
+    updateThemeLabel();
+    toggle.addEventListener("click", () => {
+      const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(theme);
+      updateThemeLabel();
+      repaintPlot?.();
+      try { localStorage.setItem(themeKey, theme); } catch { /* Session-only preference. */ }
+    });
+    function syncSharedTheme(theme) {
+      if ((theme !== "light" && theme !== "dark") || theme === document.documentElement.dataset.theme) return;
+      applyTheme(theme);
+      updateThemeLabel();
+      repaintPlot?.();
+    }
+    window.addEventListener("storage", ev => { if (ev.key === themeKey) syncSharedTheme(ev.newValue); });
+    window.addEventListener("pageshow", () => { syncSharedTheme(readStoredTheme()); });
+  </script>
 </body>
 
 </html>

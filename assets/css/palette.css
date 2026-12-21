@@ -1,0 +1,27 @@
+/* Original dark accents; Bootstrap 6.0.0-alpha.2 for light accents and status colors.
+   https://getbootstrap.com/docs/6.0/components/alert/#variants */
+:root {
+  --accent-solid: light-dark(oklch(56% .26 288), #5f51d9);
+  --accent: light-dark(
+    color-mix(in oklch, #000 16%, var(--accent-solid)),
+    #afa5ff
+  );
+  --accent-emphasis: light-dark(
+    color-mix(in oklch, #000 48%, var(--accent-solid)),
+    #e6deff
+  );
+  --accent-border: light-dark(
+    color-mix(in oklch, #fff 40%, var(--accent-solid)),
+    #7265c9
+  );
+  --accent-soft: light-dark(
+    color-mix(in oklch, #fff 80%, var(--accent-solid)),
+    #25213f
+  );
+  --accent-muted: light-dark(
+    color-mix(in oklch, #fff 60%, var(--accent-solid)),
+    var(--accent-soft)
+  );
+
+  --warning-alert-base: oklch(88% .24 88);
+}
