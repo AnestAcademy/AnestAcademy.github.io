@@ -1,0 +1,11 @@
+{
+  "name": "anest-learning",
+  "private": true,
+  "scripts": {
+    "validate": "node tools/validate-data.js",
+    "test": "node tools/validate-data.js && node --test tools/progress.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1"
+  }
+}

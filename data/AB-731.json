@@ -94,108 +94,8 @@
   "assets": {},
   "questions": [
     {
-      "id": "ab731-q1",
-      "number": 1,
-      "topic_id": 1,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_1",
-      "scenario": {
-        "en": "Your company plans to build a generative AI solution based on internal data.<br>You recommend using Microsoft Foundry as a starting point to develop and manage the solution."
-      },
-      "question": {
-        "en": "What is a key benefit of using Microsoft Foundry for this project?"
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "Removes the need to select or configure the underlying AI model."
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "Enables business users to build generative AI solutions."
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "Provides a scalable platform for developing and deploying generative AI solutions."
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "Offers a low-code platform for developing generative AI solutions."
-          },
-          "source_id": "D"
-        }
-      ],
-      "correct_answers": [
-        "opt_3"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "develop and manage the solution",
-            "meaning": "Cần một nơi hỗ trợ quá trình tạo giải pháp và vận hành sau khi đưa vào sử dụng."
-          },
-          {
-            "term": "scalable platform",
-            "meaning": "Cho phép giải pháp sử dụng hạ tầng được quản lý để phục vụ nhu cầu tăng lên."
-          },
-          {
-            "term": "Removes the need",
-            "meaning": "Đây là khẳng định quá mức vì nhóm vẫn phải chọn AI model phù hợp."
-          },
-          {
-            "term": "Enables business users",
-            "meaning": "Nhấn mạnh đối tượng tự xây dựng hơn là vòng đời phát triển và quản lý được hỏi."
-          },
-          {
-            "term": "low-code platform",
-            "meaning": "Mô tả cách xây dựng với ít mã, không phải lợi ích chính cần nhận diện của Microsoft Foundry."
-          }
-        ],
-        "recommendation": "Khi cần develop and manage the solution trên Microsoft Foundry, đánh giá AI model, internal data và khả năng mở rộng cùng nhau. Nếu mục tiêu chủ yếu là để business users tạo agents bằng low-code, xem xét Copilot Studio.",
-        "summary": "• <b>Provides a scalable platform for developing and deploying generative AI solutions.</b> — Microsoft Foundry cung cấp scalable platform để nhóm phát triển xây dựng, kiểm tra và đưa generative AI solutions vào sử dụng. Nhóm vẫn cần chọn AI model và kết nối internal data phù hợp.",
-        "option_analysis": [
-          {
-            "option_id": "opt_1",
-            "reason": "Select or configure the underlying AI model vẫn là quyết định cần thực hiện; có nhiều AI models để chọn không có nghĩa là bỏ được bước này."
-          },
-          {
-            "option_id": "opt_2",
-            "reason": "Business users có thể đóng góp yêu cầu, nhưng việc trao công cụ xây dựng cho business users không phải lợi ích chính được mô tả ở đây. Microsoft Foundry tập trung vào phát triển và quản lý giải pháp, còn Copilot Studio hướng đến xây dựng agents bằng low-code."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "Low-code platform phù hợp hơn với định vị của Copilot Studio. Microsoft Foundry có công cụ hỗ trợ phát triển, nhưng lợi ích cốt lõi trong câu hỏi là scalable platform cho toàn bộ giải pháp."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry",
-            "title": "What is Microsoft Foundry?"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio",
-            "title": "Copilot Studio overview"
-          }
-        ]
-      },
-      "source": {
-        "id": "7881"
-      }
-    },
-    {
       "id": "ab731-q2",
-      "number": 2,
+      "number": 1,
       "topic_id": 1,
       "type": "yes_no",
       "layout": "matrix",
@@ -278,7 +178,7 @@
     },
     {
       "id": "ab731-q3",
-      "number": 3,
+      "number": 2,
       "topic_id": 1,
       "type": "dropdown",
       "layout": "inline",
@@ -387,216 +287,8 @@
       }
     },
     {
-      "id": "ab731-q4",
-      "number": 4,
-      "topic_id": 1,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_1",
-      "question": {
-        "en": "Which business requirement most closely relates to grounding a generative AI model?"
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "enabling users to interact by using natural language queries"
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "ensuring that verified company data sources are used for response generation"
-          },
-          "source_id": "D"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "supporting multiple languages"
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "measuring the number of user interactions per day"
-          },
-          "source_id": "B"
-        }
-      ],
-      "correct_answers": [
-        "opt_2"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "grounding a generative AI model",
-            "meaning": "Đưa thông tin liên quan vào quá trình tạo câu trả lời để nội dung bám vào nguồn đã chọn."
-          },
-          {
-            "term": "verified company data sources",
-            "meaning": "Nguồn dữ liệu công ty đã được kiểm tra và được đưa vào làm căn cứ trả lời."
-          },
-          {
-            "term": "multiple languages",
-            "meaning": "Đề cập ngôn ngữ được hỗ trợ, không phải nguồn căn cứ của nội dung."
-          },
-          {
-            "term": "number of user interactions per day",
-            "meaning": "Đếm mức sử dụng, không bổ sung thông tin cho câu trả lời."
-          },
-          {
-            "term": "natural language queries",
-            "meaning": "Mô tả cách người dùng nhập yêu cầu; vẫn cần cơ chế lấy nguồn phù hợp."
-          }
-        ],
-        "recommendation": "Khi yêu cầu nhấn mạnh thông tin công ty đáng tin cậy, chọn grounding với nguồn liên quan và kiểm tra câu trả lời có được nguồn đó hỗ trợ hay không.",
-        "summary": "• <b>ensuring that verified company data sources are used for response generation</b> — Grounding cung cấp verified company data sources làm thông tin tham chiếu khi tạo câu trả lời. Vì vậy, nội dung trả về có thể dựa vào dữ liệu công ty thay vì chỉ dựa vào những gì AI model đã học trước đó.",
-        "option_analysis": [
-          {
-            "option_id": "opt_3",
-            "reason": "Supporting multiple languages giúp người dùng đọc hoặc viết bằng nhiều ngôn ngữ; điều đó không xác định company data sources được dùng khi tạo câu trả lời."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "Measuring the number of user interactions per day cho biết mức sử dụng. Chỉ số này không cung cấp nội dung tham chiếu cho response generation."
-          },
-          {
-            "option_id": "opt_1",
-            "reason": "Natural language queries giúp người dùng đặt câu hỏi bằng lời thông thường. Cách nhập câu hỏi này không tự bảo đảm việc sử dụng verified company data sources."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
-            "title": "Retrieval-augmented generation (RAG) in Foundry IQ (Azure AI Search)"
-          }
-        ]
-      },
-      "source": {
-        "id": "7883"
-      }
-    },
-    {
-      "id": "ab731-q5",
-      "number": 5,
-      "topic_id": 1,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_1",
-      "scenario": {
-        "en": "You need to create a custom Azure Machine Learning model.<br>The data used to train the model is consistent and uniform."
-      },
-      "question": {
-        "en": "What should you do first?"
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "Deploy the model."
-          },
-          "source_id": "E"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "Tune hyperparameters."
-          },
-          "source_id": "D"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "Prepare the training data."
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "Train the model."
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_5",
-          "text": {
-            "en": "Evaluate the model."
-          },
-          "source_id": "B"
-        }
-      ],
-      "correct_answers": [
-        "opt_3"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "do first",
-            "meaning": "Cần xác định bước đầu tiên trong chuỗi phát triển, không chỉ một việc cần làm ở thời điểm nào đó."
-          },
-          {
-            "term": "Prepare the training data",
-            "meaning": "Chọn và tổ chức dữ liệu phù hợp để model có thể học và được kiểm tra."
-          },
-          {
-            "term": "Evaluate the model",
-            "meaning": "Kiểm tra chất lượng khi đã có model được học."
-          },
-          {
-            "term": "Train the model",
-            "meaning": "Học quy luật từ dữ liệu đã chuẩn bị."
-          },
-          {
-            "term": "Tune hyperparameters",
-            "meaning": "Thử các thiết lập điều khiển quá trình học sau khi đã có dữ liệu và tiêu chí đánh giá."
-          },
-          {
-            "term": "Deploy the model",
-            "meaning": "Cho ứng dụng sử dụng model sau các bước xây dựng và kiểm tra."
-          }
-        ],
-        "recommendation": "Trước khi Train the model, hãy Prepare the training data và giữ dữ liệu kiểm tra riêng. Consistent and uniform không thay thế việc chuẩn bị dữ liệu đúng mục tiêu.",
-        "summary": "• <b>Prepare the training data.</b> — Prepare the training data phải diễn ra trước khi Azure Machine Learning model học từ dữ liệu. Dù dữ liệu consistent and uniform, vẫn cần xác định đầu vào, mục tiêu cần dự đoán và phần dữ liệu dùng để kiểm tra kết quả.",
-        "option_analysis": [
-          {
-            "option_id": "opt_5",
-            "reason": "Evaluate the model đo chất lượng dự đoán trên dữ liệu kiểm tra. Cần có model đã được Train the model trước khi đánh giá kết quả của nó."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "Train the model giúp model học từ dữ liệu, nhưng phải Prepare the training data trước để cung cấp đầu vào phù hợp."
-          },
-          {
-            "option_id": "opt_2",
-            "reason": "Tune hyperparameters thử các thiết lập điều khiển quá trình học. Bước này cần dữ liệu đã chuẩn bị và cách đo chất lượng, nên không phải hành động đầu tiên."
-          },
-          {
-            "option_id": "opt_1",
-            "reason": "Deploy the model đưa model vào ứng dụng để sử dụng. Cần chuẩn bị dữ liệu, học và kiểm tra model trước khi thực hiện bước đó."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/databricks/machine-learning/concepts/ml-lifecycle",
-            "title": "Machine learning lifecycle"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning?view=azureml-api-2",
-            "title": "What is Azure Machine Learning?"
-          }
-        ]
-      },
-      "source": {
-        "id": "7884"
-      }
-    },
-    {
       "id": "ab731-q6",
-      "number": 6,
+      "number": 3,
       "topic_id": 1,
       "type": "single_choice",
       "layout": "standard",
@@ -692,7 +384,7 @@
     },
     {
       "id": "ab731-q7",
-      "number": 7,
+      "number": 4,
       "topic_id": 1,
       "type": "yes_no",
       "layout": "matrix",
@@ -783,7 +475,7 @@
     },
     {
       "id": "ab731-q8",
-      "number": 8,
+      "number": 5,
       "topic_id": 1,
       "type": "dropdown",
       "layout": "inline",
@@ -874,7 +566,7 @@
     },
     {
       "id": "ab731-q9",
-      "number": 9,
+      "number": 6,
       "topic_id": 1,
       "type": "single_choice",
       "layout": "standard",
@@ -973,105 +665,8 @@
       }
     },
     {
-      "id": "ab731-q10",
-      "number": 10,
-      "topic_id": 1,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_1",
-      "question": {
-        "en": "In which scenario is Azure Machine Learning most likely to deliver strategic value for an organization?"
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "Digitizing a paper-based process to reduce errors."
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "Using historical sales data to forecast demand across product categories."
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "Entering customer feedback into a spreadsheet to understand sentiment."
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "Sending personalized emails to customers based on the customer location."
-          },
-          "source_id": "D"
-        }
-      ],
-      "correct_answers": [
-        "opt_2"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "strategic value",
-            "meaning": "Giá trị gắn với quyết định kinh doanh được cải thiện nhờ dự đoán."
-          },
-          {
-            "term": "forecast demand",
-            "meaning": "Ước lượng nhu cầu tương lai bằng các mẫu trong dữ liệu trước đây."
-          },
-          {
-            "term": "Digitizing a paper-based process",
-            "meaning": "Chuyển hình thức làm việc chưa nhất thiết cần model học từ dữ liệu."
-          },
-          {
-            "term": "Entering customer feedback",
-            "meaning": "Ghi lại phản hồi là bước thu thập, chưa phải bước phân tích."
-          },
-          {
-            "term": "based on the customer location",
-            "meaning": "Có thể là điều kiện lọc đơn giản, chưa phải dự đoán được học từ dữ liệu."
-          }
-        ],
-        "recommendation": "Chọn Azure Machine Learning khi historical sales data có thể giúp forecast demand để cải thiện kế hoạch. Nếu chỉ cần nhập dữ liệu hoặc áp dụng quy tắc cố định, đánh giá công cụ quy trình đơn giản trước.",
-        "summary": "• <b>Using historical sales data to forecast demand across product categories.</b> — Historical sales data cung cấp các mẫu thay đổi theo thời gian để Azure Machine Learning học và forecast demand. Dự đoán nhu cầu theo product categories giúp hỗ trợ quyết định về hàng tồn và kế hoạch cung ứng.",
-        "option_analysis": [
-          {
-            "option_id": "opt_1",
-            "reason": "Digitizing a paper-based process chuyển quy trình sang dạng số và có thể giảm lỗi nhập liệu. Mô tả này chưa có nhiệm vụ học từ dữ liệu hoặc đưa ra dự đoán cần Azure Machine Learning."
-          },
-          {
-            "option_id": "opt_3",
-            "reason": "Entering customer feedback into a spreadsheet chỉ ghi lại dữ liệu. Hiểu sentiment cần thêm bước phân tích; thao tác nhập dữ liệu tự nó chưa cho thấy giá trị của custom model."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "Sending personalized emails based on the customer location có thể thực hiện bằng quy tắc chọn người nhận. Mô tả này không yêu cầu học quy luật từ historical sales data để dự đoán."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning?view=azureml-api-2",
-            "title": "What is Azure Machine Learning?"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-auto-train-forecast?view=azureml-api-2",
-            "title": "Set up AutoML to train a time-series forecasting model by using the SDK and CLI"
-          }
-        ]
-      },
-      "source": {
-        "id": "7888"
-      }
-    },
-    {
       "id": "ab731-q11",
-      "number": 11,
+      "number": 7,
       "topic_id": 1,
       "type": "dropdown",
       "layout": "inline",
@@ -1165,7 +760,7 @@
     },
     {
       "id": "ab731-q12",
-      "number": 12,
+      "number": 8,
       "topic_id": 1,
       "type": "dropdown",
       "layout": "inline",
@@ -1262,7 +857,7 @@
     },
     {
       "id": "ab731-q13",
-      "number": 13,
+      "number": 9,
       "topic_id": 1,
       "type": "dropdown",
       "layout": "inline",
@@ -1359,7 +954,7 @@
     },
     {
       "id": "ab731-q14",
-      "number": 14,
+      "number": 10,
       "topic_id": 1,
       "type": "dropdown",
       "layout": "inline",
@@ -1460,7 +1055,7 @@
     },
     {
       "id": "ab731-q15",
-      "number": 15,
+      "number": 11,
       "topic_id": 1,
       "type": "single_choice",
       "layout": "standard",
@@ -1559,112 +1154,8 @@
       }
     },
     {
-      "id": "ab731-q16",
-      "number": 16,
-      "topic_id": 1,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_1",
-      "scenario": {
-        "en": "You plan to meet with a group of stakeholders to discuss how generative AI can benefit your company.<br>You need to provide the stakeholders with a relevant description of generative AI during the meeting."
-      },
-      "question": {
-        "en": "Which description should you use?"
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "Generative AI is designed to translate documents into other languages."
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "Generative AI is designed to generate responses based on a user’s natural language prompts."
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "Generative AI is designed to recommend products based on user behavior."
-          },
-          "source_id": "D"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "Generative AI is designed to predict future trends based on historical data."
-          },
-          "source_id": "C"
-        }
-      ],
-      "correct_answers": [
-        "opt_2"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "description of generative AI",
-            "meaning": "Cần nêu khả năng chung thay vì chỉ một tình huống sử dụng."
-          },
-          {
-            "term": "generate responses",
-            "meaning": "Tạo nội dung trả lời theo yêu cầu đầu vào."
-          },
-          {
-            "term": "translate documents",
-            "meaning": "Là một nhiệm vụ ngôn ngữ cụ thể, không bao quát toàn bộ khả năng tạo nội dung."
-          },
-          {
-            "term": "predict future trends",
-            "meaning": "Đề cập forecasting từ dữ liệu trước đây."
-          },
-          {
-            "term": "recommend products",
-            "meaning": "Chọn sản phẩm phù hợp người dùng, khác với mô tả chung về tạo nội dung."
-          }
-        ],
-        "recommendation": "Khi giới thiệu generative AI cho stakeholders, bắt đầu bằng khả năng generate responses từ natural language prompts rồi đưa ví dụ tạo nội dung. Phân biệt khả năng chung với các ứng dụng như dịch hoặc gợi ý sản phẩm.",
-        "summary": "• <b>Generative AI is designed to generate responses based on a user’s natural language prompts.</b> — Generative AI tạo nội dung phản hồi từ natural language prompts của người dùng, chẳng hạn bản nháp hoặc lời giải thích. Đây là mô tả chung phù hợp hơn việc chỉ nêu một ứng dụng riêng.",
-        "option_analysis": [
-          {
-            "option_id": "opt_1",
-            "reason": "Translate documents into other languages là một ứng dụng có thể dùng generative AI. Tuy nhiên, chỉ mô tả việc dịch tài liệu không bao quát khả năng tạo nhiều loại nội dung."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "Predict future trends based on historical data mô tả nhiệm vụ forecasting. Nhiệm vụ dự đoán giá trị tương lai này không phải mô tả chung về tạo nội dung bằng generative AI."
-          },
-          {
-            "option_id": "opt_3",
-            "reason": "Recommend products based on user behavior mô tả cá nhân hóa lựa chọn sản phẩm. Một hệ thống có thể kết hợp chức năng này với generative AI, nhưng đây không phải đặc tính chung định nghĩa generative AI."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/transparency-note",
-            "title": "Transparency note for Azure OpenAI"
-          },
-          {
-            "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-writing-prompts-in-microsoft-365-copilot",
-            "title": "Get started writing prompts in Microsoft Copilot"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-auto-train-forecast?view=azureml-api-2",
-            "title": "Set up AutoML to train a time-series forecasting model by using the SDK and CLI"
-          }
-        ]
-      },
-      "source": {
-        "id": "7890"
-      }
-    },
-    {
       "id": "ab731-q17",
-      "number": 17,
+      "number": 12,
       "topic_id": 1,
       "type": "yes_no",
       "layout": "matrix",
@@ -1750,105 +1241,8 @@
       }
     },
     {
-      "id": "ab731-q18",
-      "number": 18,
-      "topic_id": 1,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_1",
-      "question": {
-        "en": "Which statement accurately describes the difference between a pretrained generative AI model and a fine-tuned generative AI model?"
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "A pretrained model requires labeled data, while a fine-tuned model does not."
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "A pretrained model is faster to train than a fine-tuned model because the pretrained model uses fewer parameters."
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "A pretrained model is optimized for a specific task, while a fine-tuned model is designed for general-purpose use."
-          },
-          "source_id": "D"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "A pretrained model is trained on broad datasets, while a fine-tuned model is adapted to perform well on a narrower, domain-specific dataset."
-          },
-          "source_id": "C"
-        }
-      ],
-      "correct_answers": [
-        "opt_4"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "difference",
-            "meaning": "Cần phân biệt mục tiêu và phạm vi dữ liệu của hai giai đoạn."
-          },
-          {
-            "term": "narrower, domain-specific dataset",
-            "meaning": "Dữ liệu tập trung giúp điều chỉnh hành vi cho nhu cầu cụ thể."
-          },
-          {
-            "term": "fine-tuned model does not",
-            "meaning": "Khẳng định phủ nhận nhu cầu labeled data không mô tả đúng supervised fine-tuning."
-          },
-          {
-            "term": "uses fewer parameters",
-            "meaning": "Số parameters không phải tiêu chí định nghĩa pretrained model."
-          },
-          {
-            "term": "fine-tuned model is designed for general-purpose use",
-            "meaning": "Đảo ngược mục tiêu của việc điều chỉnh cho một phạm vi hẹp."
-          }
-        ],
-        "recommendation": "Khi pretrained model cần tuân theo cách trả lời chuyên biệt, xem xét fine-tuning với domain-specific dataset chất lượng cao và kiểm tra kết quả trên dữ liệu giữ riêng.",
-        "summary": "• <b>A pretrained model is trained on broad datasets, while a fine-tuned model is adapted to perform well on a narrower, domain-specific dataset.</b> — Pretrained model học từ broad datasets để có khả năng dùng cho nhiều tình huống. Fine-tuned model tiếp tục được điều chỉnh bằng domain-specific dataset để phù hợp một phạm vi công việc hẹp hơn.",
-        "option_analysis": [
-          {
-            "option_id": "opt_1",
-            "reason": "Fine-tuned model vẫn cần dữ liệu cho quá trình điều chỉnh; supervised fine-tuning sử dụng các cặp yêu cầu và câu trả lời mong muốn. Vì vậy không thể phân biệt bằng khẳng định fine-tuned model không cần labeled data."
-          },
-          {
-            "option_id": "opt_2",
-            "reason": "Số parameters không tự giảm chỉ vì model là pretrained model. Fine-tuning tận dụng model đã có; quan hệ thời gian học được khẳng định trong lựa chọn không phải đặc điểm phân biệt."
-          },
-          {
-            "option_id": "opt_3",
-            "reason": "Lựa chọn này đảo ngược vai trò: fine-tuned model được điều chỉnh cho phạm vi cụ thể, trong khi pretrained model cung cấp khả năng rộng hơn."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview",
-            "title": "Training in Microsoft Foundry"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/transparency-note",
-            "title": "Transparency note for Azure OpenAI"
-          }
-        ]
-      },
-      "source": {
-        "id": "7892"
-      }
-    },
-    {
       "id": "ab731-q19",
-      "number": 19,
+      "number": 13,
       "topic_id": 1,
       "type": "yes_no",
       "layout": "matrix",
@@ -1935,7 +1329,7 @@
     },
     {
       "id": "ab731-q20",
-      "number": 20,
+      "number": 14,
       "topic_id": 1,
       "type": "yes_no",
       "layout": "matrix",
@@ -2022,8 +1416,8 @@
     },
     {
       "id": "ab731-q21",
-      "number": 21,
-      "topic_id": 2,
+      "number": 15,
+      "topic_id": 1,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_1",
@@ -2107,8 +1501,8 @@
     },
     {
       "id": "ab731-q22",
-      "number": 22,
-      "topic_id": 2,
+      "number": 16,
+      "topic_id": 1,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_1",
@@ -2194,8 +1588,8 @@
     },
     {
       "id": "ab731-q23",
-      "number": 23,
-      "topic_id": 2,
+      "number": 17,
+      "topic_id": 1,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_1",
@@ -2277,8 +1671,8 @@
     },
     {
       "id": "ab731-q24",
-      "number": 24,
-      "topic_id": 2,
+      "number": 18,
+      "topic_id": 1,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_1",
@@ -2367,117 +1761,9 @@
       }
     },
     {
-      "id": "ab731-q25",
-      "number": 25,
-      "topic_id": 2,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_1",
-      "scenario": {
-        "en": "You have a large language model (LLM) that was pretrained by using public data.<br>You want the LLM to generate responses that incorporate frequently updated proprietary content, such as internal documents and knowledge bases.<br>You need to recommend a solution to ensure that the LLM uses the most current information without retraining the model."
-      },
-      "question": {
-        "en": "What should you include in the recommendation?"
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "prompt engineering"
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "content filtering"
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "Retrieval Augmented Generation (RAG)"
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "model fine-tuning"
-          },
-          "source_id": "D"
-        }
-      ],
-      "correct_answers": [
-        "opt_3"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "without retraining",
-            "meaning": "Yêu cầu cần nhận ra trong đề: Retrieval Augmented Generation (RAG) lấy nội dung liên quan từ internal documents và knowledge bases đã cập nhật rồi đưa vào ngữ cảnh cho LLM khi trả lời. Vì vậy, yêu cầu most current information without retraining được đáp ứng bằng cập nhật nguồn truy xuất thay vì huấn luyện lại model."
-          },
-          {
-            "term": "Retrieval Augmented Generation (RAG)",
-            "meaning": "Retrieval Augmented Generation (RAG) lấy nội dung liên quan từ internal documents và knowledge bases đã cập nhật rồi đưa vào ngữ cảnh cho LLM khi trả lời. Vì vậy, yêu cầu most current information without retraining được đáp ứng bằng cập nhật nguồn truy xuất thay vì huấn luyện lại model."
-          },
-          {
-            "term": "prompt engineering",
-            "meaning": "prompt engineering cải thiện cách viết chỉ dẫn cho model; riêng chỉ dẫn không tạo kết nối để truy xuất nội dung nội bộ mới nhất."
-          },
-          {
-            "term": "content filtering",
-            "meaning": "content filtering kiểm tra nội dung theo các quy tắc an toàn; chức năng này không cung cấp các tài liệu nội bộ mới nhất cho model."
-          },
-          {
-            "term": "model fine-tuning",
-            "meaning": "model fine-tuning cập nhật model bằng dữ liệu huấn luyện, nên không đáp ứng điều kiện without retraining và không phù hợp để liên tục cập nhật kiến thức thay đổi nhanh."
-          }
-        ],
-        "recommendation": "Khi kiến thức nội bộ thay đổi thường xuyên, dùng Retrieval Augmented Generation (RAG), cập nhật nguồn truy xuất và kiểm tra quyền truy cập tài liệu.",
-        "summary": "• <b>Retrieval Augmented Generation (RAG)</b> — Retrieval Augmented Generation (RAG) lấy nội dung liên quan từ internal documents và knowledge bases đã cập nhật rồi đưa vào ngữ cảnh cho LLM khi trả lời. Vì vậy, yêu cầu most current information without retraining được đáp ứng bằng cập nhật nguồn truy xuất thay vì huấn luyện lại model.",
-        "option_analysis": [
-          {
-            "option_id": "opt_1",
-            "reason": "prompt engineering cải thiện cách viết chỉ dẫn cho model; riêng chỉ dẫn không tạo kết nối để truy xuất nội dung nội bộ mới nhất."
-          },
-          {
-            "option_id": "opt_2",
-            "reason": "content filtering kiểm tra nội dung theo các quy tắc an toàn; chức năng này không cung cấp các tài liệu nội bộ mới nhất cho model."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "model fine-tuning cập nhật model bằng dữ liệu huấn luyện, nên không đáp ứng điều kiện without retraining và không phù hợp để liên tục cập nhật kiến thức thay đổi nhanh."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
-            "title": "Retrieval-augmented generation (RAG) in Foundry IQ (Azure AI Search)"
-          },
-          {
-            "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-writing-prompts-in-microsoft-365-copilot",
-            "title": "Get started writing prompts in Microsoft Copilot"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/foundry-classic/foundry-models/concepts/content-filter",
-            "title": "Content filtering for Microsoft Foundry Models (classic)"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview",
-            "title": "Training in Microsoft Foundry"
-          }
-        ]
-      },
-      "source": {
-        "id": "7899"
-      }
-    },
-    {
       "id": "ab731-q26",
-      "number": 26,
-      "topic_id": 2,
+      "number": 19,
+      "topic_id": 1,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_1",
@@ -2563,8 +1849,8 @@
     },
     {
       "id": "ab731-q27",
-      "number": 27,
-      "topic_id": 2,
+      "number": 20,
+      "topic_id": 1,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_1",
@@ -2649,7 +1935,7 @@
     },
     {
       "id": "ab731-q28",
-      "number": 28,
+      "number": 21,
       "topic_id": 2,
       "type": "yes_no",
       "layout": "matrix",
@@ -2731,108 +2017,8 @@
       }
     },
     {
-      "id": "ab731-q29",
-      "number": 29,
-      "topic_id": 2,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_1",
-      "scenario": {
-        "en": "Your company plans to use generative AI to help build a website that will showcase various existing products."
-      },
-      "question": {
-        "en": "Which capability best describes a benefit of using generative AI for this project?<br>More than one answer choice may achieve the goal. Select the BEST answer."
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "creating product descriptions based on product specifications"
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "designing a new product based on customer requirements"
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "analyzing product sales to identify patterns and trends"
-          },
-          "source_id": "D"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "translating product descriptions into a different language"
-          },
-          "source_id": "C"
-        }
-      ],
-      "correct_answers": [
-        "opt_1"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "existing products",
-            "meaning": "Yêu cầu cần nhận ra trong đề: creating product descriptions based on product specifications biến các thông số sản phẩm hiện có thành nội dung để showcase various existing products trên website. Đây là kết quả trực tiếp cần cho dự án; người phụ trách vẫn kiểm tra nội dung trước khi đăng."
-          },
-          {
-            "term": "creating product descriptions",
-            "meaning": "creating product descriptions based on product specifications biến các thông số sản phẩm hiện có thành nội dung để showcase various existing products trên website. Đây là kết quả trực tiếp cần cho dự án; người phụ trách vẫn kiểm tra nội dung trước khi đăng."
-          },
-          {
-            "term": "designing a new product",
-            "meaning": "designing a new product phục vụ phát triển sản phẩm mới, trong khi website cần giới thiệu các sản phẩm đã có."
-          },
-          {
-            "term": "translating product descriptions",
-            "meaning": "translating product descriptions có thể hỗ trợ website nhiều ngôn ngữ, nhưng đề không yêu cầu thêm ngôn ngữ; tác vụ này cũng cần nội dung mô tả ban đầu."
-          },
-          {
-            "term": "analyzing product sales",
-            "meaning": "analyzing product sales tìm thông tin trong dữ liệu kinh doanh, không trực tiếp tạo nội dung mô tả để đưa lên website."
-          }
-        ],
-        "recommendation": "Khi website cần giới thiệu sản phẩm hiện có, cung cấp thông số chính xác để generative AI tạo product descriptions, rồi kiểm tra mọi khẳng định về sản phẩm.",
-        "summary": "• <b>creating product descriptions based on product specifications</b> — creating product descriptions based on product specifications biến các thông số sản phẩm hiện có thành nội dung để showcase various existing products trên website. Đây là kết quả trực tiếp cần cho dự án; người phụ trách vẫn kiểm tra nội dung trước khi đăng.",
-        "option_analysis": [
-          {
-            "option_id": "opt_2",
-            "reason": "designing a new product phục vụ phát triển sản phẩm mới, trong khi website cần giới thiệu các sản phẩm đã có."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "translating product descriptions có thể hỗ trợ website nhiều ngôn ngữ, nhưng đề không yêu cầu thêm ngôn ngữ; tác vụ này cũng cần nội dung mô tả ban đầu."
-          },
-          {
-            "option_id": "opt_3",
-            "reason": "analyzing product sales tìm thông tin trong dữ liệu kinh doanh, không trực tiếp tạo nội dung mô tả để đưa lên website."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/ai-in-bc",
-            "title": "Business Central AI"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning?view=azureml-api-2",
-            "title": "What is Azure Machine Learning?"
-          }
-        ]
-      },
-      "source": {
-        "id": "7902"
-      }
-    },
-    {
       "id": "ab731-q30",
-      "number": 30,
+      "number": 22,
       "topic_id": 2,
       "type": "dropdown",
       "layout": "inline",
@@ -2922,7 +2108,7 @@
     },
     {
       "id": "ab731-q31",
-      "number": 31,
+      "number": 23,
       "topic_id": 2,
       "type": "single_choice",
       "layout": "standard",
@@ -3030,7 +2216,7 @@
     },
     {
       "id": "ab731-q32",
-      "number": 32,
+      "number": 24,
       "topic_id": 2,
       "type": "single_choice",
       "layout": "standard",
@@ -3123,7 +2309,7 @@
     },
     {
       "id": "ab731-q33",
-      "number": 33,
+      "number": 25,
       "topic_id": 2,
       "type": "dropdown",
       "layout": "inline",
@@ -3223,116 +2409,8 @@
       }
     },
     {
-      "id": "ab731-q34",
-      "number": 34,
-      "topic_id": 2,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_2",
-      "scenario": {
-        "en": "Your company receives thousands of scanned invoices each month.<br>You need to recommend an AI solution that can automatically extract key details, such as invoice numbers, vendor names, and total amounts."
-      },
-      "question": {
-        "en": "What is the best solution to recommend?<br>More than one answer choice may achieve the goal. Select the BEST answer."
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "Azure AI Search"
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "Azure Machine Learning"
-          },
-          "source_id": "D"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "Azure Document Intelligence in Foundry Tools"
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "Azure Vision in Foundry Tools"
-          },
-          "source_id": "B"
-        }
-      ],
-      "correct_answers": [
-        "opt_3"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "scanned invoices",
-            "meaning": "Yêu cầu cần nhận ra trong đề: Azure Document Intelligence in Foundry Tools có invoice model dựng sẵn để đọc scanned invoices và trả về các trường có cấu trúc, như invoice numbers, vendor names và total amounts. Dùng model chuyên biệt này giảm nhu cầu tự xây bộ trích xuất."
-          },
-          {
-            "term": "Azure Document Intelligence in Foundry Tools",
-            "meaning": "Azure Document Intelligence in Foundry Tools có invoice model dựng sẵn để đọc scanned invoices và trả về các trường có cấu trúc, như invoice numbers, vendor names và total amounts. Dùng model chuyên biệt này giảm nhu cầu tự xây bộ trích xuất."
-          },
-          {
-            "term": "Azure Vision in Foundry Tools",
-            "meaning": "Azure Vision in Foundry Tools có thể đọc chữ trong ảnh, nhưng OCR tổng quát chưa cung cấp trực tiếp các trường nghiệp vụ chuyên biệt của invoice model."
-          },
-          {
-            "term": "Azure AI Search",
-            "meaning": "Azure AI Search lập chỉ mục và truy xuất nội dung; có thể tích hợp bước trích xuất, nhưng dịch vụ chuyên biệt để lấy trường hóa đơn là Document Intelligence."
-          },
-          {
-            "term": "Azure Machine Learning",
-            "meaning": "Azure Machine Learning cho phép xây và triển khai custom models; cách đó đòi hỏi thêm công việc so với invoice model đã dựng sẵn."
-          }
-        ],
-        "recommendation": "Ưu tiên prebuilt invoice model khi cần lấy trường từ hóa đơn; kiểm tra các trường quan trọng và đưa kết quả thiếu chắc chắn cho người xử lý.",
-        "summary": "• <b>Azure Document Intelligence in Foundry Tools</b> — Azure Document Intelligence in Foundry Tools có invoice model dựng sẵn để đọc scanned invoices và trả về các trường có cấu trúc, như invoice numbers, vendor names và total amounts. Dùng model chuyên biệt này giảm nhu cầu tự xây bộ trích xuất.",
-        "option_analysis": [
-          {
-            "option_id": "opt_4",
-            "reason": "Azure Vision in Foundry Tools có thể đọc chữ trong ảnh, nhưng OCR tổng quát chưa cung cấp trực tiếp các trường nghiệp vụ chuyên biệt của invoice model."
-          },
-          {
-            "option_id": "opt_1",
-            "reason": "Azure AI Search lập chỉ mục và truy xuất nội dung; có thể tích hợp bước trích xuất, nhưng dịch vụ chuyên biệt để lấy trường hóa đơn là Document Intelligence."
-          },
-          {
-            "option_id": "opt_2",
-            "reason": "Azure Machine Learning cho phép xây và triển khai custom models; cách đó đòi hỏi thêm công việc so với invoice model đã dựng sẵn."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/invoice?view=doc-intel-4.0.0",
-            "title": "Document Intelligence invoice model"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview",
-            "title": "What is Azure Vision in Foundry Tools?"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search",
-            "title": "What is Foundry IQ (Azure AI Search)?"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning?view=azureml-api-2",
-            "title": "What is Azure Machine Learning?"
-          }
-        ]
-      },
-      "source": {
-        "id": "7963"
-      }
-    },
-    {
       "id": "ab731-q35",
-      "number": 35,
+      "number": 26,
       "topic_id": 2,
       "type": "yes_no",
       "layout": "matrix",
@@ -3423,7 +2501,7 @@
     },
     {
       "id": "ab731-q36",
-      "number": 36,
+      "number": 27,
       "topic_id": 2,
       "type": "dropdown",
       "layout": "inline",
@@ -3523,104 +2601,8 @@
       }
     },
     {
-      "id": "ab731-q37",
-      "number": 37,
-      "topic_id": 2,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_2",
-      "scenario": {
-        "en": "Your company discovers that several employees use personal ChatGPT accounts to assist with work tasks.<br>You are concerned about proprietary data being shared externally.<br>You need to evaluate the business value of rolling out Microsoft 365 Copilot."
-      },
-      "question": {
-        "en": "Which capability is a key benefit of using Copilot instead of a personal ChatGPT account?"
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "generating ideas and solving issues"
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "drafting documents, emails, presentations, and marketing materials"
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "analyzing and producing reports based on complex data"
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "accessing internal data in accordance with existing Microsoft 365 policies"
-          },
-          "source_id": "D"
-        }
-      ],
-      "correct_answers": [
-        "opt_4"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "proprietary data being shared externally",
-            "meaning": "Yêu cầu cần nhận ra trong đề: accessing internal data in accordance with existing Microsoft 365 policies giúp Microsoft 365 Copilot dùng dữ liệu công việc theo quyền của người đang đăng nhập và các biện pháp bảo vệ doanh nghiệp. Đây là lợi ích phù hợp nhất với lo ngại proprietary data being shared externally; tổ chức vẫn phải cấu hình quyền truy cập đúng."
-          },
-          {
-            "term": "existing Microsoft 365 policies",
-            "meaning": "accessing internal data in accordance with existing Microsoft 365 policies giúp Microsoft 365 Copilot dùng dữ liệu công việc theo quyền của người đang đăng nhập và các biện pháp bảo vệ doanh nghiệp. Đây là lợi ích phù hợp nhất với lo ngại proprietary data being shared externally; tổ chức vẫn phải cấu hình quyền truy cập đúng."
-          },
-          {
-            "term": "analyzing and producing reports",
-            "meaning": "analyzing and producing reports là tác vụ năng suất; bản thân khả năng tạo báo cáo không xác định ranh giới truy cập và bảo vệ dữ liệu nội bộ."
-          },
-          {
-            "term": "generating ideas and solving issues",
-            "meaning": "generating ideas and solving issues mô tả hỗ trợ công việc nói chung, không phải cơ chế kiểm soát dữ liệu phù hợp với lo ngại của công ty."
-          },
-          {
-            "term": "drafting documents, emails, presentations",
-            "meaning": "drafting documents, emails, presentations tạo nội dung, nhưng tác vụ đó không tự bảo đảm nội dung tuân theo các quyền và chính sách Microsoft 365 hiện có."
-          }
-        ],
-        "recommendation": "Đánh giá Microsoft 365 Copilot qua cách dùng dữ liệu theo quyền và chính sách doanh nghiệp, đồng thời rà soát quyền chia sẻ trước khi triển khai.",
-        "summary": "• <b>accessing internal data in accordance with existing Microsoft 365 policies</b> — accessing internal data in accordance with existing Microsoft 365 policies giúp Microsoft 365 Copilot dùng dữ liệu công việc theo quyền của người đang đăng nhập và các biện pháp bảo vệ doanh nghiệp. Đây là lợi ích phù hợp nhất với lo ngại proprietary data being shared externally; tổ chức vẫn phải cấu hình quyền truy cập đúng.",
-        "option_analysis": [
-          {
-            "option_id": "opt_3",
-            "reason": "analyzing and producing reports là tác vụ năng suất; bản thân khả năng tạo báo cáo không xác định ranh giới truy cập và bảo vệ dữ liệu nội bộ."
-          },
-          {
-            "option_id": "opt_1",
-            "reason": "generating ideas and solving issues mô tả hỗ trợ công việc nói chung, không phải cơ chế kiểm soát dữ liệu phù hợp với lo ngại của công ty."
-          },
-          {
-            "option_id": "opt_2",
-            "reason": "drafting documents, emails, presentations tạo nội dung, nhưng tác vụ đó không tự bảo đảm nội dung tuân theo các quyền và chính sách Microsoft 365 hiện có."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/copilot/plan/microsoft-365-copilot-privacy",
-            "title": "Data, Privacy, and Security for Microsoft Copilot"
-          }
-        ]
-      },
-      "source": {
-        "id": "7965"
-      }
-    },
-    {
       "id": "ab731-q38",
-      "number": 38,
+      "number": 28,
       "topic_id": 2,
       "type": "dropdown",
       "layout": "inline",
@@ -3713,7 +2695,7 @@
     },
     {
       "id": "ab731-q39",
-      "number": 39,
+      "number": 29,
       "topic_id": 2,
       "type": "dropdown",
       "layout": "standard",
@@ -3863,7 +2845,7 @@
     },
     {
       "id": "ab731-q40",
-      "number": 40,
+      "number": 30,
       "topic_id": 2,
       "type": "yes_no",
       "layout": "matrix",
@@ -3946,8 +2928,8 @@
     },
     {
       "id": "ab731-q41",
-      "number": 41,
-      "topic_id": 3,
+      "number": 31,
+      "topic_id": 2,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_2",
@@ -4044,8 +3026,8 @@
     },
     {
       "id": "ab731-q42",
-      "number": 42,
-      "topic_id": 3,
+      "number": 32,
+      "topic_id": 2,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_2",
@@ -4135,8 +3117,8 @@
     },
     {
       "id": "ab731-q43",
-      "number": 43,
-      "topic_id": 3,
+      "number": 33,
+      "topic_id": 2,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_2",
@@ -4218,8 +3200,8 @@
     },
     {
       "id": "ab731-q44",
-      "number": 44,
-      "topic_id": 3,
+      "number": 34,
+      "topic_id": 2,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_2",
@@ -4312,213 +3294,9 @@
       }
     },
     {
-      "id": "ab731-q45",
-      "number": 45,
-      "topic_id": 3,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_2",
-      "scenario": {
-        "en": "Your company stores thousands of reports and documents across multiple systems.<br>You recommend using Azure AI Search as part of a new generative AI solution to improve information discovery."
-      },
-      "question": {
-        "en": "What is a key benefit of using Azure AI Search in this scenario?"
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "improves model accuracy by fine-tuning organizational data"
-          },
-          "source_id": "D"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "automates document workflows based on the document content"
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "generates responses to customer questions without referencing the existing data"
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "queries and retrieves information from large collections of data by using natural language"
-          },
-          "source_id": "B"
-        }
-      ],
-      "correct_answers": [
-        "opt_4"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "improve information discovery",
-            "meaning": "Yêu cầu cần nhận ra trong đề: queries and retrieves information from large collections of data by using natural language cho phép người dùng tìm thông tin liên quan trong hàng nghìn tài liệu bằng yêu cầu thông thường. Azure AI Search cung cấp lớp truy xuất để generative AI có thể dùng nội dung của tổ chức làm ngữ cảnh."
-          },
-          {
-            "term": "queries and retrieves information",
-            "meaning": "queries and retrieves information from large collections of data by using natural language cho phép người dùng tìm thông tin liên quan trong hàng nghìn tài liệu bằng yêu cầu thông thường. Azure AI Search cung cấp lớp truy xuất để generative AI có thể dùng nội dung của tổ chức làm ngữ cảnh."
-          },
-          {
-            "term": "without referencing the existing data",
-            "meaning": "without referencing the existing data đi ngược mục tiêu tìm thông tin trong các báo cáo hiện có; truy xuất phải khai thác dữ liệu nguồn liên quan."
-          },
-          {
-            "term": "automates document workflows",
-            "meaning": "automates document workflows nói đến thực hiện quy trình xử lý tài liệu, còn vai trò chính được hỏi của Azure AI Search là tìm và truy xuất thông tin."
-          },
-          {
-            "term": "fine-tuning organizational data",
-            "meaning": "fine-tuning organizational data ám chỉ thay đổi model bằng huấn luyện; lập chỉ mục và truy xuất tài liệu không phải fine-tuning model."
-          }
-        ],
-        "recommendation": "Dùng Azure AI Search để tổ chức và truy xuất nội dung liên quan; giữ nguồn dữ liệu cập nhật và kiểm tra quyền truy cập trước khi dùng làm ngữ cảnh trả lời.",
-        "summary": "• <b>queries and retrieves information from large collections of data by using natural language</b> — queries and retrieves information from large collections of data by using natural language cho phép người dùng tìm thông tin liên quan trong hàng nghìn tài liệu bằng yêu cầu thông thường. Azure AI Search cung cấp lớp truy xuất để generative AI có thể dùng nội dung của tổ chức làm ngữ cảnh.",
-        "option_analysis": [
-          {
-            "option_id": "opt_3",
-            "reason": "without referencing the existing data đi ngược mục tiêu tìm thông tin trong các báo cáo hiện có; truy xuất phải khai thác dữ liệu nguồn liên quan."
-          },
-          {
-            "option_id": "opt_2",
-            "reason": "automates document workflows nói đến thực hiện quy trình xử lý tài liệu, còn vai trò chính được hỏi của Azure AI Search là tìm và truy xuất thông tin."
-          },
-          {
-            "option_id": "opt_1",
-            "reason": "fine-tuning organizational data ám chỉ thay đổi model bằng huấn luyện; lập chỉ mục và truy xuất tài liệu không phải fine-tuning model."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search",
-            "title": "What is Foundry IQ (Azure AI Search)?"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
-            "title": "Retrieval-augmented generation (RAG) in Foundry IQ (Azure AI Search)"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview",
-            "title": "Training in Microsoft Foundry"
-          }
-        ]
-      },
-      "source": {
-        "id": "7913"
-      }
-    },
-    {
-      "id": "ab731-q46",
-      "number": 46,
-      "topic_id": 3,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_2",
-      "scenario": {
-        "en": "You are exploring how Microsoft 365 Copilot uses Microsoft Graph to deliver AI-powered experiences."
-      },
-      "question": {
-        "en": "Which information in Microsoft Graph can Copilot use by default?"
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "data stored in a file share"
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "emails, files, meetings, and chats in Microsoft 365"
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "social media activity"
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "content from public websites"
-          },
-          "source_id": "D"
-        }
-      ],
-      "correct_answers": [
-        "opt_2"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "by default",
-            "meaning": "Yêu cầu cần nhận ra trong đề: emails, files, meetings, and chats in Microsoft 365 là dữ liệu công việc mà Microsoft Graph kết nối để Copilot dùng làm ngữ cảnh theo quyền người dùng. Đây là nguồn Microsoft 365 có sẵn, khác với nguồn ngoài cần tích hợp thêm."
-          },
-          {
-            "term": "emails, files, meetings, and chats",
-            "meaning": "emails, files, meetings, and chats in Microsoft 365 là dữ liệu công việc mà Microsoft Graph kết nối để Copilot dùng làm ngữ cảnh theo quyền người dùng. Đây là nguồn Microsoft 365 có sẵn, khác với nguồn ngoài cần tích hợp thêm."
-          },
-          {
-            "term": "data stored in a file share",
-            "meaning": "data stored in a file share là nguồn ngoài Microsoft 365 trong tình huống này; cần tích hợp thích hợp để Copilot truy xuất, không phải dữ liệu Graph sẵn có theo mặc định."
-          },
-          {
-            "term": "social media activity",
-            "meaning": "social media activity không phải nội dung công việc Microsoft 365 được Graph cung cấp mặc định trong yêu cầu này; nguồn ngoài cần kết nối phù hợp."
-          },
-          {
-            "term": "content from public websites",
-            "meaning": "content from public websites có thể được tìm qua web khi tính năng đó được bật, nhưng đó là nguồn khác với dữ liệu công việc Microsoft Graph được hỏi."
-          }
-        ],
-        "recommendation": "Phân biệt dữ liệu Microsoft 365 mà Graph cung cấp với dữ liệu ngoài qua connectors và thông tin từ web; mọi truy xuất vẫn phải đúng quyền.",
-        "summary": "• <b>emails, files, meetings, and chats in Microsoft 365</b> — là dữ liệu công việc mà Microsoft Graph kết nối để Copilot dùng làm ngữ cảnh theo quyền người dùng. Đây là nguồn Microsoft 365 có sẵn, khác với nguồn ngoài cần tích hợp thêm.",
-        "option_analysis": [
-          {
-            "option_id": "opt_1",
-            "reason": "là nguồn ngoài Microsoft 365 trong tình huống này; cần tích hợp thích hợp để Copilot truy xuất, không phải dữ liệu Graph sẵn có theo mặc định."
-          },
-          {
-            "option_id": "opt_3",
-            "reason": "không phải nội dung công việc Microsoft 365 được Graph cung cấp mặc định trong yêu cầu này; nguồn ngoài cần kết nối phù hợp."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "có thể được tìm qua web khi tính năng đó được bật, nhưng đó là nguồn khác với dữ liệu công việc Microsoft Graph được hỏi."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/overview",
-            "title": "Copilot connectors overview"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/copilot/plan/microsoft-365-copilot-privacy",
-            "title": "Data, Privacy, and Security for Microsoft Copilot"
-          }
-        ]
-      },
-      "source": {
-        "id": "7967"
-      }
-    },
-    {
       "id": "ab731-q47",
-      "number": 47,
-      "topic_id": 3,
+      "number": 35,
+      "topic_id": 2,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_2",
@@ -4625,8 +3403,8 @@
     },
     {
       "id": "ab731-q48",
-      "number": 48,
-      "topic_id": 3,
+      "number": 36,
+      "topic_id": 2,
       "type": "drag_drop",
       "layout": "matching",
       "category_id": "cat_2",
@@ -4764,8 +3542,8 @@
     },
     {
       "id": "ab731-q49",
-      "number": 49,
-      "topic_id": 3,
+      "number": 37,
+      "topic_id": 2,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_2",
@@ -4873,8 +3651,8 @@
     },
     {
       "id": "ab731-q50",
-      "number": 50,
-      "topic_id": 3,
+      "number": 38,
+      "topic_id": 2,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_2",
@@ -4955,105 +3733,9 @@
       }
     },
     {
-      "id": "ab731-q51",
-      "number": 51,
-      "topic_id": 3,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_2",
-      "scenario": {
-        "en": "Your company is preparing to adopt Microsoft 365 Copilot and wants to follow Microsoft responsible AI principles.<br>As a business leader, you propose establishing an AI governance council to ensure alignment with the responsible AI principles."
-      },
-      "question": {
-        "en": "What is the primary purpose of the council?<br>More than one answer choice may achieve the goal. Select the BEST answer."
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "to train employees on how to use Copilot features effectively"
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "to monitor user behavior and enforce compliance with internal IT policies"
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "to oversee implementation, manage technical performance, and ensure successful AI deployment"
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "to guide strategy, provide oversight, and ensure cross-functional alignment for responsible AI adoption"
-          },
-          "source_id": "D"
-        }
-      ],
-      "correct_answers": [
-        "opt_4"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "AI governance council",
-            "meaning": "Yêu cầu cần nhận ra trong đề: to guide strategy, provide oversight, and ensure cross-functional alignment for responsible AI adoption thể hiện vai trò toàn tổ chức của AI governance council. Hội đồng kết nối lãnh đạo, IT, pháp lý, quản lý rủi ro và các nhóm nghiệp vụ để thống nhất định hướng và trách nhiệm."
-          },
-          {
-            "term": "guide strategy, provide oversight",
-            "meaning": "to guide strategy, provide oversight, and ensure cross-functional alignment for responsible AI adoption thể hiện vai trò toàn tổ chức của AI governance council. Hội đồng kết nối lãnh đạo, IT, pháp lý, quản lý rủi ro và các nhóm nghiệp vụ để thống nhất định hướng và trách nhiệm."
-          },
-          {
-            "term": "monitor user behavior",
-            "meaning": "monitor user behavior và thực thi chính sách IT là hoạt động kiểm soát cụ thể; phạm vi đó hẹp hơn vai trò định hướng và giám sát AI toàn tổ chức của hội đồng."
-          },
-          {
-            "term": "train employees",
-            "meaning": "train employees giúp nhân viên áp dụng công cụ, nhưng đào tạo là một phần của chương trình triển khai, không phải mục đích chính của hội đồng quản trị AI."
-          },
-          {
-            "term": "manage technical performance",
-            "meaning": "manage technical performance và triển khai thành công thuộc hoạt động vận hành, kỹ thuật; hội đồng phải bao quát chiến lược, rủi ro và phối hợp giữa nhiều bộ phận."
-          }
-        ],
-        "recommendation": "Thiết lập AI governance council có đại diện nhiều bộ phận, quyền quyết định và trách nhiệm rõ ràng để định hướng và giám sát responsible AI adoption.",
-        "summary": "• <b>to guide strategy, provide oversight, and ensure cross-functional alignment for responsible AI adoption</b> — thể hiện vai trò toàn tổ chức của AI governance council. Hội đồng kết nối lãnh đạo, IT, pháp lý, quản lý rủi ro và các nhóm nghiệp vụ để thống nhất định hướng và trách nhiệm.",
-        "option_analysis": [
-          {
-            "option_id": "opt_2",
-            "reason": "monitor user behavior và thực thi chính sách IT là hoạt động kiểm soát cụ thể; phạm vi đó hẹp hơn vai trò định hướng và giám sát AI toàn tổ chức của hội đồng."
-          },
-          {
-            "option_id": "opt_1",
-            "reason": "train employees giúp nhân viên áp dụng công cụ, nhưng đào tạo là một phần của chương trình triển khai, không phải mục đích chính của hội đồng quản trị AI."
-          },
-          {
-            "option_id": "opt_3",
-            "reason": "manage technical performance và triển khai thành công thuộc hoạt động vận hành, kỹ thuật; hội đồng phải bao quát chiến lược, rủi ro và phối hợp giữa nhiều bộ phận."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/agents/adoption-maturity-model/maturity-model-security-governance",
-            "title": "Pillar 3: AI governance and security"
-          }
-        ]
-      },
-      "source": {
-        "id": "7969"
-      }
-    },
-    {
       "id": "ab731-q52",
-      "number": 52,
-      "topic_id": 3,
+      "number": 39,
+      "topic_id": 2,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_2",
@@ -5135,8 +3817,8 @@
     },
     {
       "id": "ab731-q53",
-      "number": 53,
-      "topic_id": 3,
+      "number": 40,
+      "topic_id": 2,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_2",
@@ -5226,7 +3908,7 @@
     },
     {
       "id": "ab731-q54",
-      "number": 54,
+      "number": 41,
       "topic_id": 3,
       "type": "single_choice",
       "layout": "standard",
@@ -5334,7 +4016,7 @@
     },
     {
       "id": "ab731-q55",
-      "number": 55,
+      "number": 42,
       "topic_id": 3,
       "type": "yes_no",
       "layout": "matrix",
@@ -5421,7 +4103,7 @@
     },
     {
       "id": "ab731-q56",
-      "number": 56,
+      "number": 43,
       "topic_id": 3,
       "type": "single_choice",
       "layout": "standard",
@@ -5525,7 +4207,7 @@
     },
     {
       "id": "ab731-q57",
-      "number": 57,
+      "number": 44,
       "topic_id": 3,
       "type": "single_choice",
       "layout": "standard",
@@ -5633,7 +4315,7 @@
     },
     {
       "id": "ab731-q58",
-      "number": 58,
+      "number": 45,
       "topic_id": 3,
       "type": "multiple_choice",
       "layout": "standard",
@@ -5749,7 +4431,7 @@
     },
     {
       "id": "ab731-q59",
-      "number": 59,
+      "number": 46,
       "topic_id": 3,
       "type": "dropdown",
       "layout": "standard",
@@ -5918,7 +4600,7 @@
     },
     {
       "id": "ab731-q60",
-      "number": 60,
+      "number": 47,
       "topic_id": 3,
       "type": "multiple_choice",
       "layout": "standard",
@@ -6034,8 +4716,8 @@
     },
     {
       "id": "ab731-q61",
-      "number": 61,
-      "topic_id": 4,
+      "number": 48,
+      "topic_id": 3,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_2",
@@ -6121,8 +4803,8 @@
     },
     {
       "id": "ab731-q62",
-      "number": 62,
-      "topic_id": 4,
+      "number": 49,
+      "topic_id": 3,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_2",
@@ -6229,8 +4911,8 @@
     },
     {
       "id": "ab731-q63",
-      "number": 63,
-      "topic_id": 4,
+      "number": 50,
+      "topic_id": 3,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_2",
@@ -6324,8 +5006,8 @@
     },
     {
       "id": "ab731-q64",
-      "number": 64,
-      "topic_id": 4,
+      "number": 51,
+      "topic_id": 3,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_2",
@@ -6419,8 +5101,8 @@
     },
     {
       "id": "ab731-q65",
-      "number": 65,
-      "topic_id": 4,
+      "number": 52,
+      "topic_id": 3,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_2",
@@ -6520,8 +5202,8 @@
     },
     {
       "id": "ab731-q66",
-      "number": 66,
-      "topic_id": 4,
+      "number": 53,
+      "topic_id": 3,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_2",
@@ -6628,8 +5310,8 @@
     },
     {
       "id": "ab731-q67",
-      "number": 67,
-      "topic_id": 4,
+      "number": 54,
+      "topic_id": 3,
       "type": "drag_drop",
       "layout": "matching",
       "category_id": "cat_2",
@@ -6762,8 +5444,8 @@
     },
     {
       "id": "ab731-q68",
-      "number": 68,
-      "topic_id": 4,
+      "number": 55,
+      "topic_id": 3,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_2",
@@ -6849,8 +5531,8 @@
     },
     {
       "id": "ab731-q69",
-      "number": 69,
-      "topic_id": 4,
+      "number": 56,
+      "topic_id": 3,
       "type": "multiple_choice",
       "layout": "standard",
       "category_id": "cat_2",
@@ -6973,8 +5655,8 @@
     },
     {
       "id": "ab731-q70",
-      "number": 70,
-      "topic_id": 4,
+      "number": 57,
+      "topic_id": 3,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_2",
@@ -7067,8 +5749,8 @@
     },
     {
       "id": "ab731-q71",
-      "number": 71,
-      "topic_id": 4,
+      "number": 58,
+      "topic_id": 3,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_2",
@@ -7154,8 +5836,8 @@
     },
     {
       "id": "ab731-q72",
-      "number": 72,
-      "topic_id": 4,
+      "number": 59,
+      "topic_id": 3,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_2",
@@ -7251,8 +5933,8 @@
     },
     {
       "id": "ab731-q73",
-      "number": 73,
-      "topic_id": 4,
+      "number": 60,
+      "topic_id": 3,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_2",
@@ -7359,7 +6041,7 @@
     },
     {
       "id": "ab731-q74",
-      "number": 74,
+      "number": 61,
       "topic_id": 4,
       "type": "dropdown",
       "layout": "inline",
@@ -7469,7 +6151,7 @@
     },
     {
       "id": "ab731-q75",
-      "number": 75,
+      "number": 62,
       "topic_id": 4,
       "type": "single_choice",
       "layout": "standard",
@@ -7585,7 +6267,7 @@
     },
     {
       "id": "ab731-q76",
-      "number": 76,
+      "number": 63,
       "topic_id": 4,
       "type": "yes_no",
       "layout": "matrix",
@@ -7672,7 +6354,7 @@
     },
     {
       "id": "ab731-q77",
-      "number": 77,
+      "number": 64,
       "topic_id": 4,
       "type": "yes_no",
       "layout": "matrix",
@@ -7759,7 +6441,7 @@
     },
     {
       "id": "ab731-q78",
-      "number": 78,
+      "number": 65,
       "topic_id": 4,
       "type": "yes_no",
       "layout": "matrix",
@@ -7845,186 +6527,9 @@
       }
     },
     {
-      "id": "ab731-q79",
-      "number": 79,
-      "topic_id": 4,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_2",
-      "scenario": {
-        "en": "Your company plans to adopt AI across multiple business units.<br>You need to ensure that all AI projects align with the company’s business strategy and are implemented responsibly."
-      },
-      "question": {
-        "en": "What is the best approach to achieve the goal?<br>More than one answer choice may achieve the goal. Select the BEST answer."
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "Establish an AI council to provide guidance, oversight, and coordination."
-          },
-          "source_id": "D"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "Allow each department to deploy its own AI tools and workflows."
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "Delegate AI decision-making to the company’s IT department."
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "Outsource AI development to an external vendor."
-          },
-          "source_id": "C"
-        }
-      ],
-      "correct_answers": [
-        "opt_1"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "across multiple business units",
-            "meaning": "AI mở rộng qua nhiều đơn vị nên cần định hướng, tiêu chuẩn và phối hợp chung."
-          },
-          {
-            "term": "Establish an AI council",
-            "meaning": "AI council tập hợp nhiều bộ phận để thống nhất định hướng kinh doanh, giám sát rủi ro và phối hợp AI projects. Nhờ vậy, các đơn vị cùng theo chiến lược và tiêu chuẩn chung."
-          },
-          {
-            "term": "each department",
-            "meaning": "each department tự triển khai mà không có cơ chế phối hợp chung có thể tạo các hướng đi và biện pháp bảo vệ không nhất quán."
-          },
-          {
-            "term": "IT department",
-            "meaning": "IT department cần tham gia, nhưng quyết định AI còn liên quan mục tiêu kinh doanh, pháp lý và rủi ro; giao hết cho IT không đủ đại diện các bên."
-          },
-          {
-            "term": "external vendor",
-            "meaning": "external vendor có thể cung cấp kỹ thuật, nhưng thuê ngoài không thay thế trách nhiệm nội bộ về chiến lược và sử dụng AI có trách nhiệm."
-          }
-        ],
-        "recommendation": "Khi AI mở rộng qua nhiều đơn vị, thiết lập AI council có đại diện nghiệp vụ, IT, pháp lý và lãnh đạo, cùng quyền giám sát rõ ràng.",
-        "summary": "• <b>Establish an AI council to provide guidance, oversight, and coordination.</b> — AI council tập hợp nhiều bộ phận để thống nhất định hướng kinh doanh, giám sát rủi ro và phối hợp AI projects. Nhờ vậy, các đơn vị cùng theo chiến lược và tiêu chuẩn chung.",
-        "option_analysis": [
-          {
-            "option_id": "opt_2",
-            "reason": "each department tự triển khai mà không có cơ chế phối hợp chung có thể tạo các hướng đi và biện pháp bảo vệ không nhất quán."
-          },
-          {
-            "option_id": "opt_3",
-            "reason": "IT department cần tham gia, nhưng quyết định AI còn liên quan mục tiêu kinh doanh, pháp lý và rủi ro; giao hết cho IT không đủ đại diện các bên."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "external vendor có thể cung cấp kỹ thuật, nhưng thuê ngoài không thay thế trách nhiệm nội bộ về chiến lược và sử dụng AI có trách nhiệm."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/agents/adoption-maturity-model/maturity-model-security-governance",
-            "title": "Pillar 3: AI governance and security"
-          }
-        ]
-      },
-      "source": {
-        "id": "7939"
-      }
-    },
-    {
-      "id": "ab731-q80",
-      "number": 80,
-      "topic_id": 4,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_2",
-      "scenario": {
-        "en": "Your company has a Microsoft 365 subscription and uses Microsoft 365 Copilot Chat.<br>Some users need to build and use declarative agents that can access work data."
-      },
-      "question": {
-        "en": "Which type of license should you recommend for the users?"
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "a Copilot Chat pay-as-you-go plan"
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "Microsoft Copilot Studio user license"
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "a Microsoft 365 Copilot add-on license"
-          },
-          "source_id": "A"
-        }
-      ],
-      "correct_answers": [
-        "opt_3"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "declarative agents",
-            "meaning": "Loại agent được mô tả bằng chỉ dẫn và kết nối dữ liệu cần entitlement hoặc consumption metering phù hợp."
-          },
-          {
-            "term": "Microsoft 365 Copilot add-on license",
-            "meaning": "Microsoft 365 Copilot add-on license là lựa chọn cấp quyền theo người dùng để xây và sử dụng declarative agents có kết nối work data. Đây là phương án trực tiếp trong đề; quyền truy cập dữ liệu vẫn phụ thuộc quyền người dùng và cấu hình tổ chức."
-          },
-          {
-            "term": "Microsoft Copilot Studio user license",
-            "meaning": "Microsoft Copilot Studio user license không tự thay thế quyền sử dụng Microsoft 365 Copilot cho các người dùng này. Tài liệu cho phép xây agents bằng Microsoft 365 Copilot license mà không cần thêm Copilot Studio license."
-          },
-          {
-            "term": "pay-as-you-go plan",
-            "meaning": "pay-as-you-go plan có thể hỗ trợ agents dùng work data khi tổ chức bật consumption metering. Đây là phương án tính phí theo mức dùng, khác với add-on license theo người dùng được chọn; không nên hiểu rằng pay-as-you-go không thể truy cập work data."
-          }
-        ],
-        "recommendation": "Cấp Microsoft 365 Copilot add-on license cho nhóm cần entitlement theo người dùng; nếu cân nhắc consumption metering, kiểm tra cấu hình tenant và chi phí sử dụng dự kiến.",
-        "summary": "• <b>a Microsoft 365 Copilot add-on license</b> — Microsoft 365 Copilot add-on license là lựa chọn cấp quyền theo người dùng để xây và sử dụng declarative agents có kết nối work data. Đây là phương án trực tiếp trong đề; quyền truy cập dữ liệu vẫn phụ thuộc quyền người dùng và cấu hình tổ chức.",
-        "option_analysis": [
-          {
-            "option_id": "opt_2",
-            "reason": "Microsoft Copilot Studio user license không tự thay thế quyền sử dụng Microsoft 365 Copilot cho các người dùng này. Tài liệu cho phép xây agents bằng Microsoft 365 Copilot license mà không cần thêm Copilot Studio license."
-          },
-          {
-            "option_id": "opt_1",
-            "reason": "pay-as-you-go plan có thể hỗ trợ agents dùng work data khi tổ chức bật consumption metering. Đây là phương án tính phí theo mức dùng, khác với add-on license theo người dùng được chọn; không nên hiểu rằng pay-as-you-go không thể truy cập work data."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/faq",
-            "title": "Microsoft 365 Copilot Extensibility FAQ"
-          }
-        ]
-      },
-      "source": {
-        "id": "7940"
-      }
-    },
-    {
       "id": "ab731-q81",
-      "number": 81,
-      "topic_id": 5,
+      "number": 66,
+      "topic_id": 4,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_3",
@@ -8106,8 +6611,8 @@
     },
     {
       "id": "ab731-q82",
-      "number": 82,
-      "topic_id": 5,
+      "number": 67,
+      "topic_id": 4,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_3",
@@ -8200,8 +6705,8 @@
     },
     {
       "id": "ab731-q83",
-      "number": 83,
-      "topic_id": 5,
+      "number": 68,
+      "topic_id": 4,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_3",
@@ -8290,8 +6795,8 @@
     },
     {
       "id": "ab731-q84",
-      "number": 84,
-      "topic_id": 5,
+      "number": 69,
+      "topic_id": 4,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_3",
@@ -8383,8 +6888,8 @@
     },
     {
       "id": "ab731-q85",
-      "number": 85,
-      "topic_id": 5,
+      "number": 70,
+      "topic_id": 4,
       "type": "multiple_choice",
       "layout": "standard",
       "category_id": "cat_3",
@@ -8494,105 +6999,9 @@
       }
     },
     {
-      "id": "ab731-q86",
-      "number": 86,
-      "topic_id": 5,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_3",
-      "scenario": {
-        "en": "Your company is deploying Microsoft 365 Copilot.<br>The deployment must provide users with access to the Researcher agent to search across data in Microsoft SharePoint.<br>You need to recommend a licensing plan for the solution."
-      },
-      "question": {
-        "en": "What should you recommend?"
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "pay-as-you-go"
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "a Microsoft 365 subscription entitlement"
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "a Microsoft 365 Copilot per-user add-on license"
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "a usage-based consumption license in Azure"
-          },
-          "source_id": "D"
-        }
-      ],
-      "correct_answers": [
-        "opt_3"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "Researcher agent",
-            "meaning": "Tính năng nghiên cứu nhiều nguồn cần entitlement dành cho Researcher."
-          },
-          {
-            "term": "Microsoft 365 Copilot per-user add-on license",
-            "meaning": "Microsoft 365 Copilot per-user add-on license cấp quyền Researcher cho người dùng business và enterprise. Researcher tổng hợp nguồn web và work content mà người dùng có quyền truy cập, phù hợp nghiên cứu qua dữ liệu SharePoint."
-          },
-          {
-            "term": "pay-as-you-go",
-            "meaning": "pay-as-you-go có thể trả phí cho các agents theo mức dùng, nhưng không tự cấp entitlement Researcher dành cho người dùng Microsoft 365 Copilot trong tình huống này."
-          },
-          {
-            "term": "subscription entitlement",
-            "meaning": "Microsoft 365 subscription entitlement cơ bản không tự bao gồm toàn bộ tính năng Researcher của Microsoft 365 Copilot dành cho doanh nghiệp; cần add-on phù hợp."
-          },
-          {
-            "term": "consumption license in Azure",
-            "meaning": "consumption license in Azure chi trả tài nguyên Azure đã dùng, không phải license theo người dùng để mở Researcher trong Microsoft 365 Copilot."
-          }
-        ],
-        "recommendation": "Kiểm tra Microsoft 365 Copilot per-user add-on license và quyền SharePoint của từng người cần Researcher; license không mở thêm quyền đọc tài liệu.",
-        "summary": "• <b>a Microsoft 365 Copilot per-user add-on license</b> — cấp quyền Researcher cho người dùng business và enterprise. Researcher tổng hợp nguồn web và work content mà người dùng có quyền truy cập, phù hợp nghiên cứu qua dữ liệu SharePoint.",
-        "option_analysis": [
-          {
-            "option_id": "opt_1",
-            "reason": "có thể trả phí cho các agents theo mức dùng, nhưng không tự cấp entitlement Researcher dành cho người dùng Microsoft 365 Copilot trong tình huống này."
-          },
-          {
-            "option_id": "opt_2",
-            "reason": "cơ bản không tự bao gồm toàn bộ tính năng Researcher của Microsoft 365 Copilot dành cho doanh nghiệp; cần add-on phù hợp."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "consumption license in Azure chi trả tài nguyên Azure đã dùng, không phải license theo người dùng để mở Researcher trong Microsoft 365 Copilot."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-researcher-in-microsoft-365-copilot",
-            "title": "Get started with Researcher in Microsoft Copilot"
-          }
-        ]
-      },
-      "source": {
-        "id": "7975"
-      }
-    },
-    {
       "id": "ab731-q87",
-      "number": 87,
-      "topic_id": 5,
+      "number": 71,
+      "topic_id": 4,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_3",
@@ -8678,8 +7087,8 @@
     },
     {
       "id": "ab731-q88",
-      "number": 88,
-      "topic_id": 5,
+      "number": 72,
+      "topic_id": 4,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_3",
@@ -8774,125 +7183,9 @@
       }
     },
     {
-      "id": "ab731-q89",
-      "number": 89,
-      "topic_id": 5,
-      "type": "multiple_choice",
-      "layout": "standard",
-      "category_id": "cat_3",
-      "scenario": {
-        "en": "Your company is developing an AI-powered customer support agent.<br>You need to ensure that the solution follows Microsoft responsible AI principles."
-      },
-      "question": {
-        "en": "Which two actions should you perform?<br>Select the two BEST answers. Each correct answer presents part of the solution.<br><b>NOTE:</b> Each correct selection is worth one point."
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "Provide a clear disclaimer that users are interacting with an AI solution."
-          },
-          "source_id": "E"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "Retain all customer conversations."
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "Test the agent to ensure that responses are inclusive and culturally sensitive."
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "Enable the agent to operate independently."
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_5",
-          "text": {
-            "en": "Ensure that the agent can be used for multiple purposes."
-          },
-          "source_id": "D"
-        }
-      ],
-      "correct_answers": [
-        "opt_1",
-        "opt_3"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "responsible AI principles",
-            "meaning": "Các hành động phải hỗ trợ cách đối xử phù hợp với người dùng và thông báo minh bạch về AI."
-          },
-          {
-            "term": "inclusive and culturally sensitive",
-            "meaning": "inclusive and culturally sensitive responses cần được kiểm tra bằng các tình huống của nhiều nhóm người dùng. Việc thử nghiệm giúp phát hiện cách diễn đạt loại trừ hoặc thiếu phù hợp văn hóa trước khi khách hàng gặp phải."
-          },
-          {
-            "term": "clear disclaimer",
-            "meaning": "clear disclaimer cho biết khách hàng đang tương tác với AI solution, hỗ trợ transparency và giúp họ hiểu bản chất của kênh hỗ trợ."
-          },
-          {
-            "term": "Retain all customer conversations",
-            "meaning": "Retain all customer conversations không xét mục đích và thời hạn lưu trữ, có thể làm tăng rủi ro dữ liệu. Chỉ lưu thông tin cần thiết theo chính sách phù hợp."
-          },
-          {
-            "term": "operate independently",
-            "meaning": "operate independently không tự bảo đảm responsible AI; các trường hợp nhạy cảm hoặc mơ hồ cần đường chuyển tiếp cho người chịu trách nhiệm."
-          },
-          {
-            "term": "multiple purposes",
-            "meaning": "multiple purposes mô tả phạm vi chức năng, không bảo đảm fairness, transparency hay an toàn; hệ thống cần giới hạn sử dụng rõ ràng."
-          }
-        ],
-        "recommendation": "Kiểm tra responses với người dùng và tình huống đa dạng, thông báo rõ AI đang tham gia, và giữ đường chuyển sang người khi cần.",
-        "summary": "• <b>Test the agent to ensure that responses are inclusive and culturally sensitive.</b> — inclusive and culturally sensitive responses cần được kiểm tra bằng các tình huống của nhiều nhóm người dùng. Việc thử nghiệm giúp phát hiện cách diễn đạt loại trừ hoặc thiếu phù hợp văn hóa trước khi khách hàng gặp phải.<br>• <b>Provide a clear disclaimer that users are interacting with an AI solution.</b> — clear disclaimer cho biết khách hàng đang tương tác với AI solution, hỗ trợ transparency và giúp họ hiểu bản chất của kênh hỗ trợ.",
-        "option_analysis": [
-          {
-            "option_id": "opt_2",
-            "reason": "Retain all customer conversations không xét mục đích và thời hạn lưu trữ, có thể làm tăng rủi ro dữ liệu. Chỉ lưu thông tin cần thiết theo chính sách phù hợp."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "operate independently không tự bảo đảm responsible AI; các trường hợp nhạy cảm hoặc mơ hồ cần đường chuyển tiếp cho người chịu trách nhiệm."
-          },
-          {
-            "option_id": "opt_5",
-            "reason": "multiple purposes mô tả phạm vi chức năng, không bảo đảm fairness, transparency hay an toàn; hệ thống cần giới hạn sử dụng rõ ràng."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/agents/center-of-excellence/responsible-ai",
-            "title": "Apply responsible AI"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/responsible-ai-policies",
-            "title": "Guidance to set your organization's responsible AI policies"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/security/zero-trust/sfi/observability-ai-systems",
-            "title": "Observability for Generative AI and agentic AI systems"
-          }
-        ]
-      },
-      "source": {
-        "id": "7947"
-      }
-    },
-    {
       "id": "ab731-q90",
-      "number": 90,
-      "topic_id": 5,
+      "number": 73,
+      "topic_id": 4,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_3",
@@ -8974,8 +7267,8 @@
     },
     {
       "id": "ab731-q91",
-      "number": 91,
-      "topic_id": 5,
+      "number": 74,
+      "topic_id": 4,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_3",
@@ -9061,8 +7354,8 @@
     },
     {
       "id": "ab731-q92",
-      "number": 92,
-      "topic_id": 5,
+      "number": 75,
+      "topic_id": 4,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_3",
@@ -9160,109 +7453,9 @@
       }
     },
     {
-      "id": "ab731-q93",
-      "number": 93,
-      "topic_id": 5,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_3",
-      "scenario": {
-        "en": "Your company plans to use an AI-powered solution to analyze customer feedback for insights related to future product designs.<br>You need to mitigate the privacy risks associated with the solution."
-      },
-      "question": {
-        "en": "What is the best approach to achieve the goal?<br>More than one answer choice may achieve the goal. Select the BEST answer."
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "Delete all the feedback data immediately after analysis."
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "Ensure that feedback is attributable to the customer so that it can be deleted upon request."
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "Anonymize the source data to remove customer Personally Identifiable Information (PII) from the feedback."
-          },
-          "source_id": "D"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "Limit privacy reviews to the final stage of the AI project lifecycle."
-          },
-          "source_id": "C"
-        }
-      ],
-      "correct_answers": [
-        "opt_3"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "mitigate the privacy risks",
-            "meaning": "Cần giảm dữ liệu nhận diện đi vào xử lý để hạn chế lộ danh tính khách hàng."
-          },
-          {
-            "term": "Anonymize the source data",
-            "meaning": "Anonymize the source data loại bỏ customer Personally Identifiable Information (PII) trước khi phân tích, giúp rút ra chủ đề phản hồi mà giảm lộ danh tính khách hàng. Cần kiểm tra cả thông tin gián tiếp có thể tái nhận diện; che tên đơn thuần chưa bảo đảm anonymization đầy đủ."
-          },
-          {
-            "term": "immediately after analysis",
-            "meaning": "Xóa immediately after analysis có thể giảm thời gian lưu, nhưng dữ liệu định danh vẫn đã được đưa vào quá trình phân tích. Không thay thế việc giảm PII trước xử lý."
-          },
-          {
-            "term": "attributable to the customer",
-            "meaning": "Giữ feedback attributable to the customer có thể hỗ trợ yêu cầu xóa, nhưng cũng giữ liên kết danh tính; cách này không trực tiếp giảm dữ liệu định danh như anonymization."
-          },
-          {
-            "term": "final stage",
-            "meaning": "Đợi đến final stage mới review privacy khiến dữ liệu có thể đã được thu thập hoặc sử dụng theo thiết kế chưa phù hợp. Privacy cần được xem xét từ thiết kế."
-          }
-        ],
-        "recommendation": "Loại bỏ customer Personally Identifiable Information (PII) trước phân tích feedback, kiểm tra khả năng tái nhận diện và chỉ giữ dữ liệu cần cho insights.",
-        "summary": "• <b>Anonymize the source data to remove customer Personally Identifiable Information (PII) from the feedback.</b> — Anonymize the source data loại bỏ customer Personally Identifiable Information (PII) trước khi phân tích, giúp rút ra chủ đề phản hồi mà giảm lộ danh tính khách hàng. Cần kiểm tra cả thông tin gián tiếp có thể tái nhận diện; che tên đơn thuần chưa bảo đảm anonymization đầy đủ.",
-        "option_analysis": [
-          {
-            "option_id": "opt_1",
-            "reason": "Xóa immediately after analysis có thể giảm thời gian lưu, nhưng dữ liệu định danh vẫn đã được đưa vào quá trình phân tích. Không thay thế việc giảm PII trước xử lý."
-          },
-          {
-            "option_id": "opt_2",
-            "reason": "Giữ feedback attributable to the customer có thể hỗ trợ yêu cầu xóa, nhưng cũng giữ liên kết danh tính; cách này không trực tiếp giảm dữ liệu định danh như anonymization."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "Đợi đến final stage mới review privacy khiến dữ liệu có thể đã được thu thập hoặc sử dụng theo thiết kế chưa phù hợp. Privacy cần được xem xét từ thiết kế."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview",
-            "title": "What is PII detection in Azure Language?"
-          },
-          {
-            "url": "https://learn.microsoft.com/en-us/agents/center-of-excellence/responsible-ai",
-            "title": "Apply responsible AI"
-          }
-        ]
-      },
-      "source": {
-        "id": "7978"
-      }
-    },
-    {
       "id": "ab731-q94",
-      "number": 94,
-      "topic_id": 5,
+      "number": 76,
+      "topic_id": 4,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_3",
@@ -9361,105 +7554,9 @@
       }
     },
     {
-      "id": "ab731-q95",
-      "number": 95,
-      "topic_id": 5,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_3",
-      "scenario": {
-        "en": "Your company is building a portfolio of AI-powered business solutions.<br>Company executives want to understand how Microsoft responsible AI principles can support the company’s long-term goals."
-      },
-      "question": {
-        "en": "Which benefit best demonstrates the importance of responsible AI?<br>More than one answer choice may achieve the goal. Select the BEST answer."
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "guarantees that AI models provide accurate and relevant responses"
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "enhances stakeholder trust and fosters sustainable AI adoption throughout the organization"
-          },
-          "source_id": "B"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "reduces the need for executive oversight in AI decision-making"
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "reduces the need for data protection policies and governance"
-          },
-          "source_id": "D"
-        }
-      ],
-      "correct_answers": [
-        "opt_2"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "long-term goals",
-            "meaning": "Khi đánh giá long-term goals, chọn cách tăng stakeholder trust bằng kiểm tra, bảo vệ dữ liệu và xác định người chịu trách nhiệm."
-          },
-          {
-            "term": "stakeholder trust",
-            "meaning": "Niềm tin hình thành khi người dùng thấy hệ thống được kiểm tra, bảo vệ dữ liệu và có người chịu trách nhiệm."
-          },
-          {
-            "term": "reduces the need for executive oversight",
-            "meaning": "Executive oversight vẫn cần để quyết định phạm vi sử dụng và chịu trách nhiệm về tác động."
-          },
-          {
-            "term": "guarantees",
-            "meaning": "Từ này hứa chắc mọi kết quả đều đúng; responsible AI không đưa ra bảo đảm tuyệt đối đó."
-          },
-          {
-            "term": "reduces the need for data protection",
-            "meaning": "Bảo vệ dữ liệu là công việc phải thực hiện, không phải công việc được loại bỏ nhờ nguyên tắc."
-          }
-        ],
-        "recommendation": "Khi đánh giá long-term goals, chọn cách tăng stakeholder trust bằng kiểm tra, bảo vệ dữ liệu và xác định người chịu trách nhiệm.",
-        "summary": "• <b>enhances stakeholder trust and fosters sustainable AI adoption throughout the organization</b> — Các quy tắc về fairness, bảo vệ dữ liệu và trách nhiệm giúp người dùng hiểu và tin cách hệ thống được vận hành. Việc kiểm tra liên tục giúp tổ chức duy trì AI adoption khi mở rộng sử dụng.",
-        "option_analysis": [
-          {
-            "option_id": "opt_3",
-            "reason": "AI governance vẫn cần người lãnh đạo chịu trách nhiệm và giám sát; áp dụng nguyên tắc không loại bỏ việc này."
-          },
-          {
-            "option_id": "opt_1",
-            "reason": "Việc kiểm tra giúp giảm lỗi nhưng không bảo đảm kết quả luôn đúng và phù hợp."
-          },
-          {
-            "option_id": "opt_4",
-            "reason": "Data protection policies và governance là biện pháp thực hiện responsible AI, nên vẫn cần được duy trì."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/agents/center-of-excellence/responsible-ai",
-            "title": "Apply responsible AI"
-          }
-        ]
-      },
-      "source": {
-        "id": "7951"
-      }
-    },
-    {
       "id": "ab731-q96",
-      "number": 96,
-      "topic_id": 5,
+      "number": 77,
+      "topic_id": 4,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_3",
@@ -9555,8 +7652,8 @@
     },
     {
       "id": "ab731-q97",
-      "number": 97,
-      "topic_id": 5,
+      "number": 78,
+      "topic_id": 4,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_3",
@@ -9642,8 +7739,8 @@
     },
     {
       "id": "ab731-q98",
-      "number": 98,
-      "topic_id": 5,
+      "number": 79,
+      "topic_id": 4,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_3",
@@ -9738,8 +7835,8 @@
     },
     {
       "id": "ab731-q99",
-      "number": 99,
-      "topic_id": 5,
+      "number": 80,
+      "topic_id": 4,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_3",
@@ -9830,105 +7927,9 @@
       }
     },
     {
-      "id": "ab731-q100",
-      "number": 100,
-      "topic_id": 5,
-      "type": "single_choice",
-      "layout": "standard",
-      "category_id": "cat_3",
-      "scenario": {
-        "en": "Your company is reviewing a new AI solution before deploying it.<br>The company wants to ensure that the solution follows Microsoft responsible AI principles."
-      },
-      "question": {
-        "en": "What is the best approach to achieve the goal?<br>More than one answer choice may achieve the goal. Select the BEST answer."
-      },
-      "options": [
-        {
-          "id": "opt_1",
-          "text": {
-            "en": "Prioritize model performance when tuning the AI solution."
-          },
-          "source_id": "C"
-        },
-        {
-          "id": "opt_2",
-          "text": {
-            "en": "Enable the AI solution to collect and store personal data."
-          },
-          "source_id": "D"
-        },
-        {
-          "id": "opt_3",
-          "text": {
-            "en": "Design the AI solution to automatically approve or reject customer loan applications."
-          },
-          "source_id": "A"
-        },
-        {
-          "id": "opt_4",
-          "text": {
-            "en": "Test the AI solution to identify and mitigate potential unfair or inconsistent outcomes in its outputs."
-          },
-          "source_id": "B"
-        }
-      ],
-      "correct_answers": [
-        "opt_4"
-      ],
-      "explanation": {
-        "keywords": [
-          {
-            "term": "before deploying",
-            "meaning": "Trước khi triển khai, dùng dữ liệu kiểm thử đại diện để tìm unfair or inconsistent outcomes, sửa nguyên nhân rồi kiểm thử lại."
-          },
-          {
-            "term": "unfair or inconsistent outcomes",
-            "meaning": "Kiểm tra loại kết quả này cho thấy hệ thống có đối xử lệch hoặc hành xử không ổn định hay không."
-          },
-          {
-            "term": "automatically approve or reject",
-            "meaning": "Tự động đưa ra quyết định không thay thế đánh giá tác động trước triển khai."
-          },
-          {
-            "term": "Prioritize model performance",
-            "meaning": "Tối ưu hiệu năng riêng lẻ không bao quát các nguyên tắc responsible AI."
-          },
-          {
-            "term": "collect and store personal data",
-            "meaning": "Lưu thông tin cá nhân tạo nghĩa vụ bảo vệ dữ liệu chứ không tự chứng minh sử dụng có trách nhiệm."
-          }
-        ],
-        "recommendation": "Trước khi triển khai, dùng dữ liệu kiểm thử đại diện để tìm unfair or inconsistent outcomes, sửa nguyên nhân rồi kiểm thử lại.",
-        "summary": "• <b>Test the AI solution to identify and mitigate potential unfair or inconsistent outcomes in its outputs.</b> — Kiểm thử trước khi triển khai giúp nhóm phát hiện đầu ra thiên lệch hoặc không nhất quán và sửa chúng trước khi ảnh hưởng đến người dùng.",
-        "option_analysis": [
-          {
-            "option_id": "opt_3",
-            "reason": "Tự động phê duyệt hay từ chối là một khả năng xử lý nghiệp vụ; nó không tự chứng minh fairness hay mức độ an toàn."
-          },
-          {
-            "option_id": "opt_1",
-            "reason": "Model performance có ích nhưng tối ưu riêng chỉ số này có thể bỏ sót thiên lệch và các tác động khác."
-          },
-          {
-            "option_id": "opt_2",
-            "reason": "Thu thập personal data không chứng minh responsible AI và còn cần giới hạn mục đích, quyền truy cập cùng bảo vệ dữ liệu."
-          }
-        ],
-        "references": [
-          {
-            "url": "https://learn.microsoft.com/en-us/agents/center-of-excellence/responsible-ai",
-            "title": "Apply responsible AI"
-          }
-        ]
-      },
-      "source": {
-        "id": "7954"
-      }
-    },
-    {
       "id": "ab731-q101",
-      "number": 101,
-      "topic_id": 6,
+      "number": 81,
+      "topic_id": 5,
       "type": "drag_drop",
       "layout": "matching",
       "category_id": "cat_3",
@@ -10073,8 +8074,8 @@
     },
     {
       "id": "ab731-q102",
-      "number": 102,
-      "topic_id": 6,
+      "number": 82,
+      "topic_id": 5,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_3",
@@ -10177,8 +8178,8 @@
     },
     {
       "id": "ab731-q103",
-      "number": 103,
-      "topic_id": 6,
+      "number": 83,
+      "topic_id": 5,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_3",
@@ -10281,8 +8282,8 @@
     },
     {
       "id": "ab731-q104",
-      "number": 104,
-      "topic_id": 6,
+      "number": 84,
+      "topic_id": 5,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_3",
@@ -10375,8 +8376,8 @@
     },
     {
       "id": "ab731-q105",
-      "number": 105,
-      "topic_id": 6,
+      "number": 85,
+      "topic_id": 5,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_3",
@@ -10479,8 +8480,8 @@
     },
     {
       "id": "ab731-q106",
-      "number": 106,
-      "topic_id": 6,
+      "number": 86,
+      "topic_id": 5,
       "type": "dropdown",
       "layout": "inline",
       "category_id": "cat_3",
@@ -10589,8 +8590,8 @@
     },
     {
       "id": "ab731-q107",
-      "number": 107,
-      "topic_id": 6,
+      "number": 87,
+      "topic_id": 5,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_3",
@@ -10697,8 +8698,8 @@
     },
     {
       "id": "ab731-q108",
-      "number": 108,
-      "topic_id": 6,
+      "number": 88,
+      "topic_id": 5,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_3",
@@ -10798,8 +8799,8 @@
     },
     {
       "id": "ab731-q109",
-      "number": 109,
-      "topic_id": 6,
+      "number": 89,
+      "topic_id": 5,
       "type": "single_choice",
       "layout": "standard",
       "category_id": "cat_3",
@@ -10892,8 +8893,8 @@
     },
     {
       "id": "ab731-q110",
-      "number": 110,
-      "topic_id": 6,
+      "number": 90,
+      "topic_id": 5,
       "type": "yes_no",
       "layout": "matrix",
       "category_id": "cat_3",
@@ -10975,6 +8976,2005 @@
       },
       "source": {
         "id": "14683"
+      }
+    },
+    {
+      "id": "ab731-q10",
+      "number": 91,
+      "topic_id": 5,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_1",
+      "question": {
+        "en": "In which scenario is Azure Machine Learning most likely to deliver strategic value for an organization?"
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "Digitizing a paper-based process to reduce errors."
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "Using historical sales data to forecast demand across product categories."
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "Entering customer feedback into a spreadsheet to understand sentiment."
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "Sending personalized emails to customers based on the customer location."
+          },
+          "source_id": "D"
+        }
+      ],
+      "correct_answers": [
+        "opt_2"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "strategic value",
+            "meaning": "Giá trị gắn với quyết định kinh doanh được cải thiện nhờ dự đoán."
+          },
+          {
+            "term": "forecast demand",
+            "meaning": "Ước lượng nhu cầu tương lai bằng các mẫu trong dữ liệu trước đây."
+          },
+          {
+            "term": "Digitizing a paper-based process",
+            "meaning": "Chuyển hình thức làm việc chưa nhất thiết cần model học từ dữ liệu."
+          },
+          {
+            "term": "Entering customer feedback",
+            "meaning": "Ghi lại phản hồi là bước thu thập, chưa phải bước phân tích."
+          },
+          {
+            "term": "based on the customer location",
+            "meaning": "Có thể là điều kiện lọc đơn giản, chưa phải dự đoán được học từ dữ liệu."
+          }
+        ],
+        "recommendation": "Chọn Azure Machine Learning khi historical sales data có thể giúp forecast demand để cải thiện kế hoạch. Nếu chỉ cần nhập dữ liệu hoặc áp dụng quy tắc cố định, đánh giá công cụ quy trình đơn giản trước.",
+        "summary": "• <b>Using historical sales data to forecast demand across product categories.</b> — Historical sales data cung cấp các mẫu thay đổi theo thời gian để Azure Machine Learning học và forecast demand. Dự đoán nhu cầu theo product categories giúp hỗ trợ quyết định về hàng tồn và kế hoạch cung ứng.",
+        "option_analysis": [
+          {
+            "option_id": "opt_1",
+            "reason": "Digitizing a paper-based process chuyển quy trình sang dạng số và có thể giảm lỗi nhập liệu. Mô tả này chưa có nhiệm vụ học từ dữ liệu hoặc đưa ra dự đoán cần Azure Machine Learning."
+          },
+          {
+            "option_id": "opt_3",
+            "reason": "Entering customer feedback into a spreadsheet chỉ ghi lại dữ liệu. Hiểu sentiment cần thêm bước phân tích; thao tác nhập dữ liệu tự nó chưa cho thấy giá trị của custom model."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "Sending personalized emails based on the customer location có thể thực hiện bằng quy tắc chọn người nhận. Mô tả này không yêu cầu học quy luật từ historical sales data để dự đoán."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning?view=azureml-api-2",
+            "title": "What is Azure Machine Learning?"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-auto-train-forecast?view=azureml-api-2",
+            "title": "Set up AutoML to train a time-series forecasting model by using the SDK and CLI"
+          }
+        ]
+      },
+      "source": {
+        "id": "7888"
+      }
+    },
+    {
+      "id": "ab731-q1",
+      "number": 92,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_1",
+      "scenario": {
+        "en": "Your company plans to build a generative AI solution based on internal data.<br>You recommend using Microsoft Foundry as a starting point to develop and manage the solution."
+      },
+      "question": {
+        "en": "What is a key benefit of using Microsoft Foundry for this project?"
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "Removes the need to select or configure the underlying AI model."
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "Enables business users to build generative AI solutions."
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "Provides a scalable platform for developing and deploying generative AI solutions."
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "Offers a low-code platform for developing generative AI solutions."
+          },
+          "source_id": "D"
+        }
+      ],
+      "correct_answers": [
+        "opt_3"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "develop and manage the solution",
+            "meaning": "Cần một nơi hỗ trợ quá trình tạo giải pháp và vận hành sau khi đưa vào sử dụng."
+          },
+          {
+            "term": "scalable platform",
+            "meaning": "Cho phép giải pháp sử dụng hạ tầng được quản lý để phục vụ nhu cầu tăng lên."
+          },
+          {
+            "term": "Removes the need",
+            "meaning": "Đây là khẳng định quá mức vì nhóm vẫn phải chọn AI model phù hợp."
+          },
+          {
+            "term": "Enables business users",
+            "meaning": "Nhấn mạnh đối tượng tự xây dựng hơn là vòng đời phát triển và quản lý được hỏi."
+          },
+          {
+            "term": "low-code platform",
+            "meaning": "Mô tả cách xây dựng với ít mã, không phải lợi ích chính cần nhận diện của Microsoft Foundry."
+          }
+        ],
+        "recommendation": "Khi cần develop and manage the solution trên Microsoft Foundry, đánh giá AI model, internal data và khả năng mở rộng cùng nhau. Nếu mục tiêu chủ yếu là để business users tạo agents bằng low-code, xem xét Copilot Studio.",
+        "summary": "• <b>Provides a scalable platform for developing and deploying generative AI solutions.</b> — Microsoft Foundry cung cấp scalable platform để nhóm phát triển xây dựng, kiểm tra và đưa generative AI solutions vào sử dụng. Nhóm vẫn cần chọn AI model và kết nối internal data phù hợp.",
+        "option_analysis": [
+          {
+            "option_id": "opt_1",
+            "reason": "Select or configure the underlying AI model vẫn là quyết định cần thực hiện; có nhiều AI models để chọn không có nghĩa là bỏ được bước này."
+          },
+          {
+            "option_id": "opt_2",
+            "reason": "Business users có thể đóng góp yêu cầu, nhưng việc trao công cụ xây dựng cho business users không phải lợi ích chính được mô tả ở đây. Microsoft Foundry tập trung vào phát triển và quản lý giải pháp, còn Copilot Studio hướng đến xây dựng agents bằng low-code."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "Low-code platform phù hợp hơn với định vị của Copilot Studio. Microsoft Foundry có công cụ hỗ trợ phát triển, nhưng lợi ích cốt lõi trong câu hỏi là scalable platform cho toàn bộ giải pháp."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry",
+            "title": "What is Microsoft Foundry?"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio",
+            "title": "Copilot Studio overview"
+          }
+        ]
+      },
+      "source": {
+        "id": "7881"
+      }
+    },
+    {
+      "id": "ab731-q4",
+      "number": 93,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_1",
+      "question": {
+        "en": "Which business requirement most closely relates to grounding a generative AI model?"
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "enabling users to interact by using natural language queries"
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "ensuring that verified company data sources are used for response generation"
+          },
+          "source_id": "D"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "supporting multiple languages"
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "measuring the number of user interactions per day"
+          },
+          "source_id": "B"
+        }
+      ],
+      "correct_answers": [
+        "opt_2"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "grounding a generative AI model",
+            "meaning": "Đưa thông tin liên quan vào quá trình tạo câu trả lời để nội dung bám vào nguồn đã chọn."
+          },
+          {
+            "term": "verified company data sources",
+            "meaning": "Nguồn dữ liệu công ty đã được kiểm tra và được đưa vào làm căn cứ trả lời."
+          },
+          {
+            "term": "multiple languages",
+            "meaning": "Đề cập ngôn ngữ được hỗ trợ, không phải nguồn căn cứ của nội dung."
+          },
+          {
+            "term": "number of user interactions per day",
+            "meaning": "Đếm mức sử dụng, không bổ sung thông tin cho câu trả lời."
+          },
+          {
+            "term": "natural language queries",
+            "meaning": "Mô tả cách người dùng nhập yêu cầu; vẫn cần cơ chế lấy nguồn phù hợp."
+          }
+        ],
+        "recommendation": "Khi yêu cầu nhấn mạnh thông tin công ty đáng tin cậy, chọn grounding với nguồn liên quan và kiểm tra câu trả lời có được nguồn đó hỗ trợ hay không.",
+        "summary": "• <b>ensuring that verified company data sources are used for response generation</b> — Grounding cung cấp verified company data sources làm thông tin tham chiếu khi tạo câu trả lời. Vì vậy, nội dung trả về có thể dựa vào dữ liệu công ty thay vì chỉ dựa vào những gì AI model đã học trước đó.",
+        "option_analysis": [
+          {
+            "option_id": "opt_3",
+            "reason": "Supporting multiple languages giúp người dùng đọc hoặc viết bằng nhiều ngôn ngữ; điều đó không xác định company data sources được dùng khi tạo câu trả lời."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "Measuring the number of user interactions per day cho biết mức sử dụng. Chỉ số này không cung cấp nội dung tham chiếu cho response generation."
+          },
+          {
+            "option_id": "opt_1",
+            "reason": "Natural language queries giúp người dùng đặt câu hỏi bằng lời thông thường. Cách nhập câu hỏi này không tự bảo đảm việc sử dụng verified company data sources."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
+            "title": "Retrieval-augmented generation (RAG) in Foundry IQ (Azure AI Search)"
+          }
+        ]
+      },
+      "source": {
+        "id": "7883"
+      }
+    },
+    {
+      "id": "ab731-q5",
+      "number": 94,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_1",
+      "scenario": {
+        "en": "You need to create a custom Azure Machine Learning model.<br>The data used to train the model is consistent and uniform."
+      },
+      "question": {
+        "en": "What should you do first?"
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "Deploy the model."
+          },
+          "source_id": "E"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "Tune hyperparameters."
+          },
+          "source_id": "D"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "Prepare the training data."
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "Train the model."
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_5",
+          "text": {
+            "en": "Evaluate the model."
+          },
+          "source_id": "B"
+        }
+      ],
+      "correct_answers": [
+        "opt_3"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "do first",
+            "meaning": "Cần xác định bước đầu tiên trong chuỗi phát triển, không chỉ một việc cần làm ở thời điểm nào đó."
+          },
+          {
+            "term": "Prepare the training data",
+            "meaning": "Chọn và tổ chức dữ liệu phù hợp để model có thể học và được kiểm tra."
+          },
+          {
+            "term": "Evaluate the model",
+            "meaning": "Kiểm tra chất lượng khi đã có model được học."
+          },
+          {
+            "term": "Train the model",
+            "meaning": "Học quy luật từ dữ liệu đã chuẩn bị."
+          },
+          {
+            "term": "Tune hyperparameters",
+            "meaning": "Thử các thiết lập điều khiển quá trình học sau khi đã có dữ liệu và tiêu chí đánh giá."
+          },
+          {
+            "term": "Deploy the model",
+            "meaning": "Cho ứng dụng sử dụng model sau các bước xây dựng và kiểm tra."
+          }
+        ],
+        "recommendation": "Trước khi Train the model, hãy Prepare the training data và giữ dữ liệu kiểm tra riêng. Consistent and uniform không thay thế việc chuẩn bị dữ liệu đúng mục tiêu.",
+        "summary": "• <b>Prepare the training data.</b> — Prepare the training data phải diễn ra trước khi Azure Machine Learning model học từ dữ liệu. Dù dữ liệu consistent and uniform, vẫn cần xác định đầu vào, mục tiêu cần dự đoán và phần dữ liệu dùng để kiểm tra kết quả.",
+        "option_analysis": [
+          {
+            "option_id": "opt_5",
+            "reason": "Evaluate the model đo chất lượng dự đoán trên dữ liệu kiểm tra. Cần có model đã được Train the model trước khi đánh giá kết quả của nó."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "Train the model giúp model học từ dữ liệu, nhưng phải Prepare the training data trước để cung cấp đầu vào phù hợp."
+          },
+          {
+            "option_id": "opt_2",
+            "reason": "Tune hyperparameters thử các thiết lập điều khiển quá trình học. Bước này cần dữ liệu đã chuẩn bị và cách đo chất lượng, nên không phải hành động đầu tiên."
+          },
+          {
+            "option_id": "opt_1",
+            "reason": "Deploy the model đưa model vào ứng dụng để sử dụng. Cần chuẩn bị dữ liệu, học và kiểm tra model trước khi thực hiện bước đó."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/databricks/machine-learning/concepts/ml-lifecycle",
+            "title": "Machine learning lifecycle"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning?view=azureml-api-2",
+            "title": "What is Azure Machine Learning?"
+          }
+        ]
+      },
+      "source": {
+        "id": "7884"
+      }
+    },
+    {
+      "id": "ab731-q16",
+      "number": 95,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_1",
+      "scenario": {
+        "en": "You plan to meet with a group of stakeholders to discuss how generative AI can benefit your company.<br>You need to provide the stakeholders with a relevant description of generative AI during the meeting."
+      },
+      "question": {
+        "en": "Which description should you use?"
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "Generative AI is designed to translate documents into other languages."
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "Generative AI is designed to generate responses based on a user’s natural language prompts."
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "Generative AI is designed to recommend products based on user behavior."
+          },
+          "source_id": "D"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "Generative AI is designed to predict future trends based on historical data."
+          },
+          "source_id": "C"
+        }
+      ],
+      "correct_answers": [
+        "opt_2"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "description of generative AI",
+            "meaning": "Cần nêu khả năng chung thay vì chỉ một tình huống sử dụng."
+          },
+          {
+            "term": "generate responses",
+            "meaning": "Tạo nội dung trả lời theo yêu cầu đầu vào."
+          },
+          {
+            "term": "translate documents",
+            "meaning": "Là một nhiệm vụ ngôn ngữ cụ thể, không bao quát toàn bộ khả năng tạo nội dung."
+          },
+          {
+            "term": "predict future trends",
+            "meaning": "Đề cập forecasting từ dữ liệu trước đây."
+          },
+          {
+            "term": "recommend products",
+            "meaning": "Chọn sản phẩm phù hợp người dùng, khác với mô tả chung về tạo nội dung."
+          }
+        ],
+        "recommendation": "Khi giới thiệu generative AI cho stakeholders, bắt đầu bằng khả năng generate responses từ natural language prompts rồi đưa ví dụ tạo nội dung. Phân biệt khả năng chung với các ứng dụng như dịch hoặc gợi ý sản phẩm.",
+        "summary": "• <b>Generative AI is designed to generate responses based on a user’s natural language prompts.</b> — Generative AI tạo nội dung phản hồi từ natural language prompts của người dùng, chẳng hạn bản nháp hoặc lời giải thích. Đây là mô tả chung phù hợp hơn việc chỉ nêu một ứng dụng riêng.",
+        "option_analysis": [
+          {
+            "option_id": "opt_1",
+            "reason": "Translate documents into other languages là một ứng dụng có thể dùng generative AI. Tuy nhiên, chỉ mô tả việc dịch tài liệu không bao quát khả năng tạo nhiều loại nội dung."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "Predict future trends based on historical data mô tả nhiệm vụ forecasting. Nhiệm vụ dự đoán giá trị tương lai này không phải mô tả chung về tạo nội dung bằng generative AI."
+          },
+          {
+            "option_id": "opt_3",
+            "reason": "Recommend products based on user behavior mô tả cá nhân hóa lựa chọn sản phẩm. Một hệ thống có thể kết hợp chức năng này với generative AI, nhưng đây không phải đặc tính chung định nghĩa generative AI."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/transparency-note",
+            "title": "Transparency note for Azure OpenAI"
+          },
+          {
+            "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-writing-prompts-in-microsoft-365-copilot",
+            "title": "Get started writing prompts in Microsoft Copilot"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-auto-train-forecast?view=azureml-api-2",
+            "title": "Set up AutoML to train a time-series forecasting model by using the SDK and CLI"
+          }
+        ]
+      },
+      "source": {
+        "id": "7890"
+      }
+    },
+    {
+      "id": "ab731-q18",
+      "number": 96,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_1",
+      "question": {
+        "en": "Which statement accurately describes the difference between a pretrained generative AI model and a fine-tuned generative AI model?"
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "A pretrained model requires labeled data, while a fine-tuned model does not."
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "A pretrained model is faster to train than a fine-tuned model because the pretrained model uses fewer parameters."
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "A pretrained model is optimized for a specific task, while a fine-tuned model is designed for general-purpose use."
+          },
+          "source_id": "D"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "A pretrained model is trained on broad datasets, while a fine-tuned model is adapted to perform well on a narrower, domain-specific dataset."
+          },
+          "source_id": "C"
+        }
+      ],
+      "correct_answers": [
+        "opt_4"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "difference",
+            "meaning": "Cần phân biệt mục tiêu và phạm vi dữ liệu của hai giai đoạn."
+          },
+          {
+            "term": "narrower, domain-specific dataset",
+            "meaning": "Dữ liệu tập trung giúp điều chỉnh hành vi cho nhu cầu cụ thể."
+          },
+          {
+            "term": "fine-tuned model does not",
+            "meaning": "Khẳng định phủ nhận nhu cầu labeled data không mô tả đúng supervised fine-tuning."
+          },
+          {
+            "term": "uses fewer parameters",
+            "meaning": "Số parameters không phải tiêu chí định nghĩa pretrained model."
+          },
+          {
+            "term": "fine-tuned model is designed for general-purpose use",
+            "meaning": "Đảo ngược mục tiêu của việc điều chỉnh cho một phạm vi hẹp."
+          }
+        ],
+        "recommendation": "Khi pretrained model cần tuân theo cách trả lời chuyên biệt, xem xét fine-tuning với domain-specific dataset chất lượng cao và kiểm tra kết quả trên dữ liệu giữ riêng.",
+        "summary": "• <b>A pretrained model is trained on broad datasets, while a fine-tuned model is adapted to perform well on a narrower, domain-specific dataset.</b> — Pretrained model học từ broad datasets để có khả năng dùng cho nhiều tình huống. Fine-tuned model tiếp tục được điều chỉnh bằng domain-specific dataset để phù hợp một phạm vi công việc hẹp hơn.",
+        "option_analysis": [
+          {
+            "option_id": "opt_1",
+            "reason": "Fine-tuned model vẫn cần dữ liệu cho quá trình điều chỉnh; supervised fine-tuning sử dụng các cặp yêu cầu và câu trả lời mong muốn. Vì vậy không thể phân biệt bằng khẳng định fine-tuned model không cần labeled data."
+          },
+          {
+            "option_id": "opt_2",
+            "reason": "Số parameters không tự giảm chỉ vì model là pretrained model. Fine-tuning tận dụng model đã có; quan hệ thời gian học được khẳng định trong lựa chọn không phải đặc điểm phân biệt."
+          },
+          {
+            "option_id": "opt_3",
+            "reason": "Lựa chọn này đảo ngược vai trò: fine-tuned model được điều chỉnh cho phạm vi cụ thể, trong khi pretrained model cung cấp khả năng rộng hơn."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview",
+            "title": "Training in Microsoft Foundry"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/transparency-note",
+            "title": "Transparency note for Azure OpenAI"
+          }
+        ]
+      },
+      "source": {
+        "id": "7892"
+      }
+    },
+    {
+      "id": "ab731-q25",
+      "number": 97,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_1",
+      "scenario": {
+        "en": "You have a large language model (LLM) that was pretrained by using public data.<br>You want the LLM to generate responses that incorporate frequently updated proprietary content, such as internal documents and knowledge bases.<br>You need to recommend a solution to ensure that the LLM uses the most current information without retraining the model."
+      },
+      "question": {
+        "en": "What should you include in the recommendation?"
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "prompt engineering"
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "content filtering"
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "Retrieval Augmented Generation (RAG)"
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "model fine-tuning"
+          },
+          "source_id": "D"
+        }
+      ],
+      "correct_answers": [
+        "opt_3"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "without retraining",
+            "meaning": "Yêu cầu cần nhận ra trong đề: Retrieval Augmented Generation (RAG) lấy nội dung liên quan từ internal documents và knowledge bases đã cập nhật rồi đưa vào ngữ cảnh cho LLM khi trả lời. Vì vậy, yêu cầu most current information without retraining được đáp ứng bằng cập nhật nguồn truy xuất thay vì huấn luyện lại model."
+          },
+          {
+            "term": "Retrieval Augmented Generation (RAG)",
+            "meaning": "Retrieval Augmented Generation (RAG) lấy nội dung liên quan từ internal documents và knowledge bases đã cập nhật rồi đưa vào ngữ cảnh cho LLM khi trả lời. Vì vậy, yêu cầu most current information without retraining được đáp ứng bằng cập nhật nguồn truy xuất thay vì huấn luyện lại model."
+          },
+          {
+            "term": "prompt engineering",
+            "meaning": "prompt engineering cải thiện cách viết chỉ dẫn cho model; riêng chỉ dẫn không tạo kết nối để truy xuất nội dung nội bộ mới nhất."
+          },
+          {
+            "term": "content filtering",
+            "meaning": "content filtering kiểm tra nội dung theo các quy tắc an toàn; chức năng này không cung cấp các tài liệu nội bộ mới nhất cho model."
+          },
+          {
+            "term": "model fine-tuning",
+            "meaning": "model fine-tuning cập nhật model bằng dữ liệu huấn luyện, nên không đáp ứng điều kiện without retraining và không phù hợp để liên tục cập nhật kiến thức thay đổi nhanh."
+          }
+        ],
+        "recommendation": "Khi kiến thức nội bộ thay đổi thường xuyên, dùng Retrieval Augmented Generation (RAG), cập nhật nguồn truy xuất và kiểm tra quyền truy cập tài liệu.",
+        "summary": "• <b>Retrieval Augmented Generation (RAG)</b> — Retrieval Augmented Generation (RAG) lấy nội dung liên quan từ internal documents và knowledge bases đã cập nhật rồi đưa vào ngữ cảnh cho LLM khi trả lời. Vì vậy, yêu cầu most current information without retraining được đáp ứng bằng cập nhật nguồn truy xuất thay vì huấn luyện lại model.",
+        "option_analysis": [
+          {
+            "option_id": "opt_1",
+            "reason": "prompt engineering cải thiện cách viết chỉ dẫn cho model; riêng chỉ dẫn không tạo kết nối để truy xuất nội dung nội bộ mới nhất."
+          },
+          {
+            "option_id": "opt_2",
+            "reason": "content filtering kiểm tra nội dung theo các quy tắc an toàn; chức năng này không cung cấp các tài liệu nội bộ mới nhất cho model."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "model fine-tuning cập nhật model bằng dữ liệu huấn luyện, nên không đáp ứng điều kiện without retraining và không phù hợp để liên tục cập nhật kiến thức thay đổi nhanh."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
+            "title": "Retrieval-augmented generation (RAG) in Foundry IQ (Azure AI Search)"
+          },
+          {
+            "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-writing-prompts-in-microsoft-365-copilot",
+            "title": "Get started writing prompts in Microsoft Copilot"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry-classic/foundry-models/concepts/content-filter",
+            "title": "Content filtering for Microsoft Foundry Models (classic)"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview",
+            "title": "Training in Microsoft Foundry"
+          }
+        ]
+      },
+      "source": {
+        "id": "7899"
+      }
+    },
+    {
+      "id": "ab731-q29",
+      "number": 98,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_1",
+      "scenario": {
+        "en": "Your company plans to use generative AI to help build a website that will showcase various existing products."
+      },
+      "question": {
+        "en": "Which capability best describes a benefit of using generative AI for this project?<br>More than one answer choice may achieve the goal. Select the BEST answer."
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "creating product descriptions based on product specifications"
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "designing a new product based on customer requirements"
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "analyzing product sales to identify patterns and trends"
+          },
+          "source_id": "D"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "translating product descriptions into a different language"
+          },
+          "source_id": "C"
+        }
+      ],
+      "correct_answers": [
+        "opt_1"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "existing products",
+            "meaning": "Yêu cầu cần nhận ra trong đề: creating product descriptions based on product specifications biến các thông số sản phẩm hiện có thành nội dung để showcase various existing products trên website. Đây là kết quả trực tiếp cần cho dự án; người phụ trách vẫn kiểm tra nội dung trước khi đăng."
+          },
+          {
+            "term": "creating product descriptions",
+            "meaning": "creating product descriptions based on product specifications biến các thông số sản phẩm hiện có thành nội dung để showcase various existing products trên website. Đây là kết quả trực tiếp cần cho dự án; người phụ trách vẫn kiểm tra nội dung trước khi đăng."
+          },
+          {
+            "term": "designing a new product",
+            "meaning": "designing a new product phục vụ phát triển sản phẩm mới, trong khi website cần giới thiệu các sản phẩm đã có."
+          },
+          {
+            "term": "translating product descriptions",
+            "meaning": "translating product descriptions có thể hỗ trợ website nhiều ngôn ngữ, nhưng đề không yêu cầu thêm ngôn ngữ; tác vụ này cũng cần nội dung mô tả ban đầu."
+          },
+          {
+            "term": "analyzing product sales",
+            "meaning": "analyzing product sales tìm thông tin trong dữ liệu kinh doanh, không trực tiếp tạo nội dung mô tả để đưa lên website."
+          }
+        ],
+        "recommendation": "Khi website cần giới thiệu sản phẩm hiện có, cung cấp thông số chính xác để generative AI tạo product descriptions, rồi kiểm tra mọi khẳng định về sản phẩm.",
+        "summary": "• <b>creating product descriptions based on product specifications</b> — creating product descriptions based on product specifications biến các thông số sản phẩm hiện có thành nội dung để showcase various existing products trên website. Đây là kết quả trực tiếp cần cho dự án; người phụ trách vẫn kiểm tra nội dung trước khi đăng.",
+        "option_analysis": [
+          {
+            "option_id": "opt_2",
+            "reason": "designing a new product phục vụ phát triển sản phẩm mới, trong khi website cần giới thiệu các sản phẩm đã có."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "translating product descriptions có thể hỗ trợ website nhiều ngôn ngữ, nhưng đề không yêu cầu thêm ngôn ngữ; tác vụ này cũng cần nội dung mô tả ban đầu."
+          },
+          {
+            "option_id": "opt_3",
+            "reason": "analyzing product sales tìm thông tin trong dữ liệu kinh doanh, không trực tiếp tạo nội dung mô tả để đưa lên website."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/ai-in-bc",
+            "title": "Business Central AI"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning?view=azureml-api-2",
+            "title": "What is Azure Machine Learning?"
+          }
+        ]
+      },
+      "source": {
+        "id": "7902"
+      }
+    },
+    {
+      "id": "ab731-q34",
+      "number": 99,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_2",
+      "scenario": {
+        "en": "Your company receives thousands of scanned invoices each month.<br>You need to recommend an AI solution that can automatically extract key details, such as invoice numbers, vendor names, and total amounts."
+      },
+      "question": {
+        "en": "What is the best solution to recommend?<br>More than one answer choice may achieve the goal. Select the BEST answer."
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "Azure AI Search"
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "Azure Machine Learning"
+          },
+          "source_id": "D"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "Azure Document Intelligence in Foundry Tools"
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "Azure Vision in Foundry Tools"
+          },
+          "source_id": "B"
+        }
+      ],
+      "correct_answers": [
+        "opt_3"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "scanned invoices",
+            "meaning": "Yêu cầu cần nhận ra trong đề: Azure Document Intelligence in Foundry Tools có invoice model dựng sẵn để đọc scanned invoices và trả về các trường có cấu trúc, như invoice numbers, vendor names và total amounts. Dùng model chuyên biệt này giảm nhu cầu tự xây bộ trích xuất."
+          },
+          {
+            "term": "Azure Document Intelligence in Foundry Tools",
+            "meaning": "Azure Document Intelligence in Foundry Tools có invoice model dựng sẵn để đọc scanned invoices và trả về các trường có cấu trúc, như invoice numbers, vendor names và total amounts. Dùng model chuyên biệt này giảm nhu cầu tự xây bộ trích xuất."
+          },
+          {
+            "term": "Azure Vision in Foundry Tools",
+            "meaning": "Azure Vision in Foundry Tools có thể đọc chữ trong ảnh, nhưng OCR tổng quát chưa cung cấp trực tiếp các trường nghiệp vụ chuyên biệt của invoice model."
+          },
+          {
+            "term": "Azure AI Search",
+            "meaning": "Azure AI Search lập chỉ mục và truy xuất nội dung; có thể tích hợp bước trích xuất, nhưng dịch vụ chuyên biệt để lấy trường hóa đơn là Document Intelligence."
+          },
+          {
+            "term": "Azure Machine Learning",
+            "meaning": "Azure Machine Learning cho phép xây và triển khai custom models; cách đó đòi hỏi thêm công việc so với invoice model đã dựng sẵn."
+          }
+        ],
+        "recommendation": "Ưu tiên prebuilt invoice model khi cần lấy trường từ hóa đơn; kiểm tra các trường quan trọng và đưa kết quả thiếu chắc chắn cho người xử lý.",
+        "summary": "• <b>Azure Document Intelligence in Foundry Tools</b> — Azure Document Intelligence in Foundry Tools có invoice model dựng sẵn để đọc scanned invoices và trả về các trường có cấu trúc, như invoice numbers, vendor names và total amounts. Dùng model chuyên biệt này giảm nhu cầu tự xây bộ trích xuất.",
+        "option_analysis": [
+          {
+            "option_id": "opt_4",
+            "reason": "Azure Vision in Foundry Tools có thể đọc chữ trong ảnh, nhưng OCR tổng quát chưa cung cấp trực tiếp các trường nghiệp vụ chuyên biệt của invoice model."
+          },
+          {
+            "option_id": "opt_1",
+            "reason": "Azure AI Search lập chỉ mục và truy xuất nội dung; có thể tích hợp bước trích xuất, nhưng dịch vụ chuyên biệt để lấy trường hóa đơn là Document Intelligence."
+          },
+          {
+            "option_id": "opt_2",
+            "reason": "Azure Machine Learning cho phép xây và triển khai custom models; cách đó đòi hỏi thêm công việc so với invoice model đã dựng sẵn."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/invoice?view=doc-intel-4.0.0",
+            "title": "Document Intelligence invoice model"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview",
+            "title": "What is Azure Vision in Foundry Tools?"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search",
+            "title": "What is Foundry IQ (Azure AI Search)?"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/overview-what-is-azure-machine-learning?view=azureml-api-2",
+            "title": "What is Azure Machine Learning?"
+          }
+        ]
+      },
+      "source": {
+        "id": "7963"
+      }
+    },
+    {
+      "id": "ab731-q37",
+      "number": 100,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_2",
+      "scenario": {
+        "en": "Your company discovers that several employees use personal ChatGPT accounts to assist with work tasks.<br>You are concerned about proprietary data being shared externally.<br>You need to evaluate the business value of rolling out Microsoft 365 Copilot."
+      },
+      "question": {
+        "en": "Which capability is a key benefit of using Copilot instead of a personal ChatGPT account?"
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "generating ideas and solving issues"
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "drafting documents, emails, presentations, and marketing materials"
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "analyzing and producing reports based on complex data"
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "accessing internal data in accordance with existing Microsoft 365 policies"
+          },
+          "source_id": "D"
+        }
+      ],
+      "correct_answers": [
+        "opt_4"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "proprietary data being shared externally",
+            "meaning": "Yêu cầu cần nhận ra trong đề: accessing internal data in accordance with existing Microsoft 365 policies giúp Microsoft 365 Copilot dùng dữ liệu công việc theo quyền của người đang đăng nhập và các biện pháp bảo vệ doanh nghiệp. Đây là lợi ích phù hợp nhất với lo ngại proprietary data being shared externally; tổ chức vẫn phải cấu hình quyền truy cập đúng."
+          },
+          {
+            "term": "existing Microsoft 365 policies",
+            "meaning": "accessing internal data in accordance with existing Microsoft 365 policies giúp Microsoft 365 Copilot dùng dữ liệu công việc theo quyền của người đang đăng nhập và các biện pháp bảo vệ doanh nghiệp. Đây là lợi ích phù hợp nhất với lo ngại proprietary data being shared externally; tổ chức vẫn phải cấu hình quyền truy cập đúng."
+          },
+          {
+            "term": "analyzing and producing reports",
+            "meaning": "analyzing and producing reports là tác vụ năng suất; bản thân khả năng tạo báo cáo không xác định ranh giới truy cập và bảo vệ dữ liệu nội bộ."
+          },
+          {
+            "term": "generating ideas and solving issues",
+            "meaning": "generating ideas and solving issues mô tả hỗ trợ công việc nói chung, không phải cơ chế kiểm soát dữ liệu phù hợp với lo ngại của công ty."
+          },
+          {
+            "term": "drafting documents, emails, presentations",
+            "meaning": "drafting documents, emails, presentations tạo nội dung, nhưng tác vụ đó không tự bảo đảm nội dung tuân theo các quyền và chính sách Microsoft 365 hiện có."
+          }
+        ],
+        "recommendation": "Đánh giá Microsoft 365 Copilot qua cách dùng dữ liệu theo quyền và chính sách doanh nghiệp, đồng thời rà soát quyền chia sẻ trước khi triển khai.",
+        "summary": "• <b>accessing internal data in accordance with existing Microsoft 365 policies</b> — accessing internal data in accordance with existing Microsoft 365 policies giúp Microsoft 365 Copilot dùng dữ liệu công việc theo quyền của người đang đăng nhập và các biện pháp bảo vệ doanh nghiệp. Đây là lợi ích phù hợp nhất với lo ngại proprietary data being shared externally; tổ chức vẫn phải cấu hình quyền truy cập đúng.",
+        "option_analysis": [
+          {
+            "option_id": "opt_3",
+            "reason": "analyzing and producing reports là tác vụ năng suất; bản thân khả năng tạo báo cáo không xác định ranh giới truy cập và bảo vệ dữ liệu nội bộ."
+          },
+          {
+            "option_id": "opt_1",
+            "reason": "generating ideas and solving issues mô tả hỗ trợ công việc nói chung, không phải cơ chế kiểm soát dữ liệu phù hợp với lo ngại của công ty."
+          },
+          {
+            "option_id": "opt_2",
+            "reason": "drafting documents, emails, presentations tạo nội dung, nhưng tác vụ đó không tự bảo đảm nội dung tuân theo các quyền và chính sách Microsoft 365 hiện có."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/copilot/plan/microsoft-365-copilot-privacy",
+            "title": "Data, Privacy, and Security for Microsoft Copilot"
+          }
+        ]
+      },
+      "source": {
+        "id": "7965"
+      }
+    },
+    {
+      "id": "ab731-q45",
+      "number": 101,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_2",
+      "scenario": {
+        "en": "Your company stores thousands of reports and documents across multiple systems.<br>You recommend using Azure AI Search as part of a new generative AI solution to improve information discovery."
+      },
+      "question": {
+        "en": "What is a key benefit of using Azure AI Search in this scenario?"
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "improves model accuracy by fine-tuning organizational data"
+          },
+          "source_id": "D"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "automates document workflows based on the document content"
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "generates responses to customer questions without referencing the existing data"
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "queries and retrieves information from large collections of data by using natural language"
+          },
+          "source_id": "B"
+        }
+      ],
+      "correct_answers": [
+        "opt_4"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "improve information discovery",
+            "meaning": "Yêu cầu cần nhận ra trong đề: queries and retrieves information from large collections of data by using natural language cho phép người dùng tìm thông tin liên quan trong hàng nghìn tài liệu bằng yêu cầu thông thường. Azure AI Search cung cấp lớp truy xuất để generative AI có thể dùng nội dung của tổ chức làm ngữ cảnh."
+          },
+          {
+            "term": "queries and retrieves information",
+            "meaning": "queries and retrieves information from large collections of data by using natural language cho phép người dùng tìm thông tin liên quan trong hàng nghìn tài liệu bằng yêu cầu thông thường. Azure AI Search cung cấp lớp truy xuất để generative AI có thể dùng nội dung của tổ chức làm ngữ cảnh."
+          },
+          {
+            "term": "without referencing the existing data",
+            "meaning": "without referencing the existing data đi ngược mục tiêu tìm thông tin trong các báo cáo hiện có; truy xuất phải khai thác dữ liệu nguồn liên quan."
+          },
+          {
+            "term": "automates document workflows",
+            "meaning": "automates document workflows nói đến thực hiện quy trình xử lý tài liệu, còn vai trò chính được hỏi của Azure AI Search là tìm và truy xuất thông tin."
+          },
+          {
+            "term": "fine-tuning organizational data",
+            "meaning": "fine-tuning organizational data ám chỉ thay đổi model bằng huấn luyện; lập chỉ mục và truy xuất tài liệu không phải fine-tuning model."
+          }
+        ],
+        "recommendation": "Dùng Azure AI Search để tổ chức và truy xuất nội dung liên quan; giữ nguồn dữ liệu cập nhật và kiểm tra quyền truy cập trước khi dùng làm ngữ cảnh trả lời.",
+        "summary": "• <b>queries and retrieves information from large collections of data by using natural language</b> — queries and retrieves information from large collections of data by using natural language cho phép người dùng tìm thông tin liên quan trong hàng nghìn tài liệu bằng yêu cầu thông thường. Azure AI Search cung cấp lớp truy xuất để generative AI có thể dùng nội dung của tổ chức làm ngữ cảnh.",
+        "option_analysis": [
+          {
+            "option_id": "opt_3",
+            "reason": "without referencing the existing data đi ngược mục tiêu tìm thông tin trong các báo cáo hiện có; truy xuất phải khai thác dữ liệu nguồn liên quan."
+          },
+          {
+            "option_id": "opt_2",
+            "reason": "automates document workflows nói đến thực hiện quy trình xử lý tài liệu, còn vai trò chính được hỏi của Azure AI Search là tìm và truy xuất thông tin."
+          },
+          {
+            "option_id": "opt_1",
+            "reason": "fine-tuning organizational data ám chỉ thay đổi model bằng huấn luyện; lập chỉ mục và truy xuất tài liệu không phải fine-tuning model."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search",
+            "title": "What is Foundry IQ (Azure AI Search)?"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
+            "title": "Retrieval-augmented generation (RAG) in Foundry IQ (Azure AI Search)"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview",
+            "title": "Training in Microsoft Foundry"
+          }
+        ]
+      },
+      "source": {
+        "id": "7913"
+      }
+    },
+    {
+      "id": "ab731-q46",
+      "number": 102,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_2",
+      "scenario": {
+        "en": "You are exploring how Microsoft 365 Copilot uses Microsoft Graph to deliver AI-powered experiences."
+      },
+      "question": {
+        "en": "Which information in Microsoft Graph can Copilot use by default?"
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "data stored in a file share"
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "emails, files, meetings, and chats in Microsoft 365"
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "social media activity"
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "content from public websites"
+          },
+          "source_id": "D"
+        }
+      ],
+      "correct_answers": [
+        "opt_2"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "by default",
+            "meaning": "Yêu cầu cần nhận ra trong đề: emails, files, meetings, and chats in Microsoft 365 là dữ liệu công việc mà Microsoft Graph kết nối để Copilot dùng làm ngữ cảnh theo quyền người dùng. Đây là nguồn Microsoft 365 có sẵn, khác với nguồn ngoài cần tích hợp thêm."
+          },
+          {
+            "term": "emails, files, meetings, and chats",
+            "meaning": "emails, files, meetings, and chats in Microsoft 365 là dữ liệu công việc mà Microsoft Graph kết nối để Copilot dùng làm ngữ cảnh theo quyền người dùng. Đây là nguồn Microsoft 365 có sẵn, khác với nguồn ngoài cần tích hợp thêm."
+          },
+          {
+            "term": "data stored in a file share",
+            "meaning": "data stored in a file share là nguồn ngoài Microsoft 365 trong tình huống này; cần tích hợp thích hợp để Copilot truy xuất, không phải dữ liệu Graph sẵn có theo mặc định."
+          },
+          {
+            "term": "social media activity",
+            "meaning": "social media activity không phải nội dung công việc Microsoft 365 được Graph cung cấp mặc định trong yêu cầu này; nguồn ngoài cần kết nối phù hợp."
+          },
+          {
+            "term": "content from public websites",
+            "meaning": "content from public websites có thể được tìm qua web khi tính năng đó được bật, nhưng đó là nguồn khác với dữ liệu công việc Microsoft Graph được hỏi."
+          }
+        ],
+        "recommendation": "Phân biệt dữ liệu Microsoft 365 mà Graph cung cấp với dữ liệu ngoài qua connectors và thông tin từ web; mọi truy xuất vẫn phải đúng quyền.",
+        "summary": "• <b>emails, files, meetings, and chats in Microsoft 365</b> — là dữ liệu công việc mà Microsoft Graph kết nối để Copilot dùng làm ngữ cảnh theo quyền người dùng. Đây là nguồn Microsoft 365 có sẵn, khác với nguồn ngoài cần tích hợp thêm.",
+        "option_analysis": [
+          {
+            "option_id": "opt_1",
+            "reason": "là nguồn ngoài Microsoft 365 trong tình huống này; cần tích hợp thích hợp để Copilot truy xuất, không phải dữ liệu Graph sẵn có theo mặc định."
+          },
+          {
+            "option_id": "opt_3",
+            "reason": "không phải nội dung công việc Microsoft 365 được Graph cung cấp mặc định trong yêu cầu này; nguồn ngoài cần kết nối phù hợp."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "có thể được tìm qua web khi tính năng đó được bật, nhưng đó là nguồn khác với dữ liệu công việc Microsoft Graph được hỏi."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/overview",
+            "title": "Copilot connectors overview"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/copilot/plan/microsoft-365-copilot-privacy",
+            "title": "Data, Privacy, and Security for Microsoft Copilot"
+          }
+        ]
+      },
+      "source": {
+        "id": "7967"
+      }
+    },
+    {
+      "id": "ab731-q51",
+      "number": 103,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_2",
+      "scenario": {
+        "en": "Your company is preparing to adopt Microsoft 365 Copilot and wants to follow Microsoft responsible AI principles.<br>As a business leader, you propose establishing an AI governance council to ensure alignment with the responsible AI principles."
+      },
+      "question": {
+        "en": "What is the primary purpose of the council?<br>More than one answer choice may achieve the goal. Select the BEST answer."
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "to train employees on how to use Copilot features effectively"
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "to monitor user behavior and enforce compliance with internal IT policies"
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "to oversee implementation, manage technical performance, and ensure successful AI deployment"
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "to guide strategy, provide oversight, and ensure cross-functional alignment for responsible AI adoption"
+          },
+          "source_id": "D"
+        }
+      ],
+      "correct_answers": [
+        "opt_4"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "AI governance council",
+            "meaning": "Yêu cầu cần nhận ra trong đề: to guide strategy, provide oversight, and ensure cross-functional alignment for responsible AI adoption thể hiện vai trò toàn tổ chức của AI governance council. Hội đồng kết nối lãnh đạo, IT, pháp lý, quản lý rủi ro và các nhóm nghiệp vụ để thống nhất định hướng và trách nhiệm."
+          },
+          {
+            "term": "guide strategy, provide oversight",
+            "meaning": "to guide strategy, provide oversight, and ensure cross-functional alignment for responsible AI adoption thể hiện vai trò toàn tổ chức của AI governance council. Hội đồng kết nối lãnh đạo, IT, pháp lý, quản lý rủi ro và các nhóm nghiệp vụ để thống nhất định hướng và trách nhiệm."
+          },
+          {
+            "term": "monitor user behavior",
+            "meaning": "monitor user behavior và thực thi chính sách IT là hoạt động kiểm soát cụ thể; phạm vi đó hẹp hơn vai trò định hướng và giám sát AI toàn tổ chức của hội đồng."
+          },
+          {
+            "term": "train employees",
+            "meaning": "train employees giúp nhân viên áp dụng công cụ, nhưng đào tạo là một phần của chương trình triển khai, không phải mục đích chính của hội đồng quản trị AI."
+          },
+          {
+            "term": "manage technical performance",
+            "meaning": "manage technical performance và triển khai thành công thuộc hoạt động vận hành, kỹ thuật; hội đồng phải bao quát chiến lược, rủi ro và phối hợp giữa nhiều bộ phận."
+          }
+        ],
+        "recommendation": "Thiết lập AI governance council có đại diện nhiều bộ phận, quyền quyết định và trách nhiệm rõ ràng để định hướng và giám sát responsible AI adoption.",
+        "summary": "• <b>to guide strategy, provide oversight, and ensure cross-functional alignment for responsible AI adoption</b> — thể hiện vai trò toàn tổ chức của AI governance council. Hội đồng kết nối lãnh đạo, IT, pháp lý, quản lý rủi ro và các nhóm nghiệp vụ để thống nhất định hướng và trách nhiệm.",
+        "option_analysis": [
+          {
+            "option_id": "opt_2",
+            "reason": "monitor user behavior và thực thi chính sách IT là hoạt động kiểm soát cụ thể; phạm vi đó hẹp hơn vai trò định hướng và giám sát AI toàn tổ chức của hội đồng."
+          },
+          {
+            "option_id": "opt_1",
+            "reason": "train employees giúp nhân viên áp dụng công cụ, nhưng đào tạo là một phần của chương trình triển khai, không phải mục đích chính của hội đồng quản trị AI."
+          },
+          {
+            "option_id": "opt_3",
+            "reason": "manage technical performance và triển khai thành công thuộc hoạt động vận hành, kỹ thuật; hội đồng phải bao quát chiến lược, rủi ro và phối hợp giữa nhiều bộ phận."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/agents/adoption-maturity-model/maturity-model-security-governance",
+            "title": "Pillar 3: AI governance and security"
+          }
+        ]
+      },
+      "source": {
+        "id": "7969"
+      }
+    },
+    {
+      "id": "ab731-q79",
+      "number": 104,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_2",
+      "scenario": {
+        "en": "Your company plans to adopt AI across multiple business units.<br>You need to ensure that all AI projects align with the company’s business strategy and are implemented responsibly."
+      },
+      "question": {
+        "en": "What is the best approach to achieve the goal?<br>More than one answer choice may achieve the goal. Select the BEST answer."
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "Establish an AI council to provide guidance, oversight, and coordination."
+          },
+          "source_id": "D"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "Allow each department to deploy its own AI tools and workflows."
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "Delegate AI decision-making to the company’s IT department."
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "Outsource AI development to an external vendor."
+          },
+          "source_id": "C"
+        }
+      ],
+      "correct_answers": [
+        "opt_1"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "across multiple business units",
+            "meaning": "AI mở rộng qua nhiều đơn vị nên cần định hướng, tiêu chuẩn và phối hợp chung."
+          },
+          {
+            "term": "Establish an AI council",
+            "meaning": "AI council tập hợp nhiều bộ phận để thống nhất định hướng kinh doanh, giám sát rủi ro và phối hợp AI projects. Nhờ vậy, các đơn vị cùng theo chiến lược và tiêu chuẩn chung."
+          },
+          {
+            "term": "each department",
+            "meaning": "each department tự triển khai mà không có cơ chế phối hợp chung có thể tạo các hướng đi và biện pháp bảo vệ không nhất quán."
+          },
+          {
+            "term": "IT department",
+            "meaning": "IT department cần tham gia, nhưng quyết định AI còn liên quan mục tiêu kinh doanh, pháp lý và rủi ro; giao hết cho IT không đủ đại diện các bên."
+          },
+          {
+            "term": "external vendor",
+            "meaning": "external vendor có thể cung cấp kỹ thuật, nhưng thuê ngoài không thay thế trách nhiệm nội bộ về chiến lược và sử dụng AI có trách nhiệm."
+          }
+        ],
+        "recommendation": "Khi AI mở rộng qua nhiều đơn vị, thiết lập AI council có đại diện nghiệp vụ, IT, pháp lý và lãnh đạo, cùng quyền giám sát rõ ràng.",
+        "summary": "• <b>Establish an AI council to provide guidance, oversight, and coordination.</b> — AI council tập hợp nhiều bộ phận để thống nhất định hướng kinh doanh, giám sát rủi ro và phối hợp AI projects. Nhờ vậy, các đơn vị cùng theo chiến lược và tiêu chuẩn chung.",
+        "option_analysis": [
+          {
+            "option_id": "opt_2",
+            "reason": "each department tự triển khai mà không có cơ chế phối hợp chung có thể tạo các hướng đi và biện pháp bảo vệ không nhất quán."
+          },
+          {
+            "option_id": "opt_3",
+            "reason": "IT department cần tham gia, nhưng quyết định AI còn liên quan mục tiêu kinh doanh, pháp lý và rủi ro; giao hết cho IT không đủ đại diện các bên."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "external vendor có thể cung cấp kỹ thuật, nhưng thuê ngoài không thay thế trách nhiệm nội bộ về chiến lược và sử dụng AI có trách nhiệm."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/agents/adoption-maturity-model/maturity-model-security-governance",
+            "title": "Pillar 3: AI governance and security"
+          }
+        ]
+      },
+      "source": {
+        "id": "7939"
+      }
+    },
+    {
+      "id": "ab731-q80",
+      "number": 105,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_2",
+      "scenario": {
+        "en": "Your company has a Microsoft 365 subscription and uses Microsoft 365 Copilot Chat.<br>Some users need to build and use declarative agents that can access work data."
+      },
+      "question": {
+        "en": "Which type of license should you recommend for the users?"
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "a Copilot Chat pay-as-you-go plan"
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "Microsoft Copilot Studio user license"
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "a Microsoft 365 Copilot add-on license"
+          },
+          "source_id": "A"
+        }
+      ],
+      "correct_answers": [
+        "opt_3"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "declarative agents",
+            "meaning": "Loại agent được mô tả bằng chỉ dẫn và kết nối dữ liệu cần entitlement hoặc consumption metering phù hợp."
+          },
+          {
+            "term": "Microsoft 365 Copilot add-on license",
+            "meaning": "Microsoft 365 Copilot add-on license là lựa chọn cấp quyền theo người dùng để xây và sử dụng declarative agents có kết nối work data. Đây là phương án trực tiếp trong đề; quyền truy cập dữ liệu vẫn phụ thuộc quyền người dùng và cấu hình tổ chức."
+          },
+          {
+            "term": "Microsoft Copilot Studio user license",
+            "meaning": "Microsoft Copilot Studio user license không tự thay thế quyền sử dụng Microsoft 365 Copilot cho các người dùng này. Tài liệu cho phép xây agents bằng Microsoft 365 Copilot license mà không cần thêm Copilot Studio license."
+          },
+          {
+            "term": "pay-as-you-go plan",
+            "meaning": "pay-as-you-go plan có thể hỗ trợ agents dùng work data khi tổ chức bật consumption metering. Đây là phương án tính phí theo mức dùng, khác với add-on license theo người dùng được chọn; không nên hiểu rằng pay-as-you-go không thể truy cập work data."
+          }
+        ],
+        "recommendation": "Cấp Microsoft 365 Copilot add-on license cho nhóm cần entitlement theo người dùng; nếu cân nhắc consumption metering, kiểm tra cấu hình tenant và chi phí sử dụng dự kiến.",
+        "summary": "• <b>a Microsoft 365 Copilot add-on license</b> — Microsoft 365 Copilot add-on license là lựa chọn cấp quyền theo người dùng để xây và sử dụng declarative agents có kết nối work data. Đây là phương án trực tiếp trong đề; quyền truy cập dữ liệu vẫn phụ thuộc quyền người dùng và cấu hình tổ chức.",
+        "option_analysis": [
+          {
+            "option_id": "opt_2",
+            "reason": "Microsoft Copilot Studio user license không tự thay thế quyền sử dụng Microsoft 365 Copilot cho các người dùng này. Tài liệu cho phép xây agents bằng Microsoft 365 Copilot license mà không cần thêm Copilot Studio license."
+          },
+          {
+            "option_id": "opt_1",
+            "reason": "pay-as-you-go plan có thể hỗ trợ agents dùng work data khi tổ chức bật consumption metering. Đây là phương án tính phí theo mức dùng, khác với add-on license theo người dùng được chọn; không nên hiểu rằng pay-as-you-go không thể truy cập work data."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/faq",
+            "title": "Microsoft 365 Copilot Extensibility FAQ"
+          }
+        ]
+      },
+      "source": {
+        "id": "7940"
+      }
+    },
+    {
+      "id": "ab731-q86",
+      "number": 106,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_3",
+      "scenario": {
+        "en": "Your company is deploying Microsoft 365 Copilot.<br>The deployment must provide users with access to the Researcher agent to search across data in Microsoft SharePoint.<br>You need to recommend a licensing plan for the solution."
+      },
+      "question": {
+        "en": "What should you recommend?"
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "pay-as-you-go"
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "a Microsoft 365 subscription entitlement"
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "a Microsoft 365 Copilot per-user add-on license"
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "a usage-based consumption license in Azure"
+          },
+          "source_id": "D"
+        }
+      ],
+      "correct_answers": [
+        "opt_3"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "Researcher agent",
+            "meaning": "Tính năng nghiên cứu nhiều nguồn cần entitlement dành cho Researcher."
+          },
+          {
+            "term": "Microsoft 365 Copilot per-user add-on license",
+            "meaning": "Microsoft 365 Copilot per-user add-on license cấp quyền Researcher cho người dùng business và enterprise. Researcher tổng hợp nguồn web và work content mà người dùng có quyền truy cập, phù hợp nghiên cứu qua dữ liệu SharePoint."
+          },
+          {
+            "term": "pay-as-you-go",
+            "meaning": "pay-as-you-go có thể trả phí cho các agents theo mức dùng, nhưng không tự cấp entitlement Researcher dành cho người dùng Microsoft 365 Copilot trong tình huống này."
+          },
+          {
+            "term": "subscription entitlement",
+            "meaning": "Microsoft 365 subscription entitlement cơ bản không tự bao gồm toàn bộ tính năng Researcher của Microsoft 365 Copilot dành cho doanh nghiệp; cần add-on phù hợp."
+          },
+          {
+            "term": "consumption license in Azure",
+            "meaning": "consumption license in Azure chi trả tài nguyên Azure đã dùng, không phải license theo người dùng để mở Researcher trong Microsoft 365 Copilot."
+          }
+        ],
+        "recommendation": "Kiểm tra Microsoft 365 Copilot per-user add-on license và quyền SharePoint của từng người cần Researcher; license không mở thêm quyền đọc tài liệu.",
+        "summary": "• <b>a Microsoft 365 Copilot per-user add-on license</b> — cấp quyền Researcher cho người dùng business và enterprise. Researcher tổng hợp nguồn web và work content mà người dùng có quyền truy cập, phù hợp nghiên cứu qua dữ liệu SharePoint.",
+        "option_analysis": [
+          {
+            "option_id": "opt_1",
+            "reason": "có thể trả phí cho các agents theo mức dùng, nhưng không tự cấp entitlement Researcher dành cho người dùng Microsoft 365 Copilot trong tình huống này."
+          },
+          {
+            "option_id": "opt_2",
+            "reason": "cơ bản không tự bao gồm toàn bộ tính năng Researcher của Microsoft 365 Copilot dành cho doanh nghiệp; cần add-on phù hợp."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "consumption license in Azure chi trả tài nguyên Azure đã dùng, không phải license theo người dùng để mở Researcher trong Microsoft 365 Copilot."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-researcher-in-microsoft-365-copilot",
+            "title": "Get started with Researcher in Microsoft Copilot"
+          }
+        ]
+      },
+      "source": {
+        "id": "7975"
+      }
+    },
+    {
+      "id": "ab731-q89",
+      "number": 107,
+      "topic_id": 6,
+      "type": "multiple_choice",
+      "layout": "standard",
+      "category_id": "cat_3",
+      "scenario": {
+        "en": "Your company is developing an AI-powered customer support agent.<br>You need to ensure that the solution follows Microsoft responsible AI principles."
+      },
+      "question": {
+        "en": "Which two actions should you perform?<br>Select the two BEST answers. Each correct answer presents part of the solution.<br><b>NOTE:</b> Each correct selection is worth one point."
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "Provide a clear disclaimer that users are interacting with an AI solution."
+          },
+          "source_id": "E"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "Retain all customer conversations."
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "Test the agent to ensure that responses are inclusive and culturally sensitive."
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "Enable the agent to operate independently."
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_5",
+          "text": {
+            "en": "Ensure that the agent can be used for multiple purposes."
+          },
+          "source_id": "D"
+        }
+      ],
+      "correct_answers": [
+        "opt_1",
+        "opt_3"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "responsible AI principles",
+            "meaning": "Các hành động phải hỗ trợ cách đối xử phù hợp với người dùng và thông báo minh bạch về AI."
+          },
+          {
+            "term": "inclusive and culturally sensitive",
+            "meaning": "inclusive and culturally sensitive responses cần được kiểm tra bằng các tình huống của nhiều nhóm người dùng. Việc thử nghiệm giúp phát hiện cách diễn đạt loại trừ hoặc thiếu phù hợp văn hóa trước khi khách hàng gặp phải."
+          },
+          {
+            "term": "clear disclaimer",
+            "meaning": "clear disclaimer cho biết khách hàng đang tương tác với AI solution, hỗ trợ transparency và giúp họ hiểu bản chất của kênh hỗ trợ."
+          },
+          {
+            "term": "Retain all customer conversations",
+            "meaning": "Retain all customer conversations không xét mục đích và thời hạn lưu trữ, có thể làm tăng rủi ro dữ liệu. Chỉ lưu thông tin cần thiết theo chính sách phù hợp."
+          },
+          {
+            "term": "operate independently",
+            "meaning": "operate independently không tự bảo đảm responsible AI; các trường hợp nhạy cảm hoặc mơ hồ cần đường chuyển tiếp cho người chịu trách nhiệm."
+          },
+          {
+            "term": "multiple purposes",
+            "meaning": "multiple purposes mô tả phạm vi chức năng, không bảo đảm fairness, transparency hay an toàn; hệ thống cần giới hạn sử dụng rõ ràng."
+          }
+        ],
+        "recommendation": "Kiểm tra responses với người dùng và tình huống đa dạng, thông báo rõ AI đang tham gia, và giữ đường chuyển sang người khi cần.",
+        "summary": "• <b>Test the agent to ensure that responses are inclusive and culturally sensitive.</b> — inclusive and culturally sensitive responses cần được kiểm tra bằng các tình huống của nhiều nhóm người dùng. Việc thử nghiệm giúp phát hiện cách diễn đạt loại trừ hoặc thiếu phù hợp văn hóa trước khi khách hàng gặp phải.<br>• <b>Provide a clear disclaimer that users are interacting with an AI solution.</b> — clear disclaimer cho biết khách hàng đang tương tác với AI solution, hỗ trợ transparency và giúp họ hiểu bản chất của kênh hỗ trợ.",
+        "option_analysis": [
+          {
+            "option_id": "opt_2",
+            "reason": "Retain all customer conversations không xét mục đích và thời hạn lưu trữ, có thể làm tăng rủi ro dữ liệu. Chỉ lưu thông tin cần thiết theo chính sách phù hợp."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "operate independently không tự bảo đảm responsible AI; các trường hợp nhạy cảm hoặc mơ hồ cần đường chuyển tiếp cho người chịu trách nhiệm."
+          },
+          {
+            "option_id": "opt_5",
+            "reason": "multiple purposes mô tả phạm vi chức năng, không bảo đảm fairness, transparency hay an toàn; hệ thống cần giới hạn sử dụng rõ ràng."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/agents/center-of-excellence/responsible-ai",
+            "title": "Apply responsible AI"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/responsible-ai-policies",
+            "title": "Guidance to set your organization's responsible AI policies"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/security/zero-trust/sfi/observability-ai-systems",
+            "title": "Observability for Generative AI and agentic AI systems"
+          }
+        ]
+      },
+      "source": {
+        "id": "7947"
+      }
+    },
+    {
+      "id": "ab731-q93",
+      "number": 108,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_3",
+      "scenario": {
+        "en": "Your company plans to use an AI-powered solution to analyze customer feedback for insights related to future product designs.<br>You need to mitigate the privacy risks associated with the solution."
+      },
+      "question": {
+        "en": "What is the best approach to achieve the goal?<br>More than one answer choice may achieve the goal. Select the BEST answer."
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "Delete all the feedback data immediately after analysis."
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "Ensure that feedback is attributable to the customer so that it can be deleted upon request."
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "Anonymize the source data to remove customer Personally Identifiable Information (PII) from the feedback."
+          },
+          "source_id": "D"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "Limit privacy reviews to the final stage of the AI project lifecycle."
+          },
+          "source_id": "C"
+        }
+      ],
+      "correct_answers": [
+        "opt_3"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "mitigate the privacy risks",
+            "meaning": "Cần giảm dữ liệu nhận diện đi vào xử lý để hạn chế lộ danh tính khách hàng."
+          },
+          {
+            "term": "Anonymize the source data",
+            "meaning": "Anonymize the source data loại bỏ customer Personally Identifiable Information (PII) trước khi phân tích, giúp rút ra chủ đề phản hồi mà giảm lộ danh tính khách hàng. Cần kiểm tra cả thông tin gián tiếp có thể tái nhận diện; che tên đơn thuần chưa bảo đảm anonymization đầy đủ."
+          },
+          {
+            "term": "immediately after analysis",
+            "meaning": "Xóa immediately after analysis có thể giảm thời gian lưu, nhưng dữ liệu định danh vẫn đã được đưa vào quá trình phân tích. Không thay thế việc giảm PII trước xử lý."
+          },
+          {
+            "term": "attributable to the customer",
+            "meaning": "Giữ feedback attributable to the customer có thể hỗ trợ yêu cầu xóa, nhưng cũng giữ liên kết danh tính; cách này không trực tiếp giảm dữ liệu định danh như anonymization."
+          },
+          {
+            "term": "final stage",
+            "meaning": "Đợi đến final stage mới review privacy khiến dữ liệu có thể đã được thu thập hoặc sử dụng theo thiết kế chưa phù hợp. Privacy cần được xem xét từ thiết kế."
+          }
+        ],
+        "recommendation": "Loại bỏ customer Personally Identifiable Information (PII) trước phân tích feedback, kiểm tra khả năng tái nhận diện và chỉ giữ dữ liệu cần cho insights.",
+        "summary": "• <b>Anonymize the source data to remove customer Personally Identifiable Information (PII) from the feedback.</b> — Anonymize the source data loại bỏ customer Personally Identifiable Information (PII) trước khi phân tích, giúp rút ra chủ đề phản hồi mà giảm lộ danh tính khách hàng. Cần kiểm tra cả thông tin gián tiếp có thể tái nhận diện; che tên đơn thuần chưa bảo đảm anonymization đầy đủ.",
+        "option_analysis": [
+          {
+            "option_id": "opt_1",
+            "reason": "Xóa immediately after analysis có thể giảm thời gian lưu, nhưng dữ liệu định danh vẫn đã được đưa vào quá trình phân tích. Không thay thế việc giảm PII trước xử lý."
+          },
+          {
+            "option_id": "opt_2",
+            "reason": "Giữ feedback attributable to the customer có thể hỗ trợ yêu cầu xóa, nhưng cũng giữ liên kết danh tính; cách này không trực tiếp giảm dữ liệu định danh như anonymization."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "Đợi đến final stage mới review privacy khiến dữ liệu có thể đã được thu thập hoặc sử dụng theo thiết kế chưa phù hợp. Privacy cần được xem xét từ thiết kế."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview",
+            "title": "What is PII detection in Azure Language?"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/agents/center-of-excellence/responsible-ai",
+            "title": "Apply responsible AI"
+          }
+        ]
+      },
+      "source": {
+        "id": "7978"
+      }
+    },
+    {
+      "id": "ab731-q95",
+      "number": 109,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_3",
+      "scenario": {
+        "en": "Your company is building a portfolio of AI-powered business solutions.<br>Company executives want to understand how Microsoft responsible AI principles can support the company’s long-term goals."
+      },
+      "question": {
+        "en": "Which benefit best demonstrates the importance of responsible AI?<br>More than one answer choice may achieve the goal. Select the BEST answer."
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "guarantees that AI models provide accurate and relevant responses"
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "enhances stakeholder trust and fosters sustainable AI adoption throughout the organization"
+          },
+          "source_id": "B"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "reduces the need for executive oversight in AI decision-making"
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "reduces the need for data protection policies and governance"
+          },
+          "source_id": "D"
+        }
+      ],
+      "correct_answers": [
+        "opt_2"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "long-term goals",
+            "meaning": "Khi đánh giá long-term goals, chọn cách tăng stakeholder trust bằng kiểm tra, bảo vệ dữ liệu và xác định người chịu trách nhiệm."
+          },
+          {
+            "term": "stakeholder trust",
+            "meaning": "Niềm tin hình thành khi người dùng thấy hệ thống được kiểm tra, bảo vệ dữ liệu và có người chịu trách nhiệm."
+          },
+          {
+            "term": "reduces the need for executive oversight",
+            "meaning": "Executive oversight vẫn cần để quyết định phạm vi sử dụng và chịu trách nhiệm về tác động."
+          },
+          {
+            "term": "guarantees",
+            "meaning": "Từ này hứa chắc mọi kết quả đều đúng; responsible AI không đưa ra bảo đảm tuyệt đối đó."
+          },
+          {
+            "term": "reduces the need for data protection",
+            "meaning": "Bảo vệ dữ liệu là công việc phải thực hiện, không phải công việc được loại bỏ nhờ nguyên tắc."
+          }
+        ],
+        "recommendation": "Khi đánh giá long-term goals, chọn cách tăng stakeholder trust bằng kiểm tra, bảo vệ dữ liệu và xác định người chịu trách nhiệm.",
+        "summary": "• <b>enhances stakeholder trust and fosters sustainable AI adoption throughout the organization</b> — Các quy tắc về fairness, bảo vệ dữ liệu và trách nhiệm giúp người dùng hiểu và tin cách hệ thống được vận hành. Việc kiểm tra liên tục giúp tổ chức duy trì AI adoption khi mở rộng sử dụng.",
+        "option_analysis": [
+          {
+            "option_id": "opt_3",
+            "reason": "AI governance vẫn cần người lãnh đạo chịu trách nhiệm và giám sát; áp dụng nguyên tắc không loại bỏ việc này."
+          },
+          {
+            "option_id": "opt_1",
+            "reason": "Việc kiểm tra giúp giảm lỗi nhưng không bảo đảm kết quả luôn đúng và phù hợp."
+          },
+          {
+            "option_id": "opt_4",
+            "reason": "Data protection policies và governance là biện pháp thực hiện responsible AI, nên vẫn cần được duy trì."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/agents/center-of-excellence/responsible-ai",
+            "title": "Apply responsible AI"
+          }
+        ]
+      },
+      "source": {
+        "id": "7951"
+      }
+    },
+    {
+      "id": "ab731-q100",
+      "number": 110,
+      "topic_id": 6,
+      "type": "single_choice",
+      "layout": "standard",
+      "category_id": "cat_3",
+      "scenario": {
+        "en": "Your company is reviewing a new AI solution before deploying it.<br>The company wants to ensure that the solution follows Microsoft responsible AI principles."
+      },
+      "question": {
+        "en": "What is the best approach to achieve the goal?<br>More than one answer choice may achieve the goal. Select the BEST answer."
+      },
+      "options": [
+        {
+          "id": "opt_1",
+          "text": {
+            "en": "Prioritize model performance when tuning the AI solution."
+          },
+          "source_id": "C"
+        },
+        {
+          "id": "opt_2",
+          "text": {
+            "en": "Enable the AI solution to collect and store personal data."
+          },
+          "source_id": "D"
+        },
+        {
+          "id": "opt_3",
+          "text": {
+            "en": "Design the AI solution to automatically approve or reject customer loan applications."
+          },
+          "source_id": "A"
+        },
+        {
+          "id": "opt_4",
+          "text": {
+            "en": "Test the AI solution to identify and mitigate potential unfair or inconsistent outcomes in its outputs."
+          },
+          "source_id": "B"
+        }
+      ],
+      "correct_answers": [
+        "opt_4"
+      ],
+      "explanation": {
+        "keywords": [
+          {
+            "term": "before deploying",
+            "meaning": "Trước khi triển khai, dùng dữ liệu kiểm thử đại diện để tìm unfair or inconsistent outcomes, sửa nguyên nhân rồi kiểm thử lại."
+          },
+          {
+            "term": "unfair or inconsistent outcomes",
+            "meaning": "Kiểm tra loại kết quả này cho thấy hệ thống có đối xử lệch hoặc hành xử không ổn định hay không."
+          },
+          {
+            "term": "automatically approve or reject",
+            "meaning": "Tự động đưa ra quyết định không thay thế đánh giá tác động trước triển khai."
+          },
+          {
+            "term": "Prioritize model performance",
+            "meaning": "Tối ưu hiệu năng riêng lẻ không bao quát các nguyên tắc responsible AI."
+          },
+          {
+            "term": "collect and store personal data",
+            "meaning": "Lưu thông tin cá nhân tạo nghĩa vụ bảo vệ dữ liệu chứ không tự chứng minh sử dụng có trách nhiệm."
+          }
+        ],
+        "recommendation": "Trước khi triển khai, dùng dữ liệu kiểm thử đại diện để tìm unfair or inconsistent outcomes, sửa nguyên nhân rồi kiểm thử lại.",
+        "summary": "• <b>Test the AI solution to identify and mitigate potential unfair or inconsistent outcomes in its outputs.</b> — Kiểm thử trước khi triển khai giúp nhóm phát hiện đầu ra thiên lệch hoặc không nhất quán và sửa chúng trước khi ảnh hưởng đến người dùng.",
+        "option_analysis": [
+          {
+            "option_id": "opt_3",
+            "reason": "Tự động phê duyệt hay từ chối là một khả năng xử lý nghiệp vụ; nó không tự chứng minh fairness hay mức độ an toàn."
+          },
+          {
+            "option_id": "opt_1",
+            "reason": "Model performance có ích nhưng tối ưu riêng chỉ số này có thể bỏ sót thiên lệch và các tác động khác."
+          },
+          {
+            "option_id": "opt_2",
+            "reason": "Thu thập personal data không chứng minh responsible AI và còn cần giới hạn mục đích, quyền truy cập cùng bảo vệ dữ liệu."
+          }
+        ],
+        "references": [
+          {
+            "url": "https://learn.microsoft.com/en-us/agents/center-of-excellence/responsible-ai",
+            "title": "Apply responsible AI"
+          }
+        ]
+      },
+      "source": {
+        "id": "7954"
       }
     }
   ]

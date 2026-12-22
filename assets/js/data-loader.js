@@ -1,6 +1,5 @@
 // Convert the versioned bank into the trainer's view model. Answer keys are IDs,
 // independent of display letters, array order, translations and shuffled labels.
-let DATA;
 
 function buildExplanation(question) {
   const explanation = question.explanation;
@@ -105,31 +104,22 @@ function prepareExam(bank, code) {
   };
 }
 
-function loadScript(src) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    // Load in parallel but execute in order: the engine needs languages and statistics.
-    script.async = false;
-    script.src = src;
-    script.onload = resolve;
-    script.onerror = () => reject(new Error("Cannot load " + src));
-    document.head.append(script);
-  });
-}
-
-async function loadExam(code) {
+async function loadExam(code, scriptUrl) {
   const response = await fetch("./data/" + code + ".json");
   if (!response.ok) throw new Error("HTTP " + response.status + " loading " + code);
-  DATA = prepareExam(await response.json(), code);
-  await Promise.all(["languages", "statistics", "exam-engine"].map(name =>
-    loadScript("./assets/js/" + name + ".js")));
+  const data = prepareExam(await response.json(), code);
+  const entryUrl = new URL("./exam/main.js", scriptUrl).href;
+  const { initExam } = await import(entryUrl);
+  initExam(data);
 }
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { prepareExam };
 } else {
-  const code = document.currentScript.dataset.exam;
-  loadExam(code).catch(error => {
+  const script = document.currentScript;
+  const code = script.dataset.exam;
+  const scriptUrl = script.src || document.baseURI;
+  loadExam(code, scriptUrl).catch(error => {
     console.error(error);
     const text = location.protocol === "file:"
       ? "Hãy mở trang bằng Live Server hoặc GitHub Pages để tải bộ đề " + code + "."

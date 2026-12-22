@@ -1,11 +1,16 @@
 /* ---------- i18n giao diện ---------- */
-const fromPracticeCert = DATA.meta.source === "Practice Cert";
-const T = {
+let examData = null;
+let fromPracticeCert = false;
+let currentLang = "vi";
+
+export const T = {
   vi: {
     mStudy: "Ôn tập", mExam: "Thi thử", mStats: "Thống kê",
     lStatus: "Trạng thái", lType: "Dạng câu", lTopics: "Chủ đề & mức thuộc bài", lData: "Dữ liệu học",
     lCategories: "Lĩnh vực kiến thức", allCategories: "Tất cả lĩnh vực", caseQuestions: "Câu hỏi tình huống",
     caseOpen: "Mở popup học Case Study", caseExhibit: "Tài liệu tình huống", caseProgress: (d, n) => `${d}/${n} đã chấm`,
+    caseStudyOnly: "Chỉ mở Case Study trong Ôn tập khi không có bài thi đang làm.",
+    caseInExam: "Câu này thuộc bài thi đang làm. Nộp hoặc bỏ bài để xem đáp án trong Ôn tập.",
     paletteMatch: "Khớp bộ lọc", paletteOutside: "Ngoài bộ lọc",
     paletteLegend: "Chú giải màu", paletteCurrent: "Câu đang mở",
     paletteUngraded: "Đã chọn hoặc xem, chưa chấm", paletteIncomplete: "Chưa trả lời đủ",
@@ -25,11 +30,11 @@ const T = {
     ansTitle: "Đáp án đúng", verdictOk: "Chính xác", verdictBad: "Chưa đúng", verdictNone: "Chỉ xem đáp án",
     verdictParts: (correct, total) => `${correct}/${total} đúng`,
     secKey: "Phân tích từ khóa", secElim: "Phương pháp loại trừ",
-    secExp: fromPracticeCert ? "Đáp án từ Practice Cert" : "Giải thích",
+    secExp: () => fromPracticeCert ? "Đáp án từ Practice Cert" : "Giải thích",
     showDetails: "Hiện chi tiết", hideDetails: "Ẩn chi tiết",
     source: "Nguồn",
     questionSource: "Câu hỏi gốc",
-    multi: n => `Chọn ${n}`, topicN: n => { const tp = DATA.topics.find(x => x.n === n); return (tp && tp.title && tp.title.vi) ? tp.title.vi : `Chủ đề ${n}`; }, qN: n => `Câu ${n}`,
+    multi: n => `Chọn ${n}`, topicN: n => { const tp = examData?.topics.find(x => x.n === n); return (tp && tp.title && tp.title.vi) ? tp.title.vi : `Chủ đề ${n}`; }, qN: n => `Câu ${n}`,
     tYesno: "Có / Không", tDrop: "Chọn từ danh sách", dropPlaceholder: "— Chọn đáp án —",
     emptyT: "Không có câu nào khớp", emptyD: "Bỏ bớt bộ lọc ở cột trái để xem thêm câu hỏi.",
     progress: "Tiến độ ôn tập", attempted: "Đã chấm", accuracy: "Độ chính xác", flagged: "Đã đánh dấu",
@@ -39,13 +44,20 @@ const T = {
     fSource: "Nguồn câu hỏi", srcAll: "Toàn bộ ngân hàng", srcWrong: "Chỉ câu từng làm sai", srcFlag: "Chỉ câu đã đánh dấu",
     optYes: "Có", optNo: "Không", allTopics: "Tất cả chủ đề",
     poolInfo: (n, c) => `Khả dụng ${n} câu · sẽ lấy ${c} câu · để 0 phút nếu không muốn giới hạn giờ`, notEnough: "Nguồn câu hỏi đang trống. Chọn phạm vi hoặc nguồn khác.",
-    start: "Bắt đầu làm bài", resume: "Tiếp tục bài đang làm", discard: "Bỏ bài đang làm",
-    inProgress: "Bạn có một bài thi chưa nộp.",
+    start: "Bắt đầu làm bài", discard: "Bỏ bài",
+    confirmDiscardT: "Bỏ bài thi đang làm?",
+    confirmDiscardD: "Các câu trả lời của lượt này sẽ bị xoá và bài thi sẽ không được chấm. Tiến độ ôn tập và lịch sử thi vẫn được giữ nguyên.",
     examRun: "Đang làm bài", qPos: (a, b) => `Câu ${a}/${b}`,
     prev: "Câu trước", next: "Câu sau", submit: "Nộp bài", timeLeft: "Thời gian còn lại", palette: "Bảng câu",
     answeredN: "Đã trả lời",
     confirmSubmitT: "Nộp bài?", confirmSubmitD: n => `Còn ${n} câu chưa trả lời đầy đủ. Các câu này không được tính điểm.`,
     confirmSubmitD0: "Bạn đã trả lời hết. Nộp bài để xem kết quả.",
+    incompleteMultiT: "Chưa chọn đủ đáp án",
+    incompleteMultiD: (picked, need) => picked > 0
+      ? `Câu này yêu cầu chọn ${need} đáp án, bạn mới chọn ${picked}/${need}. Các câu chưa chọn đủ sẽ không được tính điểm.`
+      : `Câu này yêu cầu chọn ${need} đáp án, bạn chưa chọn đáp án nào. Bạn vẫn muốn chuyển sang câu sau?`,
+    incompletePartD: (picked, need) => `Câu này có ${need} phần cần trả lời, bạn mới hoàn thành ${picked}/${need}. Các câu chưa trả lời đủ sẽ không được tính điểm.`,
+    stayHere: "Ở lại chọn thêm", continueNext: "Vẫn chuyển câu",
     cancel: "Huỷ", confirm: "Nộp bài", timeUp: "Hết giờ — bài thi đã được nộp tự động.",
     resultTitle: "Kết quả", passed: "Đạt", failed: "Chưa đạt", passNote: p => `Ngưỡng đạt ${p}%`,
     fCorrect: "Câu đúng", fWrong: "Câu sai", fBlank: "Bỏ trống", fTime2: "Thời gian",
@@ -60,11 +72,25 @@ const T = {
     noStore: "Thay đổi mới chỉ lưu trong phiên này. Dùng “Xuất tiến độ” trước khi đóng trang. File xuất không bao gồm bài thi chưa nộp.",
     invalidExam: "Không thể khôi phục bài thi đang làm. Tiến độ ôn tập và lịch sử thi không bị xóa.",
     okStore: "Tiến độ được lưu tự động trên máy bạn.",
-    resetT: "Xoá toàn bộ tiến độ?", resetD: "Câu trả lời, đánh dấu và lịch sử thi sẽ mất. Không khôi phục được.",
+    resetT: "Xoá toàn bộ tiến độ?", resetD: "Câu trả lời, đánh dấu, lịch sử thi và bản sao lưu sẽ mất. Không khôi phục được.",
+    bRestore: "Khôi phục bản sao", restoreTitle: "Khôi phục tiến độ", restore: "Khôi phục",
+    currentData: "Hiện có", fileData: "Trong tệp", backupData: "Bản sao",
+    importMode: "Cách nhập", mergeData: "Hợp nhất", replaceData: "Thay thế",
+    mergeHint: "Giữ câu trả lời hiện có, gộp đánh dấu và bỏ các lượt thi trùng.",
+    replaceHint: "Tiến độ hiện tại sẽ được lưu thành bản sao trước khi thay thế. Chỉ giữ bản sao gần nhất.",
+    noHistory: "Tệp không có mục lịch sử. Lịch sử thi hiện tại sẽ được giữ lại.",
+    keepExam: "Bài thi đang làm không thay đổi.",
+    restored: "Đã khôi phục tiến độ từ bản sao.",
+    saveFailed: "Không thể lưu thay đổi. Dữ liệu cũ vẫn còn. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.",
+    progressChanged: "Tiến độ đã thay đổi. Hãy kiểm tra dữ liệu mới và thử lại.",
+    otherTab: "Bài thi đã mở ở tab khác. Nếu tiếp tục tại đây, tab kia sẽ chuyển sang chế độ chỉ xem.",
+    viewOnlyNotice: "Chỉ xem · Bài thi được điều khiển từ tab khác.",
+    viewOnly: "Chỉ xem", takeOver: "Tiếp tục tại đây",
     del: "Xoá hết", exported: "Đã tải file tiến độ", imported: "Đã nhập tiến độ", badFile: "File không hợp lệ hoặc không đọc được",
     wrongCode: (got, want) => `Sai mã đề: file thuộc ${got}, không phải ${want}`,
     kPick: "Chọn phương án A–E", kCheck: "Kiểm tra / xem đáp án", kFlag: "Đánh dấu câu",
     kNav: "Câu trước / câu sau", kHelp: "Bảng phím tắt", kEsc: "Đóng hộp thoại",
+    examTipBtn: "Mẹo ôn & thi", examTipClose: "Đã hiểu",
     close: "Đóng"
   },
   en: {
@@ -72,6 +98,8 @@ const T = {
     lStatus: "Status", lType: "Question type", lTopics: "Topics & mastery", lData: "Your data",
     lCategories: "Knowledge domain", allCategories: "All domains", caseQuestions: "Case study questions",
     caseOpen: "Open Case Study popup", caseExhibit: "Case study exhibit", caseProgress: (d, n) => `${d}/${n} graded`,
+    caseStudyOnly: "Case studies open in Study when no mock exam is in progress.",
+    caseInExam: "This question is in your current exam. Submit or discard the exam to review it in Study.",
     paletteMatch: "Matches filters", paletteOutside: "Outside filters",
     paletteLegend: "Color legend", paletteCurrent: "Current question",
     paletteUngraded: "Selected or revealed, not graded", paletteIncomplete: "Not fully answered",
@@ -91,11 +119,11 @@ const T = {
     ansTitle: "Correct answer", verdictOk: "Correct", verdictBad: "Not quite", verdictNone: "Answer shown",
     verdictParts: (correct, total) => `${correct}/${total} correct`,
     secKey: "Keyword analysis", secElim: "Ruling out the rest",
-    secExp: fromPracticeCert ? "Practice Cert answer key" : "Explanation",
+    secExp: () => fromPracticeCert ? "Practice Cert answer key" : "Explanation",
     showDetails: "Show details", hideDetails: "Hide details",
     source: "Source",
     questionSource: "Original question",
-    multi: n => `Choose ${n}`, topicN: n => { const tp = DATA.topics.find(x => x.n === n); return (tp && tp.title && tp.title.en) ? tp.title.en : `Topic ${n}`; }, qN: n => `Q${n}`,
+    multi: n => `Choose ${n}`, topicN: n => { const tp = examData?.topics.find(x => x.n === n); return (tp && tp.title && tp.title.en) ? tp.title.en : `Topic ${n}`; }, qN: n => `Q${n}`,
     tYesno: "Yes / No", tDrop: "Drop-down", dropPlaceholder: "— Select an answer —",
     emptyT: "Nothing matches", emptyD: "Try clearing a filter on the left.",
     progress: "Study progress", attempted: "Graded", accuracy: "Accuracy", flagged: "Flagged",
@@ -105,13 +133,20 @@ const T = {
     fSource: "Draw from", srcAll: "Whole bank", srcWrong: "Only ones I got wrong", srcFlag: "Only flagged ones",
     optYes: "Yes", optNo: "No", allTopics: "All topics",
     poolInfo: (n, c) => `${n} available · drawing ${c} · set 0 minutes for no time limit`, notEnough: "That source is empty. Pick another scope or source.",
-    start: "Start", resume: "Resume your paper", discard: "Discard it",
-    inProgress: "You have an unfinished paper.",
+    start: "Start", discard: "Discard exam",
+    confirmDiscardT: "Discard this exam?",
+    confirmDiscardD: "This attempt’s answers will be deleted without grading. Your study progress and exam history will stay unchanged.",
     examRun: "In progress", qPos: (a, b) => `Question ${a}/${b}`,
     prev: "Previous", next: "Next", submit: "Submit", timeLeft: "Time left", palette: "Questions",
     answeredN: "Answered",
     confirmSubmitT: "Submit now?", confirmSubmitD: n => `Not fully answered: ${n}. These questions earn no credit.`,
     confirmSubmitD0: "Everything is answered. Submit to see your result.",
+    incompleteMultiT: "Not enough answers selected",
+    incompleteMultiD: (picked, need) => picked > 0
+      ? `This question requires ${need} answers, and you have selected ${picked}/${need}. Incomplete questions earn no credit.`
+      : `This question requires ${need} answers, and none are selected yet. Move to the next question anyway?`,
+    incompletePartD: (picked, need) => `This question has ${need} parts, and you have completed ${picked}/${need}. Incomplete questions earn no credit.`,
+    stayHere: "Stay here", continueNext: "Next anyway",
     cancel: "Cancel", confirm: "Submit", timeUp: "Time is up — your paper was submitted automatically.",
     resultTitle: "Result", passed: "Passed", failed: "Not yet", passNote: p => `Pass mark ${p}%`,
     fCorrect: "Correct", fWrong: "Wrong", fBlank: "Blank", fTime2: "Time",
@@ -126,23 +161,293 @@ const T = {
     noStore: "New changes last only for this session. Export your progress before closing the page. The export does not include an unfinished exam.",
     invalidExam: "Your unfinished exam could not be restored. Your study progress and exam history have not been erased.",
     okStore: "Progress is saved automatically on this machine.",
-    resetT: "Erase all progress?", resetD: "Answers, flags and exam history will be gone for good.",
+    resetT: "Erase all progress?", resetD: "Answers, flags, exam history and the backup will be gone for good.",
+    bRestore: "Restore backup", restoreTitle: "Restore progress", restore: "Restore",
+    currentData: "Current", fileData: "File", backupData: "Backup",
+    importMode: "Import method", mergeData: "Merge", replaceData: "Replace",
+    mergeHint: "Keep existing answers, combine flags and skip duplicate attempts.",
+    replaceHint: "Your current progress will be backed up before replacement. Only the latest backup is kept.",
+    noHistory: "The file has no history section. Your current exam history will be kept.",
+    keepExam: "Your unfinished exam will not change.",
+    restored: "Progress restored from backup.",
+    saveFailed: "Could not save changes. Your previous data is intact. Check your browser storage.",
+    progressChanged: "Progress changed. Review the latest data and try again.",
+    otherTab: "This exam was opened in another tab. Continuing here switches that tab to view only.",
+    viewOnlyNotice: "View only · Another tab controls this exam.",
+    viewOnly: "View only", takeOver: "Continue here",
     del: "Erase", exported: "Progress file downloaded", imported: "Progress imported", badFile: "Invalid or unreadable progress file",
     wrongCode: (got, want) => `Wrong exam file: expected ${want}, got ${got}`,
     kPick: "Pick option A–E", kCheck: "Check / show answer", kFlag: "Flag question",
     kNav: "Previous / next question", kHelp: "Keyboard shortcuts", kEsc: "Close dialog",
+    examTipBtn: "Study & exam tip", examTipClose: "Got it",
     close: "Close"
   }
 };
-let L = "vi";
-function t(key, ...args) {
-  const value = T[L][key];
+
+export function initLanguages(data) {
+  examData = data;
+  fromPracticeCert = data.meta.source === "Practice Cert";
+}
+
+export function isFromPracticeCert() {
+  return fromPracticeCert;
+}
+
+export function getLang() {
+  return currentLang;
+}
+
+export function setLang(lang) {
+  currentLang = Object.hasOwn(T, lang) ? lang : "vi";
+}
+
+export function t(key, ...args) {
+  const value = T[currentLang][key];
   return typeof value === "function" ? value(...args) : value;
 }
 
 // Always show the original English text, plus a translation if available.
-function tx(text) {
+export function tx(text) {
   if (!text) return "";
-  if (L === "en" || !text[L]) return text.en;
-  return text.en + `<span class="gloss">${text[L]}</span>`;
+  if (currentLang === "en" || !text[currentLang]) return text.en;
+  return text.en + `<span class="gloss">${text[currentLang]}</span>`;
+}
+
+const CCDV_PICK_KEYWORDS = [
+  ["limits", 6], ["stratified", 5], ["overload", 5], ["managed settings", 4],
+  ["single / one user message", 3], ["cached prefix", 3], ["injected instructions", 3],
+  ["durable", 3], ["rubric", 3], ["transcripts", 3], ["managed configuration", 2],
+  ["bounded queue", 2], ["adaptive thinking", 2], ["agentic search", 2], ["noise band", 2],
+  ["headers", 2], ["citations", 2], ["approved hosts", 2], ["tool name", 2], ["port", 2],
+  ["independent", 2], ["blind", 2], ["frozen", 2], ["replays", 2], ["its traces", 2]
+];
+
+const CCDV_SKIP_KEYWORDS = [
+  ["tier", 24], ["so that", 15], ["raise", 13], ["jobs", 11], ["more", 10],
+  ["again", 9], ["endpoint", 9], ["suite", 9], ["week", 9], ["ask", 8],
+  ["month", 8], ["nightly", 8], ["replace", 8], ["smaller", 7], ["twice", 7],
+  ["increase", 6], ["jitter", 6], ["lower", 6], ["remove", 6], ["static", 6]
+];
+
+const CCAR_PICK_KEYWORDS = [
+  ["return structured", 7], ["explanation", 6], ["location", 5], ["field-level", 4],
+  ["cross-file", 4], ["spawn subagents", 4], ["structured data", 4], ["root cause", 4],
+  ["claim-source", 3], ["customer-friendly", 3], ["isRetryable", 3], ["labeled validation", 3],
+  ["calibrate", 3], ["invalidation", 3], ["hierarchies", 3], ["redesign", 3],
+  ["investigate", 3], ["actionable", 3], ["separately", 3], ["fixtures", 3],
+  ["mappings", 3], ["catalog", 3], ["focused", 3], ["subsequent turns", 3], ["separate branch", 3]
+];
+
+const CCAR_SKIP_KEYWORDS = [
+  ["more", 24], ["the most", 20], ["retry logic", 15], ["need", 15], ["always", 14],
+  ["post-processing", 14], ["workflow", 14], ["since", 13], ["common", 12], ["increase", 12],
+  ["all three", 12], ["tier", 12], ["entire", 10], ["pipeline", 10], ["most recent", 10],
+  ["re-read", 9], ["historical", 9], ["entirely", 9], ["manually", 8], ["sequentially", 8],
+  ["comprehensive", 8], ["natural language", 8], ["PreToolUse hook", 8], ["lower", 8]
+];
+
+const EXAM_TIPS = {
+  "AB-731": {
+    vi: {
+      title: "Mẹo ôn & thi AB-731",
+      points: [
+        {
+          badge: "Bộ đề 1 – 5",
+          heading: "Ưu tiên học kỹ và hiểu bản chất (91 câu)",
+          body: "Gồm toàn bộ câu Có/Không, chọn từ danh sách, kéo thả và các câu chọn phương án có độ dài cân bằng. Hãy tập trung nắm vững kiến thức cốt lõi và đọc kỹ phần giải thích."
+        },
+        {
+          badge: "Bộ đề 6",
+          heading: "Ưu tiên kiểm tra phương án dài nhất (19 câu)",
+          body: "Toàn bộ 19 câu ở bộ này (18 câu chọn 1 và 1 câu chọn 2) đều có đáp án đúng là phương án dài nhất. Hãy kiểm tra đáp án dài nhất trước để tiết kiệm thời gian."
+        },
+        {
+          badge: "Lưu ý · Đạt 70%",
+          heading: "Đối chiếu lại logic khi vào phòng thi",
+          body: "Mẹo độ dài giúp rút gọn thời gian ôn tập trên bộ đề này, nhưng khi đi thi thật vẫn cần đối chiếu yêu cầu đề bài để tránh bẫy."
+        }
+      ]
+    },
+    en: {
+      title: "AB-731 Study & Exam Strategy",
+      points: [
+        {
+          badge: "Sets 1 – 5",
+          heading: "Focus deeply on core concepts (91 questions)",
+          body: "Covers all Yes/No, drop-down, drag-and-drop, and balanced multiple-choice questions. Prioritize understanding core concepts and reviewing explanations."
+        },
+        {
+          badge: "Set 6",
+          heading: "Check the longest option first (19 questions)",
+          body: "All 19 questions here (18 single-choice and 1 multi-select) have the longest option(s) as the correct answer. Start with the longest choice to save time."
+        },
+        {
+          badge: "Note · 70% Pass",
+          heading: "Verify against exam logic on test day",
+          body: "Length signals speed up practice review, but always confirm choices against the question requirements on the real exam."
+        }
+      ]
+    }
+  },
+  "CCAR-F": {
+    vi: {
+      title: "Mẹo ôn & thi CCAR-F",
+      leftTitle: "Chiến lược theo bộ đề",
+      points: [
+        {
+          badge: "Bộ đề 1 – 10",
+          heading: "Ưu tiên học kỹ và hiểu bản chất (198 câu)",
+          body: "Gồm 182 câu chọn 1 có độ dài cân bằng/nhiều nhiễu và 16 câu chọn nhiều. Hãy tập trung nắm vững kiến thức cốt lõi và đọc kỹ phần giải thích."
+        },
+        {
+          badge: "Bộ đề 11 – 17",
+          heading: "Ưu tiên kiểm tra phương án dài nhất (140 câu)",
+          body: "Toàn bộ 140 câu chọn 1 ở nhóm này có đáp án đúng là phương án diễn đạt đầy đủ và dài nhất. Hãy kiểm tra đáp án dài nhất trước để tiết kiệm thời gian."
+        },
+        {
+          badge: "Lưu ý · Đạt 72%",
+          heading: "Đối chiếu lại logic khi vào phòng thi",
+          body: "Mẹo độ dài và từ khóa giúp ôn nhanh trên bộ đề này, nhưng khi đi thi thật vẫn cần đối chiếu yêu cầu đề bài để tránh bẫy."
+        }
+      ],
+      rightTitle: "Dấu hiệu từ khóa trong đáp án",
+      keywordGroups: [
+        {
+          tone: "ok",
+          heading: "Thấy ở đáp án → ưu tiên chọn",
+          meta: "100% đúng · 0 lần sai",
+          items: CCAR_PICK_KEYWORDS,
+          note: "Lưu ý đúng dạng số ít explanation (khác explanations: 0 đúng / 2 sai); áp dụng theo từ tiếng Anh gốc trong phương án."
+        },
+        {
+          tone: "bad",
+          heading: "Thấy ở đáp án → loại luôn",
+          meta: "0 lần đúng · số phương án sai",
+          items: CCAR_SKIP_KEYWORDS,
+          note: "Tính theo số phương án sai chứa cụm từ độc lập; workflow kể cả số nhiều workflows cũng chưa lần nào đúng."
+        }
+      ]
+    },
+    en: {
+      title: "CCAR-F Study & Exam Strategy",
+      leftTitle: "Strategy by practice set",
+      points: [
+        {
+          badge: "Sets 1 – 10",
+          heading: "Focus deeply on core concepts (198 questions)",
+          body: "Includes 182 balanced single-choice questions and 16 multiple-choice questions. Prioritize understanding core concepts and reviewing explanations."
+        },
+        {
+          badge: "Sets 11 – 17",
+          heading: "Check the longest option first (140 questions)",
+          body: "All 140 single-choice questions in these sets have the most complete, longest option as the correct answer. Start with the longest choice to save time."
+        },
+        {
+          badge: "Note · 72% Pass",
+          heading: "Verify against exam logic on test day",
+          body: "Length and keyword signals speed up practice review, but always confirm choices against the question requirements on the real exam."
+        }
+      ],
+      rightTitle: "Answer keyword signals",
+      keywordGroups: [
+        {
+          tone: "ok",
+          heading: "Seen in option → strong pick",
+          meta: "100% correct · 0 wrong",
+          items: CCAR_PICK_KEYWORDS,
+          note: "Watch for exact singular explanation (explanations appears in 2 distractors); matches standalone English words in options."
+        },
+        {
+          tone: "bad",
+          heading: "Seen in option → rule out",
+          meta: "0 correct · distractor count",
+          items: CCAR_SKIP_KEYWORDS,
+          note: "Counts standalone distractor occurrences; workflow (including plural workflows) never appears in a correct answer."
+        }
+      ]
+    }
+  },
+  "CCDV-P": {
+    vi: {
+      title: "Mẹo ôn & thi CCDV-P",
+      leftTitle: "Chiến lược theo bộ đề",
+      points: [
+        {
+          badge: "Bộ đề 1 – 4",
+          heading: "Ưu tiên học kỹ và hiểu bản chất (83 câu)",
+          body: "Độ dài các phương án cân bằng và nhiều nhiễu. Hãy tập trung nắm vững kiến thức cốt lõi và đọc kỹ phần giải thích."
+        },
+        {
+          badge: "Bộ đề 5 – 9",
+          heading: "Ưu tiên kiểm tra phương án dài nhất (89 câu)",
+          body: "Đáp án đúng ở nhóm này luôn là phương án diễn đạt đầy đủ và dài nhất. Hãy kiểm tra đáp án dài nhất trước để tiết kiệm thời gian."
+        },
+        {
+          badge: "Lưu ý · Đạt 72%",
+          heading: "Đối chiếu lại logic khi vào phòng thi",
+          body: "Mẹo độ dài và từ khóa giúp ôn nhanh trên bộ đề này, nhưng khi đi thi thật vẫn cần đối chiếu yêu cầu đề bài để tránh bẫy."
+        }
+      ],
+      rightTitle: "Dấu hiệu từ khóa trong đáp án",
+      keywordGroups: [
+        {
+          tone: "ok",
+          heading: "Thấy ở đáp án → ưu tiên chọn",
+          meta: "100% đúng · 0 lần sai",
+          items: CCDV_PICK_KEYWORDS,
+          note: "Lưu ý đúng dạng số nhiều có \"s\" với limits, transcripts, citations, replays (dạng số ít thường nằm ở đáp án sai)."
+        },
+        {
+          tone: "bad",
+          heading: "Thấy ở đáp án → loại luôn",
+          meta: "0 lần đúng · số phương án sai",
+          items: CCDV_SKIP_KEYWORDS,
+          note: "Tính theo từ độc lập: month khác monthly (1 lần đúng); tier kể cả từ ghép (haiku-tier, opus-tier) đều sai."
+        }
+      ]
+    },
+    en: {
+      title: "CCDV-P Study & Exam Strategy",
+      leftTitle: "Strategy by practice set",
+      points: [
+        {
+          badge: "Sets 1 – 4",
+          heading: "Focus deeply on core concepts (83 questions)",
+          body: "Options have balanced lengths and stronger distractors. Prioritize understanding core concepts and reviewing explanations."
+        },
+        {
+          badge: "Sets 5 – 9",
+          heading: "Check the longest option first (89 questions)",
+          body: "The correct choice is consistently the most complete, longest option. Start with the longest answer to save time."
+        },
+        {
+          badge: "Note · 72% Pass",
+          heading: "Verify against exam logic on test day",
+          body: "Length and keyword signals speed up practice review, but always confirm choices against the question requirements on the real exam."
+        }
+      ],
+      rightTitle: "Answer keyword signals",
+      keywordGroups: [
+        {
+          tone: "ok",
+          heading: "Seen in option → strong pick",
+          meta: "100% correct · 0 wrong",
+          items: CCDV_PICK_KEYWORDS,
+          note: "Watch for the exact plural \"s\" in limits, transcripts, citations, and replays (singular forms appear in distractors)."
+        },
+        {
+          tone: "bad",
+          heading: "Seen in option → rule out",
+          meta: "0 correct · distractor count",
+          items: CCDV_SKIP_KEYWORDS,
+          note: "Matches standalone words: distinguish month from monthly (1 correct); tier compounds (haiku-tier, opus-tier) are also wrong."
+        }
+      ]
+    }
+  }
+};
+
+export function getExamTip(code) {
+  const tip = EXAM_TIPS[code];
+  return tip ? (tip[currentLang] || tip.vi) : null;
 }
