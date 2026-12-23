@@ -305,13 +305,18 @@ export function mountFieldPlot() {
   }
 
   const satellites = EXAMS.map((exam, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "exam-satellite";
+    const disabled = Boolean(exam.disabled);
+    const button = document.createElement(disabled ? "div" : "button");
+    button.className = disabled ? "exam-satellite is-static" : "exam-satellite";
     button.dataset.star = exam.star;
-    button.setAttribute("aria-label", exam.id + ": " + exam.name);
-    button.setAttribute("aria-controls", card.id);
-    button.setAttribute("aria-expanded", "false");
+    if (disabled) {
+      button.setAttribute("aria-hidden", "true");
+    } else {
+      button.type = "button";
+      button.setAttribute("aria-label", exam.id + ": " + exam.name);
+      button.setAttribute("aria-controls", card.id);
+      button.setAttribute("aria-expanded", "false");
+    }
 
     const marker = document.createElement("span");
     marker.className = "satellite-marker";
@@ -343,10 +348,14 @@ export function mountFieldPlot() {
       planetImgNode.style.animationDelay = (-index * 4.5) + "s";
       planetImgNode.style.animationDirection = spinDirection;
     }
-    const label = document.createElement("span");
-    label.className = "satellite-label";
-    label.textContent = exam.id;
-    button.append(marker, label);
+    if (!disabled) {
+      const label = document.createElement("span");
+      label.className = "satellite-label";
+      label.textContent = exam.id;
+      button.append(marker, label);
+    } else {
+      button.append(marker);
+    }
     plot.append(button);
 
     const orbit = examOrbits[exam.vendor];
@@ -354,11 +363,13 @@ export function mountFieldPlot() {
     // Even spacing and a shared speed keep each vendor's stars apart on its orbit.
     const phase = orbit.phase + peers.indexOf(exam) * tau / peers.length;
     const entry = { exam, button, marker, orbit, phase, spinDirection, spinDuration, planetCanvas: planetCanvasNode };
-    holdOnHover(button);
-    button.addEventListener("click", event => {
-      if (selected === entry) closeCard();
-      else openCard(entry, event);
-    });
+    if (!disabled) {
+      holdOnHover(button);
+      button.addEventListener("click", event => {
+        if (selected === entry) closeCard();
+        else openCard(entry, event);
+      });
+    }
     return entry;
   });
   const satelliteByButton = new Map(satellites.map(entry => [entry.button, entry]));
@@ -1359,6 +1370,7 @@ export function mountFieldPlot() {
   }
 
   function openCard(entry, event) {
+    if (entry.exam.disabled) return;
     const wasOpen = Boolean(selected);
     selected?.button.setAttribute("aria-expanded", "false");
     selected = entry;

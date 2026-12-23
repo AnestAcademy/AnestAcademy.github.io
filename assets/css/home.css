@@ -806,6 +806,12 @@ button {
   z-index: 23;
 }
 
+.exam-satellite.is-static,
+.exam-satellite.is-static .satellite-marker {
+  pointer-events: none;
+  cursor: default;
+}
+
 .exam-satellite[data-star="blue"],
 .planet-frame[data-star="blue"] {
   --exam-rgb: 148 226 255;
