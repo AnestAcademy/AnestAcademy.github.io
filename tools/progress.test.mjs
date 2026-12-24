@@ -7,8 +7,11 @@ import {
   discardExam, editExam, editStudy, load, parseImportPayload, prepareImport, restoreExam, savedProgress, savePreferences
 } from "../assets/js/exam/storage.js";
 import { gradeExam, renderExamClock, submitIfExpired, viewExam, viewHistoryAttempt } from "../assets/js/exam/mock-exam.js";
-import { asideExam, caseStudyHTML, checkRecord, openCaseModal, recordHTML } from "../assets/js/exam/study.js";
-import { getLang, initLanguages, setLang } from "../assets/js/languages.js";
+import { asideExam, caseStudyHTML, checkRecord, closeCaseModal, openCaseModal, recordHTML, renderCaseModal } from "../assets/js/exam/study.js";
+import { answerText, bodyHTML, dropdownHTML, revealHTML, stampHTML } from "../assets/js/exam/question.js";
+import { dragBoardHTML } from "../assets/js/exam/drag-drop.js";
+import { dialog, esc, examTipDialog, helpDialog, safeHTML, strip, zoom } from "../assets/js/exam/utils.js";
+import { getLang, initLanguages, setLang, tx } from "../assets/js/languages.js";
 import { initStatistics, viewStats } from "../assets/js/statistics.js";
 
 const require = createRequire(import.meta.url);
@@ -240,4 +243,252 @@ test("newest-first review buttons open the original attempt and skip score-only 
   const result = viewHistoryAttempt();
   assert.match(result, /<b>100%<\/b>/);
   assert.match(result, /data-act="history-back"/);
+});
+
+test("revealHTML localizes explanation section headings and recommendation label", () => {
+  const ccdv = prepareExam(require("../data/CCDV-P.json"), "CCDV-P");
+  const tipQ = ccdv.topics.flatMap(tp => tp.questions)
+    .find(q => q.explain.memoryTip && q.explain.questionAnalysis && q.explain.relatedKnowledge);
+  const recQ = data.topics.flatMap(tp => tp.questions).find(q => q.explain.rec);
+  assert.ok(tipQ && recQ);
+
+  initLanguages(ccdv);
+  setLang("vi");
+  const tipVi = revealHTML(tipQ);
+  assert.match(tipVi, /<strong>MẸO NHỚ<\/strong>/);
+  assert.match(tipVi, /<strong>ĐỀ HỎI GÌ<\/strong>/);
+  assert.match(tipVi, /<strong>KIẾN THỨC LIÊN QUAN<\/strong>/);
+
+  setLang("en");
+  const tipEn = revealHTML(tipQ);
+  assert.match(tipEn, /<strong>MEMORY TIP<\/strong>/);
+  assert.match(tipEn, /<strong>WHAT IS ASKED<\/strong>/);
+  assert.match(tipEn, /<strong>RELATED CONCEPTS<\/strong>/);
+  assert.doesNotMatch(tipEn, /MẸO NHỚ|ĐỀ HỎI GÌ|KIẾN THỨC LIÊN QUAN/);
+
+  initLanguages(data);
+  setLang("vi");
+  assert.match(revealHTML(recQ), /<b>Khuyến nghị:<\/b>/);
+  setLang("en");
+  const recEn = revealHTML(recQ);
+  assert.match(recEn, /<b>Recommendation:<\/b>/);
+  assert.doesNotMatch(recEn, /Khuyến nghị:/);
+});
+
+test("esc, strip, safeHTML and tx preserve formatting/entities while escaping unsafe markup", () => {
+  initLanguages(data);
+  setLang("vi");
+  // Existing entities are decoded before escaping so they never double-escape.
+  assert.equal(strip("A prompt to &quot;help&quot; with <code>&lt;tool_use&gt;</code>"), 'A prompt to "help" with <tool_use>');
+  assert.equal(esc(strip("A prompt to &quot;help&quot;")), "A prompt to &quot;help&quot;");
+  assert.equal(esc(strip("Use <tool_use> and List<String>")), "Use &lt;tool_use&gt; and List&lt;String&gt;");
+
+  // safeHTML keeps whitelisted formatting tags & safe links/entities, escapes XSS and unknown tags.
+  assert.equal(
+    safeHTML('Use <code>mcp.json</code> &amp; &quot;auto&quot; with <a href="https://example.com" target="_blank">docs</a>'),
+    'Use <code>mcp.json</code> &amp; &quot;auto&quot; with <a href="https://example.com" target="_blank" rel="noopener noreferrer">docs</a>'
+  );
+  const hostile = safeHTML('<tool_use> <script>alert(1)</script><img src=x onerror=alert(1)><b onclick="x">hi</b><a href="javascript:alert(1)">bad</a>');
+  assert.doesNotMatch(hostile, /<(?:script|img|b\s|a\s)/i);
+  assert.match(hostile, /&lt;tool_use&gt;/);
+  assert.match(hostile, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.match(hostile, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.match(hostile, /&lt;b onclick=&quot;x&quot;&gt;hi/);
+  assert.match(hostile, /&lt;a href=&quot;javascript:alert\(1\)&quot;&gt;bad/);
+
+  assert.equal(
+    tx({ en: 'Pick <strong><tool_use></strong>', vi: 'Chọn <img src=x onerror=1>' }),
+    'Pick <strong>&lt;tool_use&gt;</strong><span class="gloss">Chọn &lt;img src=x onerror=1&gt;</span>'
+  );
+});
+
+test("question.js and drag-drop.js escape options, attributes and explanations safely", () => {
+  initLanguages(data);
+  setLang("vi");
+  const dropQ = {
+    id: 'q"<1>',
+    type: "dropdown",
+    blanks: [{
+      id: "b1",
+      label: { en: 'A &quot;quoted&quot; <label>' },
+      a: 'opt"1',
+      order: ['opt"1'],
+      opts: { 'opt"1': { en: '<code>&lt;prompt&gt;</code> "raw" <script>x</script>', vi: 'mô tả <tool_use>' } }
+    }]
+  };
+  const dropHtml = dropdownHTML(dropQ.blanks[0], 0, 'opt"1', false, 'data-act="ans"', 'Choose <1>');
+  assert.match(dropHtml, /aria-label="A &quot;quoted&quot; &lt;label&gt;"/);
+  assert.match(dropHtml, /<option value="">Choose &lt;1&gt;<\/option>/);
+  assert.match(dropHtml, /<option value="opt&quot;1" selected>&lt;prompt&gt; &quot;raw&quot; &lt;script&gt;x&lt;\/script&gt;<\/option>/);
+  assert.doesNotMatch(stampHTML(dropQ), /<script>/);
+  assert.match(stampHTML(dropQ), /&lt;prompt&gt; &quot;raw&quot; &lt;script&gt;x&lt;\/script&gt;/);
+  assert.match(answerText(dropQ.blanks[0]), /&lt;prompt&gt; &quot;raw&quot; &lt;script&gt;x&lt;\/script&gt; — mô tả &lt;tool_use&gt;/);
+
+  const dragQ = {
+    id: 'drag"1',
+    type: "dropdown",
+    layout: "matching",
+    dragAnswer: ["o1"],
+    allowReuse: false,
+    blanks: [{
+      id: "r1",
+      label: { en: 'Slot &quot;A&quot; <tag>' },
+      a: "o1",
+      opts: { o1: { en: 'value="x" <img src=x onerror=1>' } }
+    }]
+  };
+  const board = dragBoardHTML(dragQ, ["o1"], false, "ans");
+  assert.match(board, /data-gh-drag-id="drag&quot;1"/);
+  assert.match(board, /aria-label="Slot &quot;A&quot; &lt;tag&gt; value=&quot;x&quot; &lt;img src=x onerror=1&gt;"/);
+  assert.doesNotMatch(board, /<img\b/i);
+
+  const mcqQ = {
+    id: "m1",
+    type: "mcq",
+    options: [{ k: 'k"1', t: { en: 'Use <tool_use> with <code>json</code>' } }],
+    answer: ['k"1'],
+    explain: {
+      optionAnalysis: [{ option_id: 'k"1', reason: 'Avoid <script>x</script>' }],
+      rec: 'Check <system> prompt'
+    }
+  };
+  const mcqHtml = bodyHTML(mcqQ, [], false, "ans");
+  assert.match(mcqHtml, /data-k="k&quot;1"/);
+  assert.match(mcqHtml, /Use &lt;tool_use&gt; with <code>json<\/code>/);
+  const revHtml = revealHTML(mcqQ);
+  assert.doesNotMatch(revHtml, /<script>/);
+  assert.match(revHtml, /Avoid &lt;script&gt;x&lt;\/script&gt;/);
+  assert.match(revHtml, /Check &lt;system&gt; prompt/);
+});
+
+test("modals use native <dialog> with showModal(), DOM img.src for zoom, and clean close", () => {
+  initLanguages(data);
+  setLang("en");
+  const bodyChildren = [];
+  const makeEl = tag => {
+    const listeners = new Map();
+    const attrs = new Map();
+    const children = [];
+    const el = {
+      tagName: tag.toUpperCase(),
+      id: "",
+      className: "",
+      dataset: {},
+      open: false,
+      innerHTML: "",
+      isConnected: false,
+      showModalCalls: 0,
+      closeCalls: 0,
+      children,
+      classList: {
+        _set: new Set(),
+        add(c) { this._set.add(c); },
+        remove(c) { this._set.delete(c); },
+        contains(c) { return this._set.has(c); }
+      },
+      setAttribute(k, v) { attrs.set(k, String(v)); },
+      getAttribute(k) { return attrs.get(k) ?? null; },
+      addEventListener(type, fn, opts) {
+        if (!listeners.has(type)) listeners.set(type, []);
+        listeners.get(type).push({ fn, once: Boolean(opts?.once) });
+      },
+      dispatch(type, ev = {}) {
+        const list = (listeners.get(type) || []).slice();
+        for (const item of list) {
+          if (item.once) listeners.set(type, (listeners.get(type) || []).filter(x => x !== item));
+          item.fn(ev);
+        }
+      },
+      appendChild(child) { child.isConnected = true; children.push(child); return child; },
+      remove() {
+        this.isConnected = false;
+        const idx = bodyChildren.indexOf(this);
+        if (idx >= 0) bodyChildren.splice(idx, 1);
+      },
+      showModal() { this.open = true; this.showModalCalls++; },
+      close() {
+        if (!this.open) return;
+        this.open = false;
+        this.closeCalls++;
+        this.dispatch("close");
+      },
+      querySelector() { return null; }
+    };
+    return el;
+  };
+  let focused = null;
+  const triggerBtn = { isConnected: true, closest: () => null, focus() { focused = this; } };
+  const body = {
+    dataset: {},
+    classList: {
+      _set: new Set(),
+      add(c) { this._set.add(c); },
+      remove(c) { this._set.delete(c); },
+      contains(c) { return this._set.has(c); }
+    },
+    appendChild(child) { child.isConnected = true; bodyChildren.push(child); return child; }
+  };
+  globalThis.document = {
+    documentElement: { dataset: {} },
+    body,
+    activeElement: triggerBtn,
+    createElement: makeEl,
+    getElementById: () => null,
+    querySelector: sel => {
+      if (sel === "#caseModal") return bodyChildren.find(el => el.id === "caseModal") || null;
+      return null;
+    }
+  };
+
+  let confirmed = false;
+  const dlg = dialog("Confirm?", "Proceed", "Yes", () => { confirmed = true; });
+  assert.equal(dlg.tagName, "DIALOG");
+  assert.equal(dlg.className, "modal-dialog");
+  assert.equal(dlg.showModalCalls, 1);
+  assert.equal(dlg.open, true);
+  assert.doesNotMatch(dlg.innerHTML, /role="dialog"/);
+  dlg.close();
+  assert.equal(dlg.isConnected, false);
+  assert.equal(confirmed, false);
+  assert.equal(focused, triggerBtn);
+
+  const help = helpDialog();
+  assert.equal(help.tagName, "DIALOG");
+  assert.equal(help.showModalCalls, 1);
+  help.close();
+
+  const tip = examTipDialog({ title: "Tips", points: [{ badge: "1", heading: "H", body: "B" }] });
+  assert.equal(tip.tagName, "DIALOG");
+  assert.equal(tip.showModalCalls, 1);
+  tip.close();
+
+  const z = zoom('https://example.com/a.png" onerror="alert(1)');
+  assert.equal(z.tagName, "DIALOG");
+  assert.equal(z.showModalCalls, 1);
+  assert.equal(z.children.length, 1);
+  assert.equal(z.children[0].tagName, "IMG");
+  assert.equal(z.children[0].src, 'https://example.com/a.png" onerror="alert(1)');
+  assert.equal(z.innerHTML, "");
+  z.close();
+
+  const caseTopic = data.topics.find(tp => tp.kind === "case_study").n;
+  S.mode = "study";
+  S.exam = null;
+  focused = null;
+  openCaseModal(caseTopic);
+  const caseDlg = bodyChildren.find(el => el.id === "caseModal");
+  assert.ok(caseDlg);
+  assert.equal(caseDlg.tagName, "DIALOG");
+  assert.equal(caseDlg.className, "case-modal-dialog");
+  assert.equal(caseDlg.showModalCalls, 1);
+  assert.equal(body.classList.contains("has-case-modal"), true);
+  assert.doesNotMatch(caseDlg.innerHTML, /role="dialog"/);
+  renderCaseModal();
+  assert.equal(caseDlg.showModalCalls, 1);
+  closeCaseModal();
+  assert.equal(S.caseModal, null);
+  assert.equal(caseDlg.closeCalls, 1);
+  assert.equal(caseDlg.isConnected, false);
+  assert.equal(body.classList.contains("has-case-modal"), false);
+  assert.equal(focused, triggerBtn);
 });

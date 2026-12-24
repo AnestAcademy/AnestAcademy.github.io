@@ -497,13 +497,18 @@ body.has-case-modal {
   overflow: hidden;
 }
 
-.case-modal-ov {
-  position: fixed;
-  inset: 0;
-  z-index: 75;
-  display: grid;
-  place-items: center;
-  padding: 16px;
+.case-modal-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.case-modal-dialog::backdrop {
   background: rgb(5 6 13 / .72);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -675,8 +680,8 @@ body.has-case-modal {
 }
 
 @media screen and (max-width: 640px) {
-  .case-modal-ov {
-    padding: 0;
+  .case-modal-dialog {
+    margin: 0;
   }
 
   .case-modal {

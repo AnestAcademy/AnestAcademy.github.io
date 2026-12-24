@@ -2,7 +2,63 @@ import { t } from "../languages.js";
 
 export const $ = s => document.querySelector(s);
 export const $$ = s => Array.from(document.querySelectorAll(s));
-export const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const HTML_FORMAT_TAG_RE = /<\/?(?:p|br|hr|b|strong|em|i|code|pre|ul|ol|li|h[1-6]|div|span|table|thead|tbody|tr|th|td|blockquote|sup|sub|a)\b[^>]*>/gi;
+const SAFE_TOKEN_RE = /(&(?:#\d+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]+);)|<(br|hr)\s*\/?>|<(\/?)(p|b|strong|em|i|code|pre|ul|ol|li|h[2-6]|blockquote|sup|sub|table|thead|tbody|tr|th|td)\s*>|<a\s+href=(?:"(https?:\/\/[^"<>\s]+)"|'(https?:\/\/[^'<>\s]+)')(?:\s+(?:target=(?:"_blank"|'_blank')|rel=(?:"[^"]*"|'[^']*')))*\s*>|(<\/a\s*>)/gi;
+
+export function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function decodeEntities(s) {
+  return String(s ?? "")
+    .replace(/&#x([0-9a-fA-F]+);/g, (m, hex) => {
+      const cp = parseInt(hex, 16);
+      return cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m;
+    })
+    .replace(/&#(\d+);/g, (m, dec) => {
+      const cp = parseInt(dec, 10);
+      return cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m;
+    })
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&");
+}
+
+export function strip(s) {
+  return decodeEntities(String(s ?? "").replace(HTML_FORMAT_TAG_RE, " "))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function safeHTML(s) {
+  const input = String(s ?? "");
+  let out = "";
+  let last = 0;
+  SAFE_TOKEN_RE.lastIndex = 0;
+  let match;
+  while ((match = SAFE_TOKEN_RE.exec(input)) !== null) {
+    if (match.index > last) out += esc(input.slice(last, match.index));
+    const [raw, entity, voidTag, slash, tag, hrefD, hrefS, closeA] = match;
+    if (entity) out += entity;
+    else if (voidTag) out += `<${voidTag.toLowerCase()}>`;
+    else if (tag) out += `<${slash}${tag.toLowerCase()}>`;
+    else if (hrefD || hrefS) out += `<a href="${esc(decodeEntities(hrefD || hrefS))}" target="_blank" rel="noopener noreferrer">`;
+    else if (closeA) out += "</a>";
+    else out += esc(raw);
+    last = SAFE_TOKEN_RE.lastIndex;
+  }
+  if (last < input.length) out += esc(input.slice(last));
+  return out;
+}
 
 export const ICON = {
   flag: '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1.6 1v12M1.6 1.6h8.8l-2 3.2 2 3.2H1.6z" stroke-linejoin="round"/></svg>',
@@ -13,7 +69,6 @@ export const ICON = {
   grip: '<svg class="gh-drag-grip" viewBox="0 0 10 14" aria-hidden="true"><circle cx="3" cy="3" r="1.15"/><circle cx="7" cy="3" r="1.15"/><circle cx="3" cy="7" r="1.15"/><circle cx="7" cy="7" r="1.15"/><circle cx="3" cy="11" r="1.15"/><circle cx="7" cy="11" r="1.15"/></svg>'
 };
 
-export const strip = s => String(s ?? "").replace(/<[^>]+>/g, " ");
 export const pad2 = n => String(n).padStart(2, "0");
 export const clock = s => `${pad2(Math.floor(s / 60))}:${pad2(s % 60)}`;
 export const isPlainObj = v => !!v && typeof v === "object" && !Array.isArray(v);
@@ -27,31 +82,62 @@ export function shuffle(a) {
   return a;
 }
 
+function openModalDialog(className, { closeOnAnyClick = false } = {}) {
+  const trigger = document.activeElement;
+  const dlg = document.createElement("dialog");
+  dlg.className = className;
+  let confirmed = false;
+  let pressInside = false;
+  if (closeOnAnyClick) {
+    dlg.addEventListener("click", () => dlg.close());
+  } else {
+    dlg.addEventListener("pointerdown", ev => { pressInside = ev.target !== dlg; });
+    dlg.addEventListener("click", ev => {
+      const ignore = pressInside;
+      pressInside = false;
+      if (!ignore && ev.target === dlg) dlg.close();
+    });
+  }
+  dlg.addEventListener("close", () => {
+    dlg.remove();
+    if (!dlg.dataset.silentClose && !confirmed && trigger && trigger.isConnected && typeof trigger.focus === "function") {
+      trigger.focus({ preventScroll: true });
+    }
+  }, { once: true });
+  return {
+    dlg,
+    confirm() { confirmed = true; dlg.close(); }
+  };
+}
+
 export function dialog(title, body, confirmLabel, onYes, danger) {
-  const ov = document.createElement("div");
-  ov.className = "ov";
-  ov.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(body)}</p>
-<div class="act"><button class="btn" data-no>${esc(t("cancel"))}</button>
-${confirmLabel ? `<button class="btn ${danger ? "danger" : "solid"}" data-yes>${esc(confirmLabel)}</button>` : ""}</div></div>`;
-  document.body.appendChild(ov);
-  ov.addEventListener("click", ev => {
-    if (ev.target === ov || ev.target.hasAttribute("data-no")) ov.remove();
-    if (ev.target.hasAttribute("data-yes")) { ov.remove(); onYes && onYes(); }
+  const { dlg, confirm } = openModalDialog("modal-dialog");
+  dlg.setAttribute("aria-labelledby", "dlgTitle");
+  dlg.innerHTML = `<div class="box"><h3 id="dlgTitle">${esc(title)}</h3><p>${esc(body)}</p>
+<div class="act"><button type="button" class="btn" data-no>${esc(t("cancel"))}</button>
+${confirmLabel ? `<button type="button" class="btn ${danger ? "danger" : "solid"}" data-yes>${esc(confirmLabel)}</button>` : ""}</div></div>`;
+  dlg.addEventListener("click", ev => {
+    if (ev.target.closest?.("[data-no]")) dlg.close();
+    else if (ev.target.closest?.("[data-yes]")) { confirm(); onYes && onYes(); }
   });
-  (ov.querySelector("[data-yes]") || ov.querySelector("[data-no]")).focus();
-  return ov;
+  document.body.appendChild(dlg);
+  dlg.showModal();
+  (dlg.querySelector("[data-yes]") || dlg.querySelector("[data-no]"))?.focus();
+  return dlg;
 }
 
 export function helpDialog() {
   const rows = [["A–E", t("kPick")], ["Enter", t("kCheck")], ["F", t("kFlag")], ["← →", t("kNav")], ["?", t("kHelp")], ["Esc", t("kEsc")]];
-  const ov = document.createElement("div");
-  ov.className = "ov";
-  ov.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>${esc(t("keysTitle"))}</h3>
+  const { dlg } = openModalDialog("modal-dialog");
+  dlg.setAttribute("aria-labelledby", "helpDlgTitle");
+  dlg.innerHTML = `<div class="box"><h3 id="helpDlgTitle">${esc(t("keysTitle"))}</h3>
 <div class="keys" style="margin-bottom:16px">${rows.map(([k, d]) => `<div class="keyrow"><kbd>${esc(k)}</kbd><span>${esc(d)}</span></div>`).join("")}</div>
-<div class="act"><button class="btn" data-no>${esc(t("close"))}</button></div></div>`;
-  document.body.appendChild(ov);
-  ov.addEventListener("click", ev => { if (ev.target === ov || ev.target.hasAttribute("data-no")) ov.remove(); });
-  ov.querySelector("[data-no]").focus();
+<div class="act"><button type="button" class="btn" data-no>${esc(t("close"))}</button></div></div>`;
+  dlg.addEventListener("click", ev => { if (ev.target.closest?.("[data-no]")) dlg.close(); });
+  document.body.appendChild(dlg);
+  dlg.showModal();
+  dlg.querySelector("[data-no]")?.focus();
+  return dlg;
 }
 
 export function examTipDialog(tip) {
@@ -66,9 +152,9 @@ export function examTipDialog(tip) {
   ${note ? `<p class="tip-footnote">${esc(note)}</p>` : ""}
 </div>`).join("");
   const hasRight = keywordSections.length > 0;
-  const ov = document.createElement("div");
-  ov.className = "ov";
-  ov.innerHTML = `<div class="box tip-box${hasRight ? " has-cols" : ""}" role="dialog" aria-modal="true" aria-labelledby="examTipTitle">
+  const { dlg } = openModalDialog("modal-dialog");
+  dlg.setAttribute("aria-labelledby", "examTipTitle");
+  dlg.innerHTML = `<div class="box tip-box${hasRight ? " has-cols" : ""}">
   <div class="tip-head">
     <span class="tip-icon" aria-hidden="true">${ICON.bulb}</span>
     <h3 id="examTipTitle">${esc(tip.title)}</h3>
@@ -85,19 +171,25 @@ export function examTipDialog(tip) {
       <div class="tip-kw-stack">${keywordSections}</div>
     </section>` : ""}
   </div>
-  <div class="act tip-act"><button class="btn solid" data-no>${esc(t("examTipClose"))}</button></div>
+  <div class="act tip-act"><button type="button" class="btn solid" data-no>${esc(t("examTipClose"))}</button></div>
 </div>`;
-  document.body.appendChild(ov);
-  ov.addEventListener("click", ev => { if (ev.target === ov || ev.target.closest("[data-no]")) ov.remove(); });
-  ov.querySelector(".tip-act [data-no]").focus();
+  dlg.addEventListener("click", ev => { if (ev.target.closest?.("[data-no]")) dlg.close(); });
+  document.body.appendChild(dlg);
+  dlg.showModal();
+  dlg.querySelector(".tip-act [data-no]")?.focus();
+  return dlg;
 }
 
 export function zoom(src) {
-  const ov = document.createElement("div");
-  ov.className = "ov zoom";
-  ov.innerHTML = `<img src="${src}" alt="">`;
-  ov.addEventListener("click", () => ov.remove());
-  document.body.appendChild(ov);
+  const { dlg } = openModalDialog("modal-dialog zoom-dialog", { closeOnAnyClick: true });
+  dlg.setAttribute("aria-label", t("close"));
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "";
+  dlg.appendChild(img);
+  document.body.appendChild(dlg);
+  dlg.showModal();
+  return dlg;
 }
 
 let toastTimer = null;

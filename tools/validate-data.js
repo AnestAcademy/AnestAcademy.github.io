@@ -1,4 +1,4 @@
-// node tools/validate-data.js [data/EXAM.json ...]
+// node tools/validate-data.js [--sync] [data/EXAM.json ...]
 const fs = require("node:fs");
 const path = require("node:path");
 const Ajv = require("ajv/dist/2020");
@@ -6,6 +6,10 @@ const { prepareExam } = require("../assets/js/data-loader.js");
 
 const root = path.resolve(__dirname, "..");
 const directory = path.join(root, "data");
+const catalogPath = path.join(root, "assets", "js", "home", "catalog.js");
+const examCountsPath = path.join(root, "assets", "js", "home", "exam-counts.js");
+const HOME_HTML_FILES = new Set(["index.html", "__index.html", "__home.html"]);
+const EXAM_CODE_RE = /^[A-Z0-9]+(-[A-Z0-9]+)*$/;
 const schema = require("../data/exam.schema.json");
 const validate = new Ajv({ strict: true, strictRequired: false }).compile(schema);
 
@@ -97,21 +101,219 @@ function readBank(file) {
   return bank;
 }
 
-function main(paths) {
+function formatExamCounts(banks, eol = "\n") {
+  const entries = banks instanceof Map ? [...banks.entries()] : Object.entries(banks);
+  const sorted = Object.fromEntries(
+    entries
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([code, bankOrCount]) => [
+        code,
+        typeof bankOrCount === "number" ? bankOrCount : bankOrCount.questions.length
+      ])
+  );
+  const lines = [
+    "// Auto-generated from data/*.json by `npm run sync`. Do not edit manually.",
+    "export const EXAM_COUNTS = " + JSON.stringify(sorted, null, 2) + ";"
+  ];
+  return lines.join("\n").replace(/\n/g, eol) + eol;
+}
+
+function syncExamCounts(banks) {
+  const catalogSource = fs.existsSync(catalogPath) ? fs.readFileSync(catalogPath, "utf8") : "";
+  const eol = catalogSource.includes("\r\n") ? "\r\n" : "\n";
+  fs.writeFileSync(examCountsPath, formatExamCounts(banks, eol), "utf8");
+}
+
+function checkExamHtmlContent(fileName, html, expectedCode) {
+  const scripts = html.match(/<script\b[^>]*>/gi) || [];
+  const loaderScript = scripts.find(tag => /\bsrc=["']\.\/assets\/js\/data-loader\.js["']/i.test(tag));
+  requireValid(Boolean(loaderScript), `${fileName}: missing ./assets/js/data-loader.js script`);
+  const examAttr = loaderScript.match(/\bdata-exam=["']([^"']+)["']/i);
+  requireValid(examAttr && examAttr[1] === expectedCode,
+    `${fileName}: data-exam="${examAttr ? examAttr[1] : ""}" does not match ${expectedCode}`);
+
+  const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
+  const titleText = titleMatch ? titleMatch[1].trim() : "";
+  requireValid(titleText.startsWith(`${expectedCode} · `),
+    `${fileName}: <title> must start with "${expectedCode} · "`);
+
+  const storageKeys = [...html.matchAll(/\bexamtrainer\.([A-Za-z0-9_.-]+)\b/g)]
+    .map(match => match[1])
+    .filter(key => key !== "theme" && key !== "index.theme");
+  requireValid(storageKeys.includes(expectedCode),
+    `${fileName}: missing examtrainer.${expectedCode} storage key`);
+  for (const key of storageKeys) {
+    requireValid(key === expectedCode,
+      `${fileName}: unexpected storage key examtrainer.${key} (expected examtrainer.${expectedCode})`);
+  }
+  requireValid(!/\bhref=["'][^"']*\/exam\.css["']/i.test(html),
+    `${fileName}: link ./assets/css/exam/*.css directly instead of ./assets/css/exam.css`);
+}
+
+function checkCatalogAndHtml(banks, options = {}) {
+  const { rootDir = root, full = true } = options;
+  let { countsModule, catalogModule } = options;
+  if (!countsModule) {
+    delete require.cache[examCountsPath];
+    countsModule = require(examCountsPath);
+  }
+  if (!catalogModule) {
+    delete require.cache[catalogPath];
+    catalogModule = require(catalogPath);
+  }
+
+  const { EXAM_COUNTS } = countsModule;
+  const { EXAM_CATALOG, EXAMS, COSMIC_PLANETS } = catalogModule;
+  requireValid(EXAM_COUNTS && typeof EXAM_COUNTS === "object" && !Array.isArray(EXAM_COUNTS),
+    "exam-counts.js: missing EXAM_COUNTS export");
+  requireValid(Array.isArray(EXAM_CATALOG) && Array.isArray(EXAMS) && Array.isArray(COSMIC_PLANETS),
+    "catalog.js: missing EXAM_CATALOG, EXAMS or COSMIC_PLANETS exports");
+
+  // 1. Cross-check root *.html exam shells against data/*.json banks.
+  const htmlByCode = new Map();
+  const rootHtmlFiles = fs.readdirSync(rootDir)
+    .filter(name => name.endsWith(".html") && !HOME_HTML_FILES.has(name))
+    .sort();
+  for (const fileName of rootHtmlFiles) {
+    const isDraft = fileName.startsWith("__");
+    const code = fileName.slice(isDraft ? 2 : 0, -5);
+    requireValid(EXAM_CODE_RE.test(code), `${fileName}: invalid exam HTML filename`);
+    const entry = htmlByCode.get(code) || { published: false, draft: false, files: [] };
+    if (isDraft) entry.draft = true;
+    else entry.published = true;
+    entry.files.push(fileName);
+    htmlByCode.set(code, entry);
+    requireValid(!(entry.published && entry.draft),
+      `Duplicate HTML shells for ${code}: ${code}.html and __${code}.html`);
+    if (full) {
+      requireValid(banks.has(code), `${fileName}: missing data/${code}.json`);
+      checkExamHtmlContent(fileName, fs.readFileSync(path.join(rootDir, fileName), "utf8"), code);
+    }
+  }
+  for (const [code] of banks) {
+    const entry = htmlByCode.get(code);
+    requireValid(entry && (entry.published || entry.draft),
+      `Missing HTML shell for ${code}: expected ${code}.html or __${code}.html`);
+    requireValid(!(entry.published && entry.draft),
+      `Duplicate HTML shells for ${code}: ${code}.html and __${code}.html`);
+    if (!full) {
+      const fileName = entry.files[0];
+      checkExamHtmlContent(fileName, fs.readFileSync(path.join(rootDir, fileName), "utf8"), code);
+    }
+  }
+
+  // 2. Cross-check EXAM_COUNTS against data/*.json question counts.
+  for (const [code, bank] of banks) {
+    requireValid(Object.hasOwn(EXAM_COUNTS, code) && EXAM_COUNTS[code] === bank.questions.length,
+      `exam-counts.js: EXAM_COUNTS[${code}] is ${EXAM_COUNTS[code]}, expected ${bank.questions.length} (run "npm run sync")`);
+  }
+  if (full) {
+    for (const key of Object.keys(EXAM_COUNTS)) {
+      requireValid(banks.has(key), `exam-counts.js: unknown exam ${key} (run "npm run sync")`);
+    }
+  }
+
+  // 3. Cross-check catalog.js against data/*.json, HTML shells and images.
+  unique(EXAM_CATALOG, "id", "catalog EXAMS");
+  unique(COSMIC_PLANETS, "id", "catalog COSMIC_PLANETS");
+  for (const raw of EXAM_CATALOG) {
+    requireValid(!Object.hasOwn(raw, "questions"),
+      `catalog ${raw.id}: do not hardcode "questions" in catalog.js; counts come from exam-counts.js`);
+  }
+  for (const exam of EXAMS) {
+    if (full) {
+      requireValid(banks.has(exam.id), `catalog ${exam.id}: missing data/${exam.id}.json`);
+    }
+    if (banks.has(exam.id)) {
+      const bank = banks.get(exam.id);
+      requireValid(exam.questions === bank.questions.length,
+        `catalog ${exam.id}: questions ${exam.questions} !== ${bank.questions.length} (run "npm run sync")`);
+      requireValid(exam.vendor === bank.meta.vendor,
+        `catalog ${exam.id}: vendor "${exam.vendor}" !== "${bank.meta.vendor}"`);
+      requireValid(exam.level === bank.meta.level,
+        `catalog ${exam.id}: level "${exam.level}" !== "${bank.meta.level}"`);
+      requireValid(typeof exam.name === "string" && exam.name.trim().length > 0,
+        `catalog ${exam.id}: missing name`);
+    }
+    if (full || banks.has(exam.id)) {
+      requireValid(typeof exam.planetSrc === "string" && fs.existsSync(path.join(rootDir, exam.planetSrc)),
+        `catalog ${exam.id}: missing planetSrc ${exam.planetSrc}`);
+      requireValid(typeof exam.orbitPlanetSrc === "string" && fs.existsSync(path.join(rootDir, exam.orbitPlanetSrc)),
+        `catalog ${exam.id}: missing orbitPlanetSrc ${exam.orbitPlanetSrc}`);
+      const hasPublishedHtml = fs.existsSync(path.join(rootDir, exam.id + ".html"));
+      const hasDraftHtml = fs.existsSync(path.join(rootDir, "__" + exam.id + ".html"));
+      if (!exam.disabled) {
+        requireValid(hasPublishedHtml, `catalog ${exam.id}: active exam requires published ${exam.id}.html`);
+      } else {
+        requireValid(hasPublishedHtml || hasDraftHtml,
+          `catalog ${exam.id}: missing ${exam.id}.html or __${exam.id}.html`);
+      }
+    }
+  }
+  if (full) {
+    for (const planet of COSMIC_PLANETS) {
+      if (planet.thumbSrc) {
+        requireValid(fs.existsSync(path.join(rootDir, planet.thumbSrc)),
+          `cosmic planet ${planet.id}: missing thumbSrc ${planet.thumbSrc}`);
+      }
+    }
+  }
+}
+
+function main(argv) {
+  const sync = argv.includes("--sync");
+  const paths = argv.filter(arg => arg !== "--sync");
+  requireValid(!sync || !paths.length, "--sync must run against all data/*.json banks");
+
   const files = paths.length ? paths.map(file => path.resolve(file)) :
     fs.readdirSync(directory).filter(name => name.endsWith(".json") && name !== "exam.schema.json")
+      .sort()
       .map(name => path.join(directory, name));
   requireValid(files.length, "No exam banks found");
+
+  const banks = new Map();
+  const dataBanks = new Map();
   for (const file of files) {
     try {
       const bank = readBank(file);
+      banks.set(bank.meta.code, bank);
+      if (path.resolve(path.dirname(file)) === directory) {
+        dataBanks.set(bank.meta.code, bank);
+      }
       console.log(bank.meta.code + ": " + bank.questions.length + " questions");
     } catch (error) {
       console.error(path.relative(root, file) + ": " + error.message);
       process.exitCode = 1;
     }
   }
+
+  if (!process.exitCode) {
+    try {
+      if (sync) {
+        syncExamCounts(banks);
+        console.log("Synced assets/js/home/exam-counts.js.");
+      }
+      if (!paths.length) {
+        checkCatalogAndHtml(banks, { full: true });
+      } else if (dataBanks.size > 0) {
+        checkCatalogAndHtml(dataBanks, { full: false });
+      }
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+  }
   if (!process.exitCode) console.log("Validated " + files.length + " banks.");
 }
 
-main(process.argv.slice(2));
+module.exports = {
+  readBank,
+  checkReferences,
+  checkExamHtmlContent,
+  checkCatalogAndHtml,
+  formatExamCounts
+};
+
+if (require.main === module) {
+  main(process.argv.slice(2));
+}

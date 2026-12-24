@@ -173,13 +173,17 @@ export function mountControls(plotApi) {
 
     const spinner = document.createElement("span");
     spinner.className = "planet-swatch-spinner";
+    let thumbImg = null;
     if (planet.thumbSrc) {
-      const img = document.createElement("img");
-      img.src = planet.thumbSrc;
-      img.alt = "";
-      img.width = 160;
-      img.height = 160;
-      spinner.appendChild(img);
+      thumbImg = document.createElement("img");
+      thumbImg.alt = "";
+      thumbImg.width = 160;
+      thumbImg.height = 160;
+      if (!planet.live3d) {
+        thumbImg.loading = "lazy";
+        thumbImg.src = planet.thumbSrc;
+      }
+      spinner.appendChild(thumbImg);
     }
     if (planet.live3d) {
       const pCanvas = document.createElement("canvas");
@@ -187,7 +191,7 @@ export function mountControls(plotApi) {
       pCanvas.height = 160;
       pCanvas.setAttribute("aria-hidden", "true");
       spinner.appendChild(pCanvas);
-      plotApi.registerCosmicPortrait(planet.id, pCanvas, swatch);
+      plotApi.registerCosmicPortrait(planet.id, pCanvas, swatch, thumbImg, planet.thumbSrc);
     }
 
     const lighting = document.createElement("span");
@@ -285,6 +289,8 @@ export function mountControls(plotApi) {
 
   markerSwitch.hidden = false;
   applyMarkerMode(readStoredMarkerMode());
+  markerSwitch.addEventListener("pointerenter", () => plotApi.warmOrbitImages?.(), { once: true });
+  markerSwitch.addEventListener("focus", () => plotApi.warmOrbitImages?.(), { once: true });
   markerSwitch.addEventListener("click", () => {
     const next = markerSwitch.dataset.mode === "planets" ? "stars" : "planets";
     applyMarkerMode(next);

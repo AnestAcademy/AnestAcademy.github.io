@@ -1,5 +1,5 @@
 import { t, tx, getLang, isFromPracticeCert } from "../languages.js";
-import { esc, strip } from "./utils.js";
+import { esc, strip, safeHTML } from "./utils.js";
 import { DATA, CASE_TOPICS, scenarioClosed } from "./state.js";
 import { dragBoardHTML } from "./drag-drop.js";
 
@@ -56,18 +56,18 @@ export function stampHTML(q) {
   if (q.type === "mcq" || q.type === "yesno") return "";
   const showIdx = q.blanks.length > 1;
   const items = q.blanks.map((b, i) =>
-    `<span class="ans-chip">${showIdx ? `<span class="ans-n">[${i + 1}]</span>` : ""}<span class="ans-val">${strip(b.opts[b.a].en)}</span></span>`
+    `<span class="ans-chip">${showIdx ? `<span class="ans-n">[${i + 1}]</span>` : ""}<span class="ans-val">${esc(strip(b.opts[b.a].en))}</span></span>`
   ).join("");
   return `<div class="stamp txt"><span class="t">${t("ansTitle")}</span><span class="v">${items}</span></div>`;
 }
 
 /* ---------- thân câu hỏi (dùng chung cho ôn tập / thi / xem lại) ---------- */
 export function dropdownHTML(blank, index, value, done, actionAttr, placeholder = "— —") {
-  const label = strip(blank.label.en).replace(/"/g, "&quot;");
+  const label = esc(strip(blank.label.en));
   return `<label class="sel ${value != null ? "on" : ""}">
 <select ${actionAttr} data-i="${index}" ${done ? "disabled" : ""} aria-label="${label}">
-  <option value="">${placeholder}</option>
-  ${blank.order.map(id => `<option value="${id}" ${value === id ? "selected" : ""}>${blank.opts[id].en}</option>`).join("")}
+  <option value="">${esc(placeholder)}</option>
+  ${blank.order.map(id => `<option value="${esc(id)}" ${value === id ? "selected" : ""}>${esc(strip(blank.opts[id].en))}</option>`).join("")}
 </select><span class="cap"></span>
   </label>`;
 }
@@ -109,7 +109,7 @@ export function sentenceDropdownHTML(q, answers, done, actionAttr) {
 
 export function answerText(blank) {
   const answer = blank.opts[blank.a];
-  return strip(answer.en) + (getLang() === "vi" && answer.vi ? ` — ${esc(strip(answer.vi))}` : "");
+  return esc(strip(answer.en)) + (getLang() === "vi" && answer.vi ? ` — ${esc(strip(answer.vi))}` : "");
 }
 
 export function optionLetter(index) {
@@ -122,7 +122,7 @@ export function bodyHTML(q, a, done, act) {
     return `<ul class="opts">` + q.options.map((o, idx) => {
       const right = q.answer.includes(o.k), pick = (a || []).includes(o.k);
       const dk = optionLetter(idx);
-      return `<li><button class="opt" ${P} data-k="${o.k}" data-dk="${dk}" data-right="${right ? 1 : 0}" data-pick="${pick ? 1 : 0}"
+      return `<li><button class="opt" ${P} data-k="${esc(o.k)}" data-dk="${dk}" data-right="${right ? 1 : 0}" data-pick="${pick ? 1 : 0}"
       ${done ? 'aria-disabled="true"' : ""}>
     <span class="k">${dk}</span><span class="tx">${tx(o.t)}</span>
     <span class="mk mk-you">${t("markYou")}</span><span class="mk mk-ok">${t("markOk")}</span>
@@ -134,7 +134,7 @@ export function bodyHTML(q, a, done, act) {
     return `<ul class="ynlist">` + q.rows.map((r, i) => {
       const v = a ? a[i] : null;
       const right = v !== null && v === r.a;
-      const nm = `yn-${grp}-${q.id}-${i}`;
+      const nm = esc(`yn-${grp}-${q.id}-${i}`);
       return `<li class="yn" data-right="${right ? 1 : 0}">
     <div class="ynt">${tx(r.t)}</div>
     <div class="ynb" role="radiogroup">
@@ -167,7 +167,7 @@ export function bodyHTML(q, a, done, act) {
 export function revealHTML(q, verdict, showStamp = true) {
   const fromPracticeCert = isFromPracticeCert();
   const e = q.explain || {};
-  const keywords = e.key ? [e.key] : [];
+  const keywords = e.key ? [safeHTML(e.key)] : [];
   const elimination = [];
   const analyses = e.optionAnalysis || [];
   const displayedOptions = q.options || [];
@@ -178,14 +178,19 @@ export function revealHTML(q, verdict, showStamp = true) {
     const i = displayedOptions.findIndex(option => option.k === option_id);
     if (i < 0) continue;
     const prefix = useLetters ? optionLetter(i) + ". " : "";
-    const line = `<strong>${prefix}${displayedOptions[i].t.en}</strong> — ${reason}`;
+    const line = `<strong>${prefix}${safeHTML(displayedOptions[i].t.en)}</strong> — ${safeHTML(reason)}`;
     if (q.answer?.includes(option_id)) keywords.push(line);
     else elimination.push(line);
   }
-  elimination.push(...e.elim || []);
+  elimination.push(...(e.elim || []).map(safeHTML));
   const two = keywords.length > 0 && elimination.length > 0;
-  const recommendation = e.rec ? `<b>Khuyến nghị:</b> ${e.rec}` : "";
-  const body = [e.text, fromPracticeCert ? "" : recommendation].filter(Boolean).join("<br><br>");
+  const extraSections = [
+    e.memoryTip && `<strong>${t("secTip")}</strong><br>${safeHTML(e.memoryTip)}`,
+    e.questionAnalysis && `<strong>${t("secAsk")}</strong><br>${safeHTML(e.questionAnalysis)}`,
+    e.relatedKnowledge && `<strong>${t("secRelated")}</strong><br>${safeHTML(e.relatedKnowledge)}`
+  ];
+  const recommendation = e.rec ? `<b>${t("recLabel")}</b> ${safeHTML(e.rec)}` : "";
+  const body = [e.text ? safeHTML(e.text) : "", ...extraSections, fromPracticeCert ? "" : recommendation].filter(Boolean).join("<br><br>");
   const explanation = body
     ? `<div class="explanation-text"><h4 class="sech">${t("secExp")}</h4><p class="prose">${body}</p></div>` : "";
   let secs = fromPracticeCert ? explanation : "";

@@ -121,7 +121,12 @@ function bindEvents() {
   }, true);
 
   document.addEventListener("click", ev => {
-    if (ev.target.id === "caseModal") { closeCaseModal(); return; }
+    if (ev.target.id === "caseModal") {
+      const ignore = ev.target._pressInside;
+      ev.target._pressInside = false;
+      if (!ignore) closeCaseModal();
+      return;
+    }
     const studyRecord = S.mode === "study" && !ev.target.closest("#caseModal") && ev.target.closest(".rec[data-id]");
     if (studyRecord) selectStudyRecord(studyRecord);
     if (useDragButton(ev)) return;
@@ -451,14 +456,12 @@ function bindEvents() {
   document.addEventListener("keydown", ev => {
     const previousPick = lastLetterRecord;
     lastLetterRecord = null;
-    if ($("dialog[open]")) return;
+    if ($("dialog[open]:not(#caseModal)")) return;
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const tag = (ev.target.tagName || "").toLowerCase();
     const typing = tag === "input" || tag === "textarea" || tag === "select";
     if (ev.key === "Escape") {
-      const dialogs = $$(".ov");
-      if (dialogs.length) dialogs.forEach(n => n.remove());
-      else if (S.caseModal) closeCaseModal();
+      if (S.caseModal) closeCaseModal();
       else if (document.body.dataset.drawer) setDrawer();
       if (typing) ev.target.blur();
       return;
@@ -467,7 +470,6 @@ function bindEvents() {
     if (typing || ev.target.isContentEditable) return;
     if (ev.target.closest?.(".case-reference, .case-modal-ref") || ev.target.matches?.(".case-pane")) return;
     if (ev.key === "?") { ev.preventDefault(); helpDialog(); return; }
-    if (document.querySelector(".ov")) return;
 
     const node = S.mode === "study" && (S.caseModal ? $("#caseModal .rec")
       : S.cur && document.getElementById("rec-" + S.cur));

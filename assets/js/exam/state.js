@@ -161,9 +161,9 @@ export function mountShell() {
             <div class="slist" id="fType"></div>
           </div>
           <div class="blk hide" id="fCategoryBlk"></div>
+          <button class="vrow tip-trigger hide" id="btnExamTip" type="button"><span class="ic" data-icon="bulb"></span><span data-t="examTipBtn">Mẹo ôn &amp; thi</span></button>
           <div class="blk">
             <span class="lbl" data-t="lTopics">Chủ đề &amp; mức thuộc bài</span>
-            <button class="vrow tip-trigger hide" id="btnExamTip" type="button"><span class="ic" data-icon="bulb"></span><span data-t="examTipBtn">Mẹo ôn &amp; thi</span></button>
             <div class="tlist" id="fTopics"></div>
           </div>
           <div class="blk">

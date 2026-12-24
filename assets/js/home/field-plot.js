@@ -192,13 +192,22 @@ export function mountFieldPlot() {
         cosmicPlanetEngines = createCosmicPlanetEngines();
         for (const [id, slot] of cosmicPortraitSlots) {
           const engine = cosmicPlanetEngines[id];
-          if (engine && engine.hasWebGL && slot.swatch) slot.swatch.classList.add("has-3d");
+          if (engine && engine.hasWebGL && slot.swatch) {
+            slot.swatch.classList.add("has-3d");
+          } else if (slot.fallbackImg && slot.thumbSrc && !slot.fallbackImg.getAttribute("src")) {
+            slot.fallbackImg.src = slot.thumbSrc;
+          }
         }
         syncCosmicPortraits();
         render();
         return cosmicPlanetEngines;
       }).catch(error => {
         cosmicLoadPromise = null;
+        for (const slot of cosmicPortraitSlots.values()) {
+          if (slot.fallbackImg && slot.thumbSrc && !slot.fallbackImg.getAttribute("src")) {
+            slot.fallbackImg.src = slot.thumbSrc;
+          }
+        }
         console.error("Failed to load cosmic planets:", error);
         return null;
       });
@@ -329,8 +338,9 @@ export function mountFieldPlot() {
         <path d="M32 -0.5v12M32 52.5v12M-0.5 32h12M52.5 32h12" stroke-width="1.15" stroke-opacity="0.9"/>
       </svg>
       <span class="satellite-planet${has3d ? " has-3d" : ""}" data-ringed="${Boolean(exam.ringed)}" data-live3d="${exam.live3d || ""}">
-        <img src="${exam.orbitPlanetSrc}" alt="" width="256" height="256" draggable="false">
-        ${has3d ? '<canvas width="160" height="160" aria-hidden="true"></canvas>' : ""}
+        ${has3d
+          ? '<canvas width="160" height="160" aria-hidden="true"></canvas>'
+          : '<img alt="" width="256" height="256" draggable="false">'}
       </span>
     `;
     const spinDurations = [17, 22, 19, 16, 21];
@@ -341,7 +351,7 @@ export function mountFieldPlot() {
     reticle.style.animationDirection = spinDirection;
     const planetWrap = marker.querySelector(".satellite-planet");
     if (planetWrap) planetWrap.style.setProperty("--planet-size-mult", String(exam.orbitPlanetScale ?? 1));
-    const planetImgNode = planetWrap?.querySelector("img");
+    const planetImgNode = planetWrap?.querySelector("img") ?? null;
     const planetCanvasNode = planetWrap?.querySelector("canvas") ?? null;
     if (planetImgNode) {
       planetImgNode.style.setProperty("--planet-spin-duration", spinDuration + "s");
@@ -362,7 +372,7 @@ export function mountFieldPlot() {
     const peers = EXAMS.filter(other => other.vendor === exam.vendor);
     // Even spacing and a shared speed keep each vendor's stars apart on its orbit.
     const phase = orbit.phase + peers.indexOf(exam) * tau / peers.length;
-    const entry = { exam, button, marker, orbit, phase, spinDirection, spinDuration, planetCanvas: planetCanvasNode };
+    const entry = { exam, button, marker, orbit, phase, spinDirection, spinDuration, planetCanvas: planetCanvasNode, orbitImg: planetImgNode };
     if (!disabled) {
       holdOnHover(button);
       button.addEventListener("click", event => {
@@ -1398,11 +1408,11 @@ export function mountFieldPlot() {
     if (planetGlint) planetGlint.style.animationDirection = entry.spinDirection;
     leader.style.setProperty("--planet-ink", ink);
 
+    const engine = exam.live3d ? live3dPlanets[exam.live3d] : null;
+    const use3d = Boolean(engine);
     const applyPortrait = () => {
-      planetImg.src = exam.planetSrc;
+      if (!use3d) planetImg.src = exam.planetSrc;
       planetFrame.dataset.star = exam.star;
-      const engine = exam.live3d ? live3dPlanets[exam.live3d] : null;
-      const use3d = Boolean(engine);
       planetFrame.dataset.ringed = String(Boolean(exam.ringed));
       planetFrame.dataset.live3d = exam.live3d || "";
       planetFrame.classList.toggle("has-3d", use3d);
@@ -1412,7 +1422,11 @@ export function mountFieldPlot() {
       }
     };
     clearTimeout(switchTimer);
-    if (wasOpen && planetImg.getAttribute("src") !== exam.planetSrc) {
+    const currentPortraitKey = planetFrame.classList.contains("has-3d")
+      ? "3d:" + planetFrame.dataset.live3d
+      : planetImg.getAttribute("src");
+    const nextPortraitKey = use3d ? "3d:" + exam.live3d : exam.planetSrc;
+    if (wasOpen && currentPortraitKey !== nextPortraitKey) {
       planetFrame.classList.add("is-switching");
       switchTimer = setTimeout(() => {
         applyPortrait();
@@ -1629,15 +1643,34 @@ export function mountFieldPlot() {
   document.addEventListener("visibilitychange", syncMotion);
   new ResizeObserver(resize).observe(plot);
   new ResizeObserver(measureCard).observe(card);
+  function ensureOrbitPlanetImages() {
+    for (const entry of satellites) {
+      if (entry.orbitImg && !entry.orbitImg.getAttribute("src")) {
+        entry.orbitImg.src = entry.exam.orbitPlanetSrc;
+      }
+    }
+  }
+
+  function preloadActive2dPortraits() {
+    for (const exam of EXAMS) {
+      if (exam.disabled || (exam.live3d && live3dPlanets[exam.live3d])) continue;
+      new Image().src = exam.planetSrc;
+    }
+  }
+
   resize();
   syncMotion();
+  if (typeof requestIdleCallback === "function") requestIdleCallback(preloadActive2dPortraits, { timeout: 1500 });
+  else setTimeout(preloadActive2dPortraits, 250);
   return {
     repaint() {
       refreshFieldInk();
       render();
     },
+    warmOrbitImages: ensureOrbitPlanetImages,
     setMarkerMode(mode) {
       plot.dataset.markerMode = mode;
+      if (mode === "planets") ensureOrbitPlanetImages();
       syncRingedPlanet();
       if (selected) positionCard();
     },
@@ -1655,9 +1688,9 @@ export function mountFieldPlot() {
       if (anyVisible) ensureCosmicPlanetsLoaded();
       render();
     },
-    registerCosmicPortrait(id, canvasEl, swatchEl) {
+    registerCosmicPortrait(id, canvasEl, swatchEl, fallbackImg = null, thumbSrc = null) {
       if (!canvasEl) return false;
-      cosmicPortraitSlots.set(id, { canvas: canvasEl, swatch: swatchEl });
+      cosmicPortraitSlots.set(id, { canvas: canvasEl, swatch: swatchEl, fallbackImg, thumbSrc });
       const engine = cosmicPlanetEngines?.[id];
       if (engine && engine.hasWebGL) {
         if (swatchEl) swatchEl.classList.add("has-3d");

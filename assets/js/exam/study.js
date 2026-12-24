@@ -404,7 +404,7 @@ export function openCaseModal(topic, qId = null) {
   const list = ALL.filter(q => q.topic === topic);
   if (!list.length) return;
   const initial = (qId && list.find(q => q.id === qId)) || list.find(q => !S.p[q.id]?.done) || list[0];
-  S.caseModal = { topic, qId: initial.id, prevScenarioId: null };
+  S.caseModal = { topic, qId: initial.id, prevScenarioId: null, trigger: document.activeElement };
   document.body.classList.add("has-case-modal");
   if (document.body.dataset.drawer) setDrawer();
   renderCaseModal();
@@ -413,11 +413,19 @@ export function openCaseModal(topic, qId = null) {
 
 export function closeCaseModal() {
   if (!S.caseModal) return;
-  const topic = S.caseModal.topic;
+  const { topic, trigger } = S.caseModal;
   S.caseModal = null;
   document.body.classList.remove("has-case-modal");
-  $("#caseModal")?.remove();
-  $(`#fTopics [data-f-key="topic"][data-v="${topic}"]`)?.focus({ preventScroll: true });
+  const dlg = $("#caseModal");
+  if (dlg) {
+    if (dlg.open) dlg.close();
+    dlg.remove();
+  }
+  if (trigger && trigger.isConnected && !trigger.closest?.("[inert]") && typeof trigger.focus === "function") {
+    trigger.focus({ preventScroll: true });
+  } else {
+    $(`#fTopics [data-f-key="topic"][data-v="${topic}"]`)?.focus({ preventScroll: true });
+  }
 }
 
 export function renderCaseModal(focusSel) {
@@ -439,9 +447,12 @@ export function renderCaseModal(focusSel) {
   S.caseModal.prevScenarioId = scenarioKey;
 
   if (!ov) {
-    ov = document.createElement("div");
+    ov = document.createElement("dialog");
     ov.id = "caseModal";
-    ov.className = "case-modal-ov";
+    ov.className = "case-modal-dialog";
+    ov.setAttribute("aria-labelledby", "caseModalTitle");
+    ov.addEventListener("pointerdown", ev => { ov._pressInside = ev.target !== ov; });
+    ov.addEventListener("close", () => { if (S.caseModal) closeCaseModal(); });
     document.body.appendChild(ov);
   }
 
@@ -457,7 +468,7 @@ export function renderCaseModal(focusSel) {
   }).join("");
 
   const statTxt = t("caseProgress", s.done, s.total) + (s.done ? ` · ${pct(s.right, s.done)}%` : "");
-  ov.innerHTML = `<div class="case-modal" role="dialog" aria-modal="true" aria-labelledby="caseModalTitle">
+  ov.innerHTML = `<div class="case-modal">
   <header class="case-modal-head">
     <div class="case-modal-meta">
       <h2 class="case-modal-title" id="caseModalTitle">${esc(title)}</h2>
@@ -479,6 +490,7 @@ export function renderCaseModal(focusSel) {
   </div>
 </div>`;
 
+  if (!ov.open) ov.showModal();
   const refPane = ov.querySelector(".case-modal-ref-scroll");
   if (refPane && prevRefScroll) refPane.scrollTop = prevRefScroll;
   const qPane = ov.querySelector(".case-modal-q");
@@ -530,7 +542,7 @@ export function recordHTML(q, opts = {}) {
 </div>` : "";
 
   const domId = inModal ? `case-rec-${q.id}` : `rec-${q.id}`;
-  return `<article class="rec ${!inModal && S.cur === q.id ? "cur" : ""}" id="${domId}" data-id="${q.id}" data-done="${r.done ? 1 : 0}">
+  return `<article class="rec ${!inModal && S.cur === q.id ? "cur" : ""}" id="${esc(domId)}" data-id="${esc(q.id)}" data-done="${r.done ? 1 : 0}">
 <div class="rechead"><span class="idx">${pad2(q.idx)}</span><div class="tags">${tags.join("")}</div></div>
 ${promptHTML(q)}
 ${locked ? "" : `<div class="qbody">${bodyHTML(q, shownAnswers, r.done, "ans")}</div>`}

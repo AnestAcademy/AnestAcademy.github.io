@@ -9,17 +9,15 @@ function buildExplanation(question) {
 
   const rows = new Map(explanation.row_analysis?.map(item => [item.row_id, item.reason]));
   const rowText = question.rows?.map(row => rows.get(row.id)).filter(Boolean).join("<br>");
-  const sections = [
-    explanation.summary, rowText, explanation.details_html,
-    explanation.memory_tip && "<strong>MẸO NHỚ</strong><br>" + explanation.memory_tip,
-    explanation.question_analysis && "<strong>ĐỀ HỎI GÌ</strong><br>" + explanation.question_analysis,
-    explanation.related_knowledge && "<strong>KIẾN THỨC LIÊN QUAN</strong><br>" + explanation.related_knowledge
-  ];
+  const sections = [explanation.summary, rowText, explanation.details_html];
   return {
     key: keywords.join("<br>"),
     elim: explanation.elimination_html || [],
     optionAnalysis: explanation.option_analysis || [],
     text: sections.filter(Boolean).join("<br><br>"),
+    memoryTip: explanation.memory_tip,
+    questionAnalysis: explanation.question_analysis,
+    relatedKnowledge: explanation.related_knowledge,
     rec: explanation.recommendation,
     references: explanation.references || [],
     citation: explanation.citation

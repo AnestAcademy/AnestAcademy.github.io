@@ -287,7 +287,12 @@ export function syncProgress(force = false) {
     const lostControl = ownsExam() && d.exam && d.exam.owner !== store.tabId;
     const viewOnly = S.exam?.viewOnly && S.exam.started === d.exam?.started;
     clearInterval(S.exam?.timer);
-    $(".ov[data-exam-action]")?.remove();
+    const prompt = $("dialog[data-exam-action]");
+    if (prompt) {
+      prompt.dataset.silentClose = "1";
+      if (prompt.open) prompt.close();
+      prompt.remove();
+    }
     S.exam = restoreExam(d.exam, d.v) || defaultExam();
     if (viewOnly) S.exam.viewOnly = true;
     if (lostControl) toast(t("viewOnlyNotice"));

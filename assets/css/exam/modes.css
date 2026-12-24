@@ -416,19 +416,25 @@ td.table-empty {
   font-size: 16px;
 }
 
-.ov {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: grid;
-  place-items: center;
-  padding: 16px;
+.modal-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.modal-dialog::backdrop,
+.progress-dialog::backdrop {
   background: rgb(5 6 13 / .65);
 }
 
-.ov .box,
+.modal-dialog .box,
 .progress-dialog {
-  width: min(100%, 520px);
+  width: min(calc(100vw - 32px), 520px);
   max-height: calc(100dvh - 34px);
   overflow: auto;
   padding: 20px;
@@ -440,7 +446,7 @@ td.table-empty {
   overscroll-behavior: contain;
 }
 
-.ov h3,
+.modal-dialog h3,
 .progress-dialog h3 {
   margin-bottom: 16px;
   font-size: 18px;
@@ -448,23 +454,23 @@ td.table-empty {
   letter-spacing: -.025em;
 }
 
-.ov .box > p {
+.modal-dialog .box > p {
   margin: 0 0 16px;
   color: var(--ink-2);
   font-size: 14px;
 }
 
-.ov .box.tip-box {
-  width: min(100%, 480px);
+.modal-dialog .box.tip-box {
+  width: min(calc(100vw - 32px), 480px);
   border-radius: 20px;
 }
 
-.ov .box.tip-box:not(.has-cols) .tip-list {
+.modal-dialog .box.tip-box:not(.has-cols) .tip-list {
   margin-bottom: 18px;
 }
 
-.ov .box.tip-box.has-cols {
-  width: min(100%, 960px);
+.modal-dialog .box.tip-box.has-cols {
+  width: min(calc(100vw - 32px), 960px);
   padding: 20px;
 }
 
@@ -700,7 +706,7 @@ td.table-empty {
 }
 
 @media screen and (max-width: 780px) {
-  .ov .box.tip-box.has-cols {
+  .modal-dialog .box.tip-box.has-cols {
     padding: 18px;
   }
 
@@ -782,13 +788,14 @@ td.table-empty {
   margin-top: 12px;
 }
 
-.ov.zoom {
+.zoom-dialog {
   cursor: zoom-out;
 }
 
-.ov.zoom img {
-  max-width: 100%;
-  max-height: 92vh;
+.zoom-dialog img {
+  display: block;
+  max-width: calc(100vw - 32px);
+  max-height: min(92dvh, calc(100dvh - 32px));
   border: 1px solid var(--rule-2);
   border-radius: 10px;
 }
@@ -1036,9 +1043,15 @@ td.table-empty {
 
   .rail-in,
   .aside-in {
+    display: flex;
+    flex-direction: column;
     height: 100%;
     max-height: none;
+    overflow: hidden;
     padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)) 16px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow);
   }
 
   .rail-in {
@@ -1046,13 +1059,7 @@ td.table-empty {
   }
 
   .aside-in {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid var(--rule);
     border-radius: 16px 0 0 16px;
-    background: var(--surface);
-    box-shadow: var(--shadow);
   }
 
   .rail-in>.stack,
@@ -1168,11 +1175,6 @@ td.table-empty {
 
   .app {
     margin-top: 12px;
-  }
-
-  .rail .blk+.blk {
-    padding-top: 10px;
-    border-top: 1px solid var(--rule);
   }
 
   .srow,
@@ -1440,7 +1442,7 @@ td.table-empty {
   .aside,
   .bar,
   .flagbtn,
-  .ov,
+  dialog,
   .toast {
     display: none !important;
   }

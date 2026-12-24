@@ -238,13 +238,16 @@
 }
 
 .vrow.tip-trigger {
-  margin-bottom: 8px;
-  min-height: 34px;
-  padding: 6px 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  gap: 8px;
   border-color: var(--accent-border);
+  border-radius: 16px;
   background: var(--accent-soft);
+  box-shadow: var(--shadow);
   color: var(--accent-emphasis);
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .vrow.tip-trigger:hover {
@@ -338,7 +341,7 @@
 }
 
 .btn:is([data-act="check"], [data-act="reveal"], [data-act="again"], [data-act="start"], .answer-details-toggle),
-.ov .act:has(> [data-yes].danger)>.btn {
+.modal-dialog .act:has(> [data-yes].danger)>.btn {
   height: 36px;
   min-height: 0;
   border-radius: 10px;

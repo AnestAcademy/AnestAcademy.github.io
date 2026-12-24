@@ -2,8 +2,9 @@
   "name": "anest-learning",
   "private": true,
   "scripts": {
+    "sync": "node tools/validate-data.js --sync",
     "validate": "node tools/validate-data.js",
-    "test": "node tools/validate-data.js && node --test tools/progress.test.mjs"
+    "test": "node tools/validate-data.js && node --test tools/progress.test.mjs tools/catalog-validation.test.mjs"
   },
   "devDependencies": {
     "ajv": "^8.17.1"

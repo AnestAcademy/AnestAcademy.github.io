@@ -1,33 +1,40 @@
+import { EXAM_COUNTS } from "./exam-counts.js";
+
 export const TAU = 2 * Math.PI;
 
-export const EXAMS = [
+export const EXAM_CATALOG = [
   {
-    id: "CCDV-P", vendor: "Anthropic", name: "Claude Certified Developer", questions: 172,
+    id: "CCDV-P", vendor: "Anthropic", name: "Claude Certified Developer",
     level: "Professional", shape: "sphere", star: "blue", live3d: "iceMoon", orbitPlanetScale: .86,
     planetSrc: "./assets/images/planet-ccdv-ice.jpg", orbitPlanetSrc: "./assets/images/planet-ccdv-ice.jpg", portraitGlow: "126 220 255"
   },
   {
-    id: "CCAR-F", vendor: "Anthropic", name: "Claude Certified Architect", questions: 338,
+    id: "CCAR-F", vendor: "Anthropic", name: "Claude Certified Architect",
     level: "Foundations", shape: "crystal", star: "rose", orbitPlanetScale: .82,
     planetSrc: "./assets/images/planet-ccar.jpg", orbitPlanetSrc: "./assets/images/planet-ccar.png", portraitGlow: "255 138 184"
   },
   {
-    id: "GH-600", vendor: "Microsoft", name: "Developing in Agentic AI Systems", questions: 98,
+    id: "GH-600", vendor: "Microsoft", name: "Developing in Agentic AI Systems",
     level: "Intermediate", shape: "octahedron", star: "gold", orbitPlanetScale: .94,
     planetSrc: "./assets/images/planet-gh600.jpg", orbitPlanetSrc: "./assets/images/planet-gh600.png", portraitGlow: "255 212 104"
   },
   {
     id: "AB-620", vendor: "Microsoft", name: "Designing and Building Integrated AI Agent Solutions in Copilot Studio",
-    questions: 111, level: "Associate", shape: "ringed", star: "amber", orbitPlanetScale: 1.04,
+    level: "Associate", shape: "ringed", star: "amber", orbitPlanetScale: 1.04,
     planetSrc: "./assets/images/planet-ab620.jpg", orbitPlanetSrc: "./assets/images/planet-ab620.png", portraitGlow: "255 154 88"
   },
   {
     id: "AB-731", vendor: "Microsoft", name: "AI Transformation Leader",
-    questions: 110, level: "Beginner", shape: "cube", star: "violet", ringed: true, live3d: "ringed", orbitPlanetScale: 1,
+    level: "Beginner", shape: "cube", star: "violet", ringed: true, live3d: "ringed", orbitPlanetScale: 1,
     planetSrc: "./assets/images/planet-ab731.jpg", orbitPlanetSrc: "./assets/images/planet-ab731.png", planetScale: .86, portraitGlow: "198 138 255",
     disabled: true
   }
 ];
+
+export const EXAMS = EXAM_CATALOG.map(exam => ({
+  ...exam,
+  questions: EXAM_COUNTS[exam.id] ?? 0
+}));
 
 // Registry of decorative cosmic planets controlled by the right slide-out settings drawer.
 export const COSMIC_PLANETS = [

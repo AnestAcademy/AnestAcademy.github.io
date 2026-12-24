@@ -368,7 +368,12 @@ function finishExam() {
   if (!e || e.phase !== "run") return;
   clearInterval(e.timer);
   e.timer = null;
-  $(".ov[data-exam-action]")?.remove();
+  const prompt = $("dialog[data-exam-action]");
+  if (prompt) {
+    prompt.dataset.silentClose = "1";
+    if (prompt.open) prompt.close();
+    prompt.remove();
+  }
   const now = Date.now();
   const ended = e.duration ? Math.min(now, e.started + e.duration * 1000) : now;
   const secs = Math.max(0, Math.floor((ended - e.started) / 1000));

@@ -480,11 +480,6 @@ img {
   flex-direction: column;
   max-height: calc(100vh - var(--offset) - var(--gap));
   max-height: calc(100dvh - var(--offset) - var(--gap));
-  padding: 16px 6px 16px 16px;
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
   overflow: hidden;
 }
 
@@ -493,29 +488,23 @@ img {
   flex: 1;
   align-content: start;
   overflow-y: auto;
-  padding-inline-end: 10px;
   scrollbar-color: var(--thumb) transparent;
   scrollbar-width: thin;
 }
 
 .rail-in>.stack.has-scroll {
-  padding-inline-end: 4px;
+  padding-inline-end: 6px;
 }
 
 .stack,
 .sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 
 .sheet {
   gap: var(--gap);
-}
-
-.rail .blk+.blk {
-  border-top: 1px solid var(--rule);
-  padding-top: 13px;
 }
 
 .blk>.lbl {
@@ -523,6 +512,7 @@ img {
   margin-bottom: 8px;
 }
 
+.rail .blk,
 .aside .blk {
   min-width: 0;
   padding: 16px;

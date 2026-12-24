@@ -1,3 +1,5 @@
+import { safeHTML } from "./exam/utils.js";
+
 /* ---------- i18n giao diện ---------- */
 let examData = null;
 let fromPracticeCert = false;
@@ -31,6 +33,7 @@ export const T = {
     verdictParts: (correct, total) => `${correct}/${total} đúng`,
     secKey: "Phân tích từ khóa", secElim: "Phương pháp loại trừ",
     secExp: () => fromPracticeCert ? "Đáp án từ Practice Cert" : "Giải thích",
+    secTip: "MẸO NHỚ", secAsk: "ĐỀ HỎI GÌ", secRelated: "KIẾN THỨC LIÊN QUAN", recLabel: "Khuyến nghị:",
     showDetails: "Hiện chi tiết", hideDetails: "Ẩn chi tiết",
     source: "Nguồn",
     questionSource: "Câu hỏi gốc",
@@ -120,6 +123,7 @@ export const T = {
     verdictParts: (correct, total) => `${correct}/${total} correct`,
     secKey: "Keyword analysis", secElim: "Ruling out the rest",
     secExp: () => fromPracticeCert ? "Practice Cert answer key" : "Explanation",
+    secTip: "MEMORY TIP", secAsk: "WHAT IS ASKED", secRelated: "RELATED CONCEPTS", recLabel: "Recommendation:",
     showDetails: "Show details", hideDetails: "Hide details",
     source: "Source",
     questionSource: "Original question",
@@ -209,8 +213,9 @@ export function t(key, ...args) {
 // Always show the original English text, plus a translation if available.
 export function tx(text) {
   if (!text) return "";
-  if (currentLang === "en" || !text[currentLang]) return text.en;
-  return text.en + `<span class="gloss">${text[currentLang]}</span>`;
+  const en = safeHTML(text.en);
+  if (currentLang === "en" || !text[currentLang]) return en;
+  return en + `<span class="gloss">${safeHTML(text[currentLang])}</span>`;
 }
 
 const CCDV_PICK_KEYWORDS = [
