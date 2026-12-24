@@ -3,6 +3,7 @@ import { createLiquidCore } from "./planets/core.js";
 import { createRingedPlanet } from "./planets/ringed.js";
 import { createIceMoonPlanet } from "./planets/ice-moon.js";
 import { createDeepSpaceBackdrops } from "./backdrops.js";
+import { onPlanetContextRestored } from "./webgl-utils.js";
 
 function loop(samples, pointAt) {
   return Array.from({ length: samples + 1 }, (_, i) => pointAt(tau * i / samples));
@@ -1641,6 +1642,7 @@ export function mountFieldPlot() {
   motionButton.addEventListener("click", () => { paused = !paused; syncMotion(); });
   reducedMotion.addEventListener("change", syncMotion);
   document.addEventListener("visibilitychange", syncMotion);
+  onPlanetContextRestored(() => render());
   new ResizeObserver(resize).observe(plot);
   new ResizeObserver(measureCard).observe(card);
   function ensureOrbitPlanetImages() {

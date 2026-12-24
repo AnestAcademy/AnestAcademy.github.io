@@ -1,4 +1,14 @@
-import { TAU as tau } from "./catalog.js";
+const GALAXIES = [
+  // Lower-left warm-core spiral.
+  { u: .13, v: .83, radius: .06875, tilt: .60, squash: 2.2, spin: -.07, phase: .55,
+    twist: 3.15, gain: 1.08, size: 288, noiseSeed: 19.7 },
+  // Mid-right on desktop, upper-right in portrait.
+  { u: .86, v: .50, pv: .17, radius: .056, tilt: -.34, squash: 2.25, spin: .065, phase: 2.1,
+    twist: -3.25, gain: 1.02, size: 288, noiseSeed: 73.1 },
+  // Smaller, distant upper-left spiral.
+  { u: .45, v: .10, pu: .44, pv: .10, radius: .038, tilt: 0, squash: 2.65, spin: .045, phase: 1.15,
+    twist: -3.4, gain: .74, size: 200, noiseSeed: 129.4 }
+];
 
 // Pure procedural deep-space nebulae, dust rifts, distant micro-galaxy & star dust for Dark + Light themes (baked once, zero images).
 export function createDeepSpaceBackdrops() {
@@ -11,11 +21,22 @@ export function createDeepSpaceBackdrops() {
   const lightCtx = lightCache.getContext("2d");
   if (!darkCtx || !lightCtx) return null;
 
+  const galaxies = GALAXIES.map((spec) => {
+    const dark = document.createElement("canvas");
+    const light = document.createElement("canvas");
+    dark.width = dark.height = light.width = light.height = spec.size;
+    return { ...spec, dark, light };
+  });
+
+  // Pack the nebula and transparent galaxy sprites into one copy per theme.
+  const galaxyRowHeight = Math.max(...galaxies.map(({ size }) => size));
+  const atlasW = Math.max(bgW, galaxies.reduce((sum, { size }) => sum + size, 0));
+  const atlasH = bgH + galaxyRowHeight;
   let baked = false;
   const glCanvas = document.createElement("canvas");
-  glCanvas.width = bgW;
-  glCanvas.height = bgH;
-  const gl = glCanvas.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false });
+  glCanvas.width = atlasW;
+  glCanvas.height = atlasH;
+  const gl = glCanvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
   if (gl) {
     const vsSrc = `
       attribute vec2 aPos;
@@ -33,6 +54,8 @@ precision mediump float;
 #endif
       varying vec2 vUv;
       uniform float uLight;
+      // Spiral twist, exposure, noise seed and sprite size (0 selects the nebula).
+      uniform vec4 uGalaxy;
 
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -64,8 +87,144 @@ precision mediump float;
         return exp(-dot(d, d) * k);
       }
 
+      float galaxyHash(vec2 p) {
+        vec3 h = fract(vec3(p.xyx) * vec3(0.1031, 0.1137, 0.1379) + uGalaxy.z * 0.1067);
+        h += dot(h, h.yzx + 3.33);
+        return fract((h.x + h.y) * h.z);
+      }
+
+      float galaxyFbm(vec2 p) {
+        float value = 0.0;
+        float amplitude = 0.5;
+        for (int octave = 0; octave < 4; octave++) {
+          vec2 cell = floor(p);
+          vec2 f = fract(p);
+          vec2 w = f * f * (3.0 - 2.0 * f);
+          float bottom = mix(galaxyHash(cell), galaxyHash(cell + vec2(1.0, 0.0)), w.x);
+          float top = mix(galaxyHash(cell + vec2(0.0, 1.0)), galaxyHash(cell + 1.0), w.x);
+          value += amplitude * mix(bottom, top, w.y);
+          p = vec2(p.x * 1.66 - p.y * 1.20 + 6.7, p.x * 1.20 + p.y * 1.66 - 3.9);
+          amplitude *= 0.5;
+        }
+        return value;
+      }
+
+      // Stretch the noise along the logarithmic spiral for feathery gas and dust.
+      float spiralFbm(float psi, float logR, float across, float along, vec2 seed) {
+        vec2 direction = vec2(cos(psi), sin(psi));
+        vec2 crossDirection = vec2(-direction.y, direction.x);
+        float a = galaxyFbm(direction * across + logR * along * vec2(1.0, -0.72) + seed);
+        float b = galaxyFbm(crossDirection * across * 1.28 + logR * along * vec2(-1.12, 0.88) + vec2(-seed.y, seed.x));
+        return a * 0.56 + b * 0.44;
+      }
+
+      // One jittered star per cell at most. Keep the halo inside its cell so no
+      // neighbour lookup is needed. Screen by spiral phase to trace the arms.
+      vec4 addGalaxyStars(vec4 base, vec2 uv, float grid, bool dust) {
+        vec2 cell = floor(uv * grid);
+        vec2 jitter = vec2(galaxyHash(cell + vec2(15.0, 28.0)), galaxyHash(cell + vec2(41.0, 8.0)));
+        vec2 center = mix(vec2(0.23), vec2(0.77), jitter);
+        float pixelDistance = length(fract(uv * grid) - center) * uGalaxy.w / grid;
+        float radial = length((cell + center) * (2.0 / grid) - 1.0);
+        float maxHalo = min(dust ? 1.35 : 1.60, 0.23 * uGalaxy.w / grid);
+        if (pixelDistance >= maxHalo || radial >= 0.96) return base;
+
+        vec2 p = (cell + center) * (2.0 / grid) - 1.0;
+        float psi = atan(p.y, p.x) - uGalaxy.x * log(radial + 0.068);
+        float arm = 0.5 + 0.5 * cos(2.0 * psi);
+        float chance = (dust ? 0.07 : 0.035) + 0.30 * pow(arm, 1.6);
+        chance *= 1.0 - smoothstep(0.76, 0.98, radial) * 0.72;
+        float pick = galaxyHash(cell + vec2(grid, 19.0));
+        if (pick >= chance || (uLight > 0.5 && pick > chance * 0.55)) return base;
+
+        float brightness = galaxyHash(cell + vec2(8.0, grid));
+        float halo = maxHalo * mix(0.55, 1.0, brightness);
+        float falloff = max(0.0, 1.0 - pixelDistance / halo);
+        float core = 1.0 - smoothstep(0.12, 0.60, pixelDistance);
+        float alpha = max(falloff * mix(0.38, 0.86, brightness), core * brightness);
+        bool warm = radial < 0.38;
+        vec3 tint = warm ? vec3(1.0, 0.91, 0.81) : vec3(0.81, 0.90, 1.0);
+        if (uLight > 0.5) {
+          tint = (warm ? vec3(118.0, 84.0, 58.0) : vec3(52.0, 78.0, 132.0)) / 255.0;
+          alpha *= 0.54;
+        } else {
+          tint = mix(tint, vec3(1.0), core);
+        }
+        return vec4(tint * alpha, alpha) + base * (1.0 - alpha);
+      }
+
+      vec4 spiralGalaxy(vec2 uv) {
+        vec2 p = uv * 2.0 - 1.0;
+        float r = length(p);
+        if (r >= 1.0) return vec4(0.0);
+
+        float logR = log(r + 0.068);
+        float macroCloud = galaxyFbm(p * 3.1 + vec2(3.1, -1.9));
+        float cloud = galaxyFbm(p * 8.4 + vec2(-4.2, 2.7) + macroCloud * vec2(1.4, -1.2));
+        float billow = galaxyFbm(p * 16.0 + cloud * vec2(2.1, -1.8));
+        float warp = (macroCloud - 0.5) * 1.05 + (cloud - 0.5) * 0.32;
+        float psi = atan(p.y, p.x) - uGalaxy.x * logR + warp;
+
+        float arm2 = 0.5 + 0.5 * cos(2.0 * psi);
+        float arm3 = 0.5 + 0.5 * cos(3.0 * psi + 1.60);
+        float arm4 = 0.5 + 0.5 * cos(4.0 * psi + 0.85);
+        float armRidge = pow(arm2, 1.65) * 0.78 + pow(arm4, 2.1) * 0.20 + pow(arm3, 2.3) * 0.16;
+        float coarse = spiralFbm(psi, logR, 2.2, 2.8, vec2(2.3, -4.1));
+        float fine = spiralFbm(psi + 0.4, logR, 4.1, 4.6, vec2(-5.8, 3.4));
+        float starClouds = 0.26 + 1.08 * pow(coarse * 0.42 + fine * 0.26 + cloud * 0.20 + billow * 0.12, 1.12);
+
+        float dustZone = smoothstep(0.11, 0.25, r) * (1.0 - smoothstep(0.72, 0.96, r));
+        float dustField1 = spiralFbm(psi + 0.65, logR, 2.7, 3.4, vec2(9.2, -2.7));
+        float dustField2 = spiralFbm(psi + 1.40, logR, 4.8, 5.2, vec2(-3.4, 8.1));
+        float dustInner = pow(0.5 + 0.5 * cos(2.0 * psi + 1.38 + (dustField1 - 0.5) * 1.55), 2.1);
+        float dustSpur = pow(max(0.0, 1.0 - abs((dustField2 * 0.68 + cloud * 0.32) * 2.0 - 1.0) * 2.1), 2.0);
+        float dust = dustZone * min(1.0, (dustInner * (0.42 + 0.78 * dustField1) + dustSpur * 0.56) * (0.55 + 0.75 * cloud));
+        float dustTransmission = 1.0 - 0.86 * dust;
+
+        float rimFade = (1.0 - smoothstep(0.58, 0.995, r)) * pow(max(0.0, 1.0 - r), 0.38);
+        float diskEnvelope = exp(-r * 0.56) * rimFade;
+        float nucleus = exp(-r * r * 190.0);
+        float bulge = exp(-r * 6.4) * 0.72 + exp(-r * 15.0) * 0.42;
+        float cloudPuff = smoothstep(0.34, 0.74, coarse * 0.45 + cloud * 0.35 + billow * 0.20);
+        float brightArc = smoothstep(0.24, 0.62, r) * rimFade * arm2 * arm2 * cloudPuff * dustTransmission;
+        float diskLight = diskEnvelope * (0.10 + 1.02 * armRidge * starClouds) * dustTransmission;
+        float cool = smoothstep(0.24, 0.56, r);
+
+        vec4 color = vec4(0.0);
+        if (uLight < 0.5) {
+          float coreWeight = (nucleus * 0.96 + bulge * 0.74) * uGalaxy.y;
+          float armWeight = diskLight * 0.86 * uGalaxy.y;
+          float arcWeight = brightArc * 0.64 * uGalaxy.y;
+          float dustWeight = dust * diskEnvelope * 0.58;
+          float weight = coreWeight + armWeight + arcWeight + dustWeight;
+          vec3 warmArm = vec3(216.0, 190.0, 168.0) - dust * vec3(26.0, 32.0, 30.0);
+          vec3 coolArm = vec3(164.0, 182.0, 214.0) - smoothstep(0.52, 0.94, r) * vec3(28.0, 24.0, 16.0);
+          vec3 coreColor = mix(vec3(238.0, 214.0, 192.0), vec3(255.0, 249.0, 242.0), nucleus);
+          vec3 pigment = (coreWeight * coreColor + armWeight * mix(warmArm, coolArm, cool)
+            + arcWeight * vec3(226.0, 235.0, 250.0) + dustWeight * vec3(34.0, 25.0, 22.0)) / 255.0;
+          if (weight > 0.003) color = vec4(pigment / max(1.0, weight), min(1.0, weight));
+        } else {
+          float coreWeight = (nucleus * 0.42 + bulge * 0.36) * uGalaxy.y;
+          float armWeight = (diskLight * 0.60 + brightArc * 0.36) * uGalaxy.y;
+          float weight = coreWeight + armWeight;
+          vec3 armColor = mix(vec3(122.0, 94.0, 74.0), vec3(60.0, 84.0, 134.0), cool);
+          if (weight > 0.003) {
+            vec3 pigment = (coreWeight * vec3(110.0, 82.0, 62.0) + armWeight * armColor) / (255.0 * weight);
+            float alpha = min(0.78, 1.0 - exp(-weight * 1.3));
+            color = vec4(pigment * alpha, alpha);
+          }
+        }
+
+        color = addGalaxyStars(color, uv, 32.0, false);
+        return addGalaxyStars(color, uv, 54.0, true);
+      }
+
       void main() {
         vec2 uv = vec2(vUv.x * 0.5 + 0.5, 0.5 - vUv.y * 0.5);
+        if (uGalaxy.w > 0.0) {
+          gl_FragColor = spiralGalaxy(uv);
+          return;
+        }
         const float asp = 1.7777778;
         vec2 ap = vec2((uv.x - 0.5) * asp, uv.y - 0.5);
 
@@ -172,6 +331,7 @@ precision mediump float;
     `;
     const compile = (type, src) => {
       const sh = gl.createShader(type);
+      if (!sh) return null;
       gl.shaderSource(sh, src);
       gl.compileShader(sh);
       if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { gl.deleteShader(sh); return null; }
@@ -179,30 +339,57 @@ precision mediump float;
     };
     const vs = compile(gl.VERTEX_SHADER, vsSrc);
     const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
-    if (vs && fs) {
-      const prog = gl.createProgram();
+    const prog = vs && fs && gl.createProgram();
+    if (prog) {
       gl.attachShader(prog, vs);
       gl.attachShader(prog, fs);
       gl.linkProgram(prog);
-      if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-        const vbo = gl.createBuffer();
+      const vbo = gl.getProgramParameter(prog, gl.LINK_STATUS) && gl.createBuffer();
+      const atlas = document.createElement("canvas");
+      atlas.width = atlasW;
+      atlas.height = atlasH;
+      const atlasCtx = atlas.getContext("2d");
+      if (vbo && atlasCtx) {
         gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
         const aPos = gl.getAttribLocation(prog, "aPos");
         const uLight = gl.getUniformLocation(prog, "uLight");
+        const uGalaxy = gl.getUniformLocation(prog, "uGalaxy");
         gl.useProgram(prog);
         gl.enableVertexAttribArray(aPos);
         gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-        gl.viewport(0, 0, bgW, bgH);
-        gl.uniform1f(uLight, 0);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        darkCtx.drawImage(glCanvas, 0, 0);
-        gl.uniform1f(uLight, 1);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        lightCtx.drawImage(glCanvas, 0, 0);
-        baked = true;
+        atlasCtx.globalCompositeOperation = "copy";
+
+        for (const [theme, bgCtx] of [["dark", darkCtx], ["light", lightCtx]]) {
+          gl.uniform1f(uLight, theme === "light" ? 1 : 0);
+          gl.uniform4f(uGalaxy, 0, 0, 0, 0);
+          gl.viewport(0, galaxyRowHeight, bgW, bgH);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          let atlasX = 0;
+          for (const { size, twist, gain, noiseSeed } of galaxies) {
+            gl.uniform4f(uGalaxy, twist, gain, noiseSeed, size);
+            gl.viewport(atlasX, galaxyRowHeight - size, size, size);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            atlasX += size;
+          }
+
+          atlasCtx.drawImage(glCanvas, 0, 0);
+          bgCtx.drawImage(atlas, 0, 0, bgW, bgH, 0, 0, bgW, bgH);
+          atlasX = 0;
+          for (const galaxy of galaxies) {
+            const { size } = galaxy;
+            galaxy[theme].getContext("2d")?.drawImage(atlas, atlasX, bgH, size, size, 0, 0, size, size);
+            atlasX += size;
+          }
+        }
+        baked = !gl.isContextLost();
       }
+      if (vbo) gl.deleteBuffer(vbo);
+      gl.deleteProgram(prog);
     }
+    if (vs) gl.deleteShader(vs);
+    if (fs) gl.deleteShader(fs);
     gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 
@@ -211,258 +398,50 @@ precision mediump float;
     darkCtx.fillRect(0, 0, bgW, bgH);
     lightCtx.fillStyle = "#ffffff";
     lightCtx.fillRect(0, 0, bgW, bgH);
-  }
-  // Bake a photorealistic grand-design spiral galaxy (warm luminous bulge, braided silky dust filaments, sweeping silver-blue outer arms & pinpoint stars).
-  function bakeGrandSpiralGalaxy(spec) {
-    const gSize = spec.size ?? 288;
-    const dark = document.createElement("canvas");
-    const light = document.createElement("canvas");
-    dark.width = dark.height = gSize;
-    light.width = light.height = gSize;
-    const gdCtx = dark.getContext("2d");
-    const glgCtx = light.getContext("2d");
-    if (gdCtx && glgCtx) {
-      const dImg = gdCtx.createImageData(gSize, gSize);
-      const lImg = glgCtx.createImageData(gSize, gSize);
-      const half = gSize / 2;
-      const gain = spec.gain ?? 1;
-      const twist = spec.twist ?? 3.15;
-      const noiseSeed = spec.noiseSeed ?? 19.7;
-
-      const smoothstep = (e0, e1, x) => {
-        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-        return t * t * (3 - 2 * t);
-      };
-      const hash2 = (ix, iy) => {
-        const s = Math.sin(ix * 127.1 + iy * 311.7 + noiseSeed) * 43758.5453;
-        return s - Math.floor(s);
-      };
-      const vnoise = (x, y) => {
-        const ix = Math.floor(x), iy = Math.floor(y);
-        const fx = x - ix, fy = y - iy;
-        const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-        const a = hash2(ix, iy), b = hash2(ix + 1, iy);
-        const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
-        return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-      };
-      const fbm = (x, y) => {
-        let v = 0, a = .5;
-        for (let i = 0; i < 4; i++) {
-          v += a * vnoise(x, y);
-          const nx = x * 1.66 - y * 1.20 + 6.7;
-          const ny = x * 1.20 + y * 1.66 - 3.9;
-          x = nx; y = ny; a *= .5;
-        }
-        return v;
-      };
-      // Seamless anisotropic spiral-cloud noise (~4:1 shear along logarithmic arms for fluffy feathery gas & dust).
-      const spiralFbm = (psi, logR, scalePerp, scaleAlong, seedX, seedY) => {
-        const c = Math.cos(psi), s = Math.sin(psi);
-        const a = fbm(c * scalePerp + logR * scaleAlong + seedX, s * scalePerp - logR * scaleAlong * .72 + seedY);
-        const c2 = Math.cos(psi + 1.57), s2 = Math.sin(psi + 1.57);
-        const b = fbm(c2 * scalePerp * 1.28 - logR * scaleAlong * 1.12 - seedY, s2 * scalePerp * 1.28 + logR * scaleAlong * .88 + seedX);
-        return a * .56 + b * .44;
-      };
-
-      for (let py = 0; py < gSize; py++) {
-        const dy = (py + .5 - half) / half;
-        for (let px = 0; px < gSize; px++) {
-          const dx = (px + .5 - half) / half;
-          const r = Math.hypot(dx, dy);
-          if (r >= 1) continue;
-
-          const ga = Math.atan2(dy, dx);
-          const logR = Math.log(r + .068);
-          const nMacro = fbm(dx * 3.1 + 3.1, dy * 3.1 - 1.9);
-          const nCloud = fbm(dx * 8.4 - 4.2 + nMacro * 1.4, dy * 8.4 + 2.7 - nMacro * 1.2);
-          const nBillow = fbm(dx * 16.0 + nCloud * 2.1, dy * 16.0 - nCloud * 1.8);
-          const warp = (nMacro - .5) * 1.05 + (nCloud - .5) * .32;
-          const psi = ga - twist * logR + warp;
-
-          // Two bold grand-design spiral arms + feathery secondary spurs with dramatic dark inter-arm valleys.
-          const arm2 = .5 + .5 * Math.cos(2 * psi);
-          const arm3 = .5 + .5 * Math.cos(3 * psi + 1.6);
-          const arm4 = .5 + .5 * Math.cos(4 * psi + .85);
-          const armRidge = Math.pow(arm2, 1.65) * .78 + Math.pow(arm4, 2.1) * .20 + Math.pow(arm3, 2.3) * .16;
-
-          // Fluffy spiral-sheared starlight clouds (blending sheared filaments with cloudy billow texture).
-          const filCoarse = spiralFbm(psi, logR, 2.2, 2.8, 2.3, -4.1);
-          const filFine = spiralFbm(psi + .4, logR, 4.1, 4.6, -5.8, 3.4);
-          const starClouds = .26 + 1.08 * Math.pow(filCoarse * .42 + filFine * .26 + nCloud * .20 + nBillow * .12, 1.12);
-
-          // Dramatic branching dark cocoa-charcoal dust lanes tucked inside the spiral arms.
-          const dustZone = smoothstep(.11, .25, r) * (1 - smoothstep(.72, .96, r));
-          const dField1 = spiralFbm(psi + .65, logR, 2.7, 3.4, 9.2, -2.7);
-          const dField2 = spiralFbm(psi + 1.40, logR, 4.8, 5.2, -3.4, 8.1);
-          const dInner = Math.pow(.5 + .5 * Math.cos(2 * psi + 1.38 + (dField1 - .5) * 1.55), 2.1);
-          const dSpur = Math.pow(Math.max(0, 1 - Math.abs((dField2 * .68 + nCloud * .32) * 2 - 1) * 2.1), 2.0);
-          const dustAmt = dustZone * Math.min(1, (dInner * (.42 + .78 * dField1) + dSpur * .56) * (.55 + .75 * nCloud));
-          const dustTrans = 1 - .86 * dustAmt;
-
-          // Bright sweeping disk envelope fading gently at the outer rim.
-          const rimFade = (1 - smoothstep(.58, .995, r)) * Math.pow(Math.max(0, 1 - r), .38);
-          const diskEnv = Math.exp(-r * .56) * rimFade;
-          const nucleus = Math.exp(-r * r * 190);
-          const bulge = Math.exp(-r * 6.4) * .72 + Math.exp(-r * 15.0) * .42;
-
-          // Luminous bright star-forming arcs (silvery-white / ice-blue puffs along the main sweeping arms).
-          const cloudPuff = smoothstep(.34, .74, filCoarse * .45 + nCloud * .35 + nBillow * .20);
-          const brightArc = smoothstep(.24, .62, r) * rimFade * Math.pow(arm2, 2.0) * cloudPuff * dustTrans;
-          const diskLight = diskEnv * (.10 + 1.02 * armRidge * starClouds) * dustTrans;
-
-          // Photographic Hubble palette: warm cream-peach bulge -> warm dusty taupe-brown inner arms -> bright pearly silver-blue outer arms.
-          const coolT = smoothstep(.24, .56, r);
-          const outerT = smoothstep(.52, .94, r);
-          const idx = (py * gSize + px) * 4;
-
-          // Dark theme
-          const dwCore = (nucleus * .96 + bulge * .74) * gain;
-          const dwArm = (diskLight * .86 + brightArc * .64) * gain;
-          const dwDust = dustAmt * diskEnv * .58;
-          const dAlpha = Math.min(1, dwCore + dwArm + dwDust);
-          if (dAlpha > .003) {
-            const warmR = 216 - 26 * dustAmt, warmG = 190 - 32 * dustAmt, warmB = 168 - 30 * dustAmt;
-            const coolR = 164 - 28 * outerT, coolG = 182 - 24 * outerT, coolB = 214 - 16 * outerT;
-            const armR = warmR * (1 - coolT) + coolR * coolT;
-            const armG = warmG * (1 - coolT) + coolG * coolT;
-            const armB = warmB * (1 - coolT) + coolB * coolT;
-            const coreR = 255 * nucleus + 238 * (1 - nucleus);
-            const coreG = 249 * nucleus + 214 * (1 - nucleus);
-            const coreB = 242 * nucleus + 192 * (1 - nucleus);
-            const arcW = brightArc * .64 * gain;
-            const wSum = dwCore + dwArm + dwDust;
-            const rCol = (dwCore * coreR + (dwArm - arcW) * armR + arcW * 226 + dwDust * 34) / wSum;
-            const gCol = (dwCore * coreG + (dwArm - arcW) * armG + arcW * 235 + dwDust * 25) / wSum;
-            const bCol = (dwCore * coreB + (dwArm - arcW) * armB + arcW * 250 + dwDust * 22) / wSum;
-            dImg.data[idx] = Math.max(0, Math.min(255, Math.round(rCol)));
-            dImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(gCol)));
-            dImg.data[idx + 2] = Math.max(0, Math.min(255, Math.round(bCol)));
-            dImg.data[idx + 3] = Math.round(dAlpha * 255);
-          }
-
-          // Light theme (Porcelain Observatory mineral ink: warm antique sepia core + misty slate-blue spiral arms)
-          const lwCore = (nucleus * .42 + bulge * .36) * gain;
-          const lwArm = (diskLight * .60 + brightArc * .36) * gain;
-          const lSum = lwCore + lwArm;
-          if (lSum > .003) {
-            const lArmR = 122 * (1 - coolT) + 60 * coolT;
-            const lArmG = 94 * (1 - coolT) + 84 * coolT;
-            const lArmB = 74 * (1 - coolT) + 134 * coolT;
-            lImg.data[idx] = Math.round((lwCore * 110 + lwArm * lArmR) / lSum);
-            lImg.data[idx + 1] = Math.round((lwCore * 82 + lwArm * lArmG) / lSum);
-            lImg.data[idx + 2] = Math.round((lwCore * 62 + lwArm * lArmB) / lSum);
-            lImg.data[idx + 3] = Math.round(Math.min(.78, 1 - Math.exp(-lSum * 1.3)) * 255);
-          }
-        }
-      }
-      gdCtx.putImageData(dImg, 0, 0);
-      glgCtx.putImageData(lImg, 0, 0);
-
-      // Sprinkle fine crisp starlight pinpoints along the arms and outer halo.
-      let seed = spec.seed ?? 812493;
-      const next = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-      for (let i = 0; i < 140; i++) {
-        const crisp = i < 28;
-        const onArm = i < 112;
-        const armIdx = i % 2;
-        const r = onArm ? (.16 + Math.pow(next(), .76) * .74) : (.54 + next() * .42);
-        const baseA = twist * Math.log(r + .068) + armIdx * Math.PI;
-        const spread = crisp ? .34 : .52;
-        const a = onArm ? (baseA + (next() - .5) * spread) : (next() * tau);
-        const sx = half + Math.cos(a) * r * half;
-        const sy = half + Math.sin(a) * r * half;
-
-        const warm = r < .38 || (!onArm && next() < .22);
-        const tint = warm ? "255 234 206" : "206 228 255";
-        const haloR = crisp ? (1.15 + next() * .45) : (.75 + next() * .60);
-        const alpha = crisp ? (.72 + next() * .24) : (.34 + next() * .38);
-
-        const dg = gdCtx.createRadialGradient(sx, sy, 0, sx, sy, haloR);
-        dg.addColorStop(0, `rgb(255 254 255 / ${Math.min(1, alpha).toFixed(2)})`);
-        dg.addColorStop(.38, `rgb(${tint} / ${(alpha * .52).toFixed(2)})`);
-        dg.addColorStop(1, `rgb(${tint} / 0)`);
-        gdCtx.fillStyle = dg;
-        gdCtx.beginPath();
-        gdCtx.arc(sx, sy, haloR, 0, tau);
-        gdCtx.fill();
-
-        if (crisp) {
-          gdCtx.fillStyle = `rgb(255 254 255 / ${Math.min(1, alpha * 1.05).toFixed(2)})`;
-          gdCtx.beginPath();
-          gdCtx.arc(sx, sy, .42 + next() * .18, 0, tau);
-          gdCtx.fill();
-        }
-
-        if (crisp || i < 84) {
-          const lTint = warm ? "118 84 58" : "52 78 132";
-          const lAlpha = alpha * (crisp ? .52 : .38);
-          const lg = glgCtx.createRadialGradient(sx, sy, 0, sx, sy, haloR * .80);
-          lg.addColorStop(0, `rgb(${lTint} / ${lAlpha.toFixed(2)})`);
-          lg.addColorStop(1, `rgb(${lTint} / 0)`);
-          glgCtx.fillStyle = lg;
-          glgCtx.beginPath();
-          glgCtx.arc(sx, sy, haloR * .80, 0, tau);
-          glgCtx.fill();
-        }
-      }
-
-      // Dense ultra-fine sparkling star dust radiating outward from the luminous core along the arms and disk.
-      for (let i = 0; i < 360; i++) {
-        const radial = Math.pow(next(), 1.38);
-        const r = .04 + radial * .90;
-        const followArm = i % 10 < 7;
-        const armIdx = i % 2;
-        const baseA = twist * Math.log(r + .068) + armIdx * Math.PI;
-        const scatter = .34 + (1 - radial) * .95;
-        const a = followArm ? (baseA + (next() - .5) * scatter) : (next() * tau);
-        const sx = half + Math.cos(a) * r * half;
-        const sy = half + Math.sin(a) * r * half;
-
-        const dustR = .32 + Math.pow(next(), 1.9) * .46;
-        const fadeOut = 1 - Math.pow(r, 1.9) * .55;
-        const dAlpha = (.24 + next() * .56) * fadeOut;
-        const warmDust = r < .36 || next() < .25;
-        const dRgb = r < .22 ? "255 248 232" : (warmDust ? "255 236 210" : "216 234 255");
-
-        const ddg = gdCtx.createRadialGradient(sx, sy, 0, sx, sy, dustR * 1.75);
-        ddg.addColorStop(0, `rgb(255 253 255 / ${Math.min(1, dAlpha).toFixed(2)})`);
-        ddg.addColorStop(.45, `rgb(${dRgb} / ${(dAlpha * .48).toFixed(2)})`);
-        ddg.addColorStop(1, `rgb(${dRgb} / 0)`);
-        gdCtx.fillStyle = ddg;
-        gdCtx.beginPath();
-        gdCtx.arc(sx, sy, dustR * 1.75, 0, tau);
-        gdCtx.fill();
-
-        if (i < 180) {
-          const lRgb = warmDust ? "122 88 60" : "58 84 136";
-          const lAlpha = dAlpha * .42;
-          glgCtx.fillStyle = `rgb(${lRgb} / ${lAlpha.toFixed(2)})`;
-          glgCtx.beginPath();
-          glgCtx.arc(sx, sy, dustR * .80, 0, tau);
-          glgCtx.fill();
-        }
-      }
+    for (const galaxy of galaxies) {
+      drawFallbackGalaxy(galaxy.dark, galaxy, false);
+      drawFallbackGalaxy(galaxy.light, galaxy, true);
     }
-    return { ...spec, dark, light };
   }
-
-  const galaxies = [
-    // Lower-left (8 o'clock) grand-design warm-core / silver-blue spiral galaxy with braided dust lanes
-    bakeGrandSpiralGalaxy({
-      u: .13, v: .83, radius: .06875, tilt: .60, squash: 2.2, spin: -.07, phase: .55,
-      twist: 3.15, gain: 1.08
-    }),
-    // Mid-right (3 o'clock on desktop, upper-right on portrait mobile) grand-design spiral galaxy
-    bakeGrandSpiralGalaxy({
-      u: .86, v: .50, pv: .17, radius: .056, tilt: -.34, squash: 2.25, spin: .065, phase: 2.1,
-      twist: -3.25, gain: 1.02, noiseSeed: 73.1, seed: 394817
-    }),
-    // Upper-left (11 o'clock) small distant grand-design spiral galaxy for subtle asymmetric depth
-    bakeGrandSpiralGalaxy({
-      u: .45, v: .10, pu: .44, pv: .10, radius: .038, tilt: 0, squash: 2.65, spin: .045, phase: 1.15,
-      twist: -3.4, gain: .74, size: 200, noiseSeed: 129.4, seed: 641209
-    })
-  ];
 
   return { dark: darkCache, light: lightCache, galaxies };
+}
+
+// Keep recognizable spirals without reintroducing a per-pixel CPU bake when
+// WebGL is unavailable. Use two gradients and two arm strokes per sprite.
+function drawFallbackGalaxy(canvas, { size, twist, gain }, light) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.clearRect(0, 0, size, size);
+  const half = size / 2;
+  ctx.globalAlpha = Math.min(1, gain);
+
+  const bulge = ctx.createRadialGradient(half, half, 0, half, half, half);
+  bulge.addColorStop(0, light ? "rgb(110 82 62 / .75)" : "rgb(255 249 242)");
+  bulge.addColorStop(.18, light ? "rgb(122 94 74 / .35)" : "rgb(238 214 192 / .55)");
+  bulge.addColorStop(.55, light ? "rgb(60 84 134 / .09)" : "rgb(164 182 214 / .14)");
+  bulge.addColorStop(1, "transparent");
+  ctx.fillStyle = bulge;
+  ctx.fillRect(0, 0, size, size);
+
+  const arms = ctx.createRadialGradient(half, half, 0, half, half, half);
+  arms.addColorStop(.12, light ? "rgb(122 94 74 / .42)" : "rgb(216 190 168 / .52)");
+  arms.addColorStop(.46, light ? "rgb(60 84 134 / .32)" : "rgb(164 182 214 / .48)");
+  arms.addColorStop(.94, "transparent");
+  ctx.strokeStyle = arms;
+  ctx.lineWidth = size * .08;
+  ctx.lineCap = "round";
+  for (const phase of [0, Math.PI]) {
+    ctx.beginPath();
+    for (let step = 0; step <= 36; step++) {
+      const r = .12 + step * .022;
+      const angle = twist * Math.log(r + .068) + phase;
+      const x = half + Math.cos(angle) * r * half;
+      const y = half + Math.sin(angle) * r * half;
+      if (step === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
 }

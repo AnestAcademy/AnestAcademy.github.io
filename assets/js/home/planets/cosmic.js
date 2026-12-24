@@ -256,30 +256,22 @@ precision mediump float;
       }
     `;
 
-    const quad = createFullscreenQuadProgram(glW, fsSrc, { height: glH, normalizedUv: true });
-    if (!quad) return null;
-    const { canvas, gl, prog } = quad;
-
-    const timeLoc = gl.getUniformLocation(prog, "uTime");
-    const tailLenLoc = gl.getUniformLocation(prog, "uTailLen");
-    const midOffLoc = gl.getUniformLocation(prog, "uMidOff");
-    const lightThemeLoc = gl.getUniformLocation(prog, "uLightTheme");
-    const showTailLoc = gl.getUniformLocation(prog, "uShowTail");
-    const lightXYLoc = gl.getUniformLocation(prog, "uLightXY");
-    return {
-      canvas,
-      update(t, tailLen, midOff, lightTheme, showTail, lx, ly) {
-        gl.useProgram(prog);
-        gl.clear(gl.COLOR_BUFFER_BIT);
+    return createFullscreenQuadProgram(glW, fsSrc, (gl, program) => {
+      const timeLoc = gl.getUniformLocation(program, "uTime");
+      const tailLenLoc = gl.getUniformLocation(program, "uTailLen");
+      const midOffLoc = gl.getUniformLocation(program, "uMidOff");
+      const lightThemeLoc = gl.getUniformLocation(program, "uLightTheme");
+      const showTailLoc = gl.getUniformLocation(program, "uShowTail");
+      const lightXYLoc = gl.getUniformLocation(program, "uLightXY");
+      return (t, tailLen, midOff, lightTheme, showTail, lx, ly) => {
         gl.uniform1f(timeLoc, t);
         gl.uniform1f(tailLenLoc, tailLen);
         gl.uniform1f(midOffLoc, midOff);
         gl.uniform1f(lightThemeLoc, lightTheme ? 1.0 : 0.0);
         gl.uniform1f(showTailLoc, showTail ? 1.0 : 0.0);
         gl.uniform2f(lightXYLoc, lx, ly);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      }
-    };
+      };
+    }, { height: glH, normalizedUv: true });
   }
 
   const glEngine = createWebGL();
@@ -290,20 +282,19 @@ precision mediump float;
       if (radius <= 1) return;
       const clampedLen = Math.max(4.2, Math.min(7.3, tailLenR));
       const clampedMid = Math.max(-1.35, Math.min(1.35, midOffR));
-      if (glEngine) {
-        if (
-          time !== lastT ||
-          lightTheme !== lastTheme ||
-          showTail !== lastShowTail ||
-          Math.abs(clampedMid - lastMid) > 0.005 ||
-          Math.abs(clampedLen - lastLen) > 0.01 ||
-          Math.abs(chordAngle - lastAngle) > 0.005
-        ) {
-          // Rotate fixed screen upper-left sunlight (-0.60, -0.44 in Canvas 2D) into shader local frame.
-          const ux = Math.cos(chordAngle), uy = Math.sin(chordAngle);
-          const lx = -0.60 * ux - 0.44 * uy;
-          const ly = -0.60 * uy + 0.44 * ux;
-          glEngine.update(time, clampedLen, clampedMid, lightTheme, showTail, lx, ly);
+      if (glEngine && (
+        time !== lastT ||
+        lightTheme !== lastTheme ||
+        showTail !== lastShowTail ||
+        Math.abs(clampedMid - lastMid) > 0.005 ||
+        Math.abs(clampedLen - lastLen) > 0.01 ||
+        Math.abs(chordAngle - lastAngle) > 0.005
+      )) {
+        // Rotate fixed screen upper-left sunlight (-0.60, -0.44 in Canvas 2D) into shader local frame.
+        const ux = Math.cos(chordAngle), uy = Math.sin(chordAngle);
+        const lx = -0.60 * ux - 0.44 * uy;
+        const ly = -0.60 * uy + 0.44 * ux;
+        if (glEngine.render(time, clampedLen, clampedMid, lightTheme, showTail, lx, ly)) {
           lastT = time;
           lastMid = clampedMid;
           lastLen = clampedLen;
@@ -311,6 +302,8 @@ precision mediump float;
           lastAngle = chordAngle;
           lastShowTail = showTail;
         }
+      }
+      if (glEngine?.hasFrame) {
         const dw = 10.0 * radius;
         const dh = 5.3 * radius;
         const dx = -1.55 * radius;
@@ -324,7 +317,7 @@ precision mediump float;
         targetCtx.restore();
         return;
       }
-      // Crisp 2D fallback sphere + soft plume if WebGL is unavailable.
+      // Crisp 2D fallback sphere + soft plume if no WebGL frame is available.
       targetCtx.save();
       targetCtx.translate(headX, headY);
       targetCtx.rotate(chordAngle);
@@ -580,20 +573,10 @@ precision mediump float;
       }
     `;
 
-    const quad = createFullscreenQuadProgram(glSize, fsSrc);
-    if (!quad) return null;
-    const { canvas, gl, prog } = quad;
-
-    const timeLoc = gl.getUniformLocation(prog, "uTime");
-    return {
-      canvas,
-      update(t) {
-        gl.useProgram(prog);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform1f(timeLoc, t);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      }
-    };
+    return createFullscreenQuadProgram(glSize, fsSrc, (gl, program) => {
+      const timeLoc = gl.getUniformLocation(program, "uTime");
+      return t => gl.uniform1f(timeLoc, t);
+    });
   }
 
   const glEngine = createWebGL();
@@ -602,11 +585,8 @@ precision mediump float;
     hasWebGL: Boolean(glEngine),
     draw(targetCtx, x, y, radius, time, lightTheme) {
       if (radius <= 1) return;
-      if (glEngine) {
-        if (time !== lastT) {
-          glEngine.update(time);
-          lastT = time;
-        }
+      if (time !== lastT && glEngine?.render(time)) lastT = time;
+      if (glEngine?.hasFrame) {
         const drawR = radius / .80;
         targetCtx.save();
         targetCtx.globalAlpha = 1;
@@ -796,20 +776,10 @@ precision mediump float;
       }
     `;
 
-    const quad = createFullscreenQuadProgram(glSize, fsSrc);
-    if (!quad) return null;
-    const { canvas, gl, prog } = quad;
-
-    const timeLoc = gl.getUniformLocation(prog, "uTime");
-    return {
-      canvas,
-      update(t) {
-        gl.useProgram(prog);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform1f(timeLoc, t);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      }
-    };
+    return createFullscreenQuadProgram(glSize, fsSrc, (gl, program) => {
+      const timeLoc = gl.getUniformLocation(program, "uTime");
+      return t => gl.uniform1f(timeLoc, t);
+    });
   }
 
   const glEngine = createWebGL();
@@ -818,11 +788,8 @@ precision mediump float;
     hasWebGL: Boolean(glEngine),
     draw(targetCtx, x, y, radius, time) {
       if (radius <= 1) return;
-      if (glEngine) {
-        if (time !== lastT) {
-          glEngine.update(time);
-          lastT = time;
-        }
+      if (time !== lastT && glEngine?.render(time)) lastT = time;
+      if (glEngine?.hasFrame) {
         const drawR = radius / .80;
         targetCtx.save();
         targetCtx.globalAlpha = 1;
@@ -1146,20 +1113,10 @@ precision mediump float;
       }
     `;
 
-    const quad = createFullscreenQuadProgram(glSize, fsSrc);
-    if (!quad) return null;
-    const { canvas, gl, prog } = quad;
-
-    const timeLoc = gl.getUniformLocation(prog, "uTime");
-    return {
-      canvas,
-      update(t) {
-        gl.useProgram(prog);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform1f(timeLoc, t);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      }
-    };
+    return createFullscreenQuadProgram(glSize, fsSrc, (gl, program) => {
+      const timeLoc = gl.getUniformLocation(program, "uTime");
+      return t => gl.uniform1f(timeLoc, t);
+    });
   }
 
   const glEngine = createWebGL();
@@ -1168,11 +1125,8 @@ precision mediump float;
     hasWebGL: Boolean(glEngine),
     draw(targetCtx, x, y, radius, time) {
       if (radius <= 1) return;
-      if (glEngine) {
-        if (time !== lastT) {
-          glEngine.update(time);
-          lastT = time;
-        }
+      if (time !== lastT && glEngine?.render(time)) lastT = time;
+      if (glEngine?.hasFrame) {
         const drawR = radius / .62;
         targetCtx.save();
         targetCtx.globalAlpha = 1;

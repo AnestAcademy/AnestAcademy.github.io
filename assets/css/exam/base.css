@@ -40,7 +40,7 @@
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --max: 1480px;
   --gutter: clamp(14px, 2.3vw, 36px);
-  --gap: clamp(16px, 1.35vw, 20px);
+  --gap: clamp(12px, 1.35vw, 16px);
   --top: 66px;
   --top-gap: 12px;
   --offset: calc(var(--top) + var(--top-gap) * 2);

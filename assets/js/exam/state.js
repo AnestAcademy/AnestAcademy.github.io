@@ -160,8 +160,8 @@ export function mountShell() {
             <span class="lbl" data-t="lType">Dạng câu</span>
             <div class="slist" id="fType"></div>
           </div>
-          <div class="blk hide" id="fCategoryBlk"></div>
           <button class="vrow tip-trigger hide" id="btnExamTip" type="button"><span class="ic" data-icon="bulb"></span><span data-t="examTipBtn">Mẹo ôn &amp; thi</span></button>
+          <div class="blk hide" id="fCategoryBlk"></div>
           <div class="blk">
             <span class="lbl" data-t="lTopics">Chủ đề &amp; mức thuộc bài</span>
             <div class="tlist" id="fTopics"></div>
@@ -177,7 +177,7 @@ export function mountShell() {
               <button class="vrow danger" id="btnReset"><span class="ic" data-icon="trash"></span><span
                   data-t="bReset">Xoá hết</span></button>
             </div>
-            <p class="note" id="storeNote" role="status" style="margin-top:8px"></p>
+            <p class="note" id="storeNote" role="status" style="margin-top:8px" hidden></p>
           </div>
         </div>
       </div>

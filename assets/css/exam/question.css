@@ -615,7 +615,7 @@ body.has-case-modal {
 
 .case-modal-ref-head {
   margin-bottom: 12px;
-  padding-bottom: 10px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--rule);
   color: var(--accent);
   font-size: 12px;

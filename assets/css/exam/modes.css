@@ -484,6 +484,7 @@ td.table-empty {
 .tip-head h3 {
   margin: 0;
   flex: 1;
+  line-height: 1.35;
 }
 
 .tip-close {
@@ -500,17 +501,17 @@ td.table-empty {
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 42px;
+  height: 42px;
   border: 1px solid var(--accent-border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--accent-soft);
   color: var(--accent);
 }
 
 .tip-icon svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
@@ -1048,7 +1049,7 @@ td.table-empty {
     height: 100%;
     max-height: none;
     overflow: hidden;
-    padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)) 16px;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
     border: 1px solid var(--rule);
     background: var(--surface);
     box-shadow: var(--shadow);
@@ -1067,10 +1068,14 @@ td.table-empty {
     overscroll-behavior: contain;
   }
 
+  .rail-in>.stack {
+    gap: 10px;
+  }
+
   .drawer-close {
     display: grid;
     align-self: flex-end;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .aside-in>.drawer-close {
@@ -1080,11 +1085,10 @@ td.table-empty {
   .aside .stack {
     min-height: 0;
     overflow-y: auto;
-    padding-inline-end: 4px;
     scrollbar-width: thin;
     scrollbar-color: var(--thumb) transparent;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 10px;
   }
 
   .aside .blk:has(.pal),

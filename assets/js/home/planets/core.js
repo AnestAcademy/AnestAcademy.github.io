@@ -148,29 +148,20 @@ precision mediump float;
       }
     `;
 
-    const quad = createFullscreenQuadProgram(glSize, fsSrc);
-    if (!quad) return null;
-    const { canvas, gl, prog } = quad;
-
-    const locs = {
-      time: gl.getUniformLocation(prog, "uTime"),
-      light: gl.getUniformLocation(prog, "uLight"),
-      rot: gl.getUniformLocation(prog, "uRot"),
-      tilt: gl.getUniformLocation(prog, "uTilt")
-    };
-
-    return {
-      canvas,
-      update(t, lightTheme) {
-        gl.useProgram(prog);
-        gl.clear(gl.COLOR_BUFFER_BIT);
+    return createFullscreenQuadProgram(glSize, fsSrc, (gl, program) => {
+      const locs = {
+        time: gl.getUniformLocation(program, "uTime"),
+        light: gl.getUniformLocation(program, "uLight"),
+        rot: gl.getUniformLocation(program, "uRot"),
+        tilt: gl.getUniformLocation(program, "uTilt")
+      };
+      return (t, lightTheme) => {
         gl.uniform1f(locs.time, t);
         gl.uniform1f(locs.light, lightTheme ? 1 : 0);
         gl.uniform2f(locs.rot, Math.cos(t * .28), Math.sin(t * .28));
         gl.uniform2f(locs.tilt, Math.cos(t * .19), Math.sin(t * .19));
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      }
-    };
+      };
+    });
   }
 
   function createFallbackRenderer() {
@@ -268,18 +259,27 @@ precision mediump float;
     };
   }
 
-  const engine = createWebGLRenderer() || createFallbackRenderer();
-  if (!engine) return { draw() {} };
+  const webGL = createWebGLRenderer();
+  let fallback = null;
   let lastTime = NaN, lastTheme = null;
+  let fallbackTime = NaN, fallbackTheme = null;
 
   return {
     draw(targetCtx, radius, time, lightTheme) {
       if (radius <= 1) return;
-      if (time !== lastTime || lightTheme !== lastTheme) {
-        engine.update(time, lightTheme);
+      if ((time !== lastTime || lightTheme !== lastTheme) && webGL?.render(time, lightTheme)) {
         lastTime = time;
         lastTheme = lightTheme;
       }
+      if (!webGL?.hasFrame && (time !== fallbackTime || lightTheme !== fallbackTheme)) {
+        fallback ??= createFallbackRenderer();
+        fallback?.update(time, lightTheme);
+        fallbackTime = time;
+        fallbackTheme = lightTheme;
+      }
+
+      const canvas = webGL?.hasFrame ? webGL.canvas : fallback?.canvas;
+      if (!canvas) return;
       const auraR = radius * 1.45;
       const aura = targetCtx.createRadialGradient(0, 0, radius * .35, 0, 0, auraR);
       if (!lightTheme) {
@@ -299,7 +299,7 @@ precision mediump float;
 
       const drawR = radius * 1.06;
       targetCtx.imageSmoothingEnabled = true;
-      targetCtx.drawImage(engine.canvas, -drawR, -drawR, drawR * 2, drawR * 2);
+      targetCtx.drawImage(canvas, -drawR, -drawR, drawR * 2, drawR * 2);
     }
   };
 }

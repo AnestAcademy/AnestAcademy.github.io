@@ -1,6 +1,7 @@
 {
   "name": "anest-learning",
   "private": true,
+  "type": "module",
   "scripts": {
     "sync": "node tools/validate-data.js --sync",
     "validate": "node tools/validate-data.js",

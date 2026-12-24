@@ -272,28 +272,23 @@ precision mediump float;
     }
   `;
 
-  const quad = createFullscreenQuadProgram(glSize, fsSrc);
+  const quad = createFullscreenQuadProgram(glSize, fsSrc, (gl, program) => {
+    const timeLoc = gl.getUniformLocation(program, "uTime");
+    return t => gl.uniform1f(timeLoc, t);
+  });
   if (!quad) return null;
-  const { canvas, gl, prog } = quad;
-  const timeLoc = gl.getUniformLocation(prog, "uTime");
   let lastTime = NaN;
 
   return {
-    canvas,
     update(t) {
-      if (t === lastTime) return;
-      gl.useProgram(prog);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1f(timeLoc, t);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      lastTime = t;
+      if (t !== lastTime && quad.render(t)) lastTime = t;
     },
     blitTo(targetCanvas) {
       if (!targetCanvas) return;
       const tCtx = targetCanvas.getContext("2d");
       if (!tCtx) return;
       tCtx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
-      tCtx.drawImage(canvas, 0, 0, targetCanvas.width, targetCanvas.height);
+      tCtx.drawImage(quad.canvas, 0, 0, targetCanvas.width, targetCanvas.height);
     }
   };
 }

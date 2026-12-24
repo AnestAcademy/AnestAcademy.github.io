@@ -6,7 +6,7 @@ import {
   S, store, defaultExam, defaultStudyFilters, rec, ansOf, ownsExam,
   initState, mountShell, scenarioClosed
 } from "./state.js";
-import { blankAnswer, answeredCount, totalParts, isComplete, applyAnswer } from "./question.js";
+import { blankAnswer, answeredCount, totalParts, isComplete, applyAnswer, answerDetailsBodyHTML } from "./question.js";
 import {
   editStudy, editExam, savePreferences, load, exportData, resetProgress, syncProgress, takeOverExam, discardExam
 } from "./storage.js";
@@ -112,6 +112,17 @@ function toggleExamFlag() {
 function bindEvents() {
   let keyboardModality = false;
   let lastLetterRecord = null;
+
+  // Native details toggles do not bubble.
+  document.addEventListener("toggle", ev => {
+    const details = ev.target;
+    if (!details.open || !details.isConnected || !details.matches("details[data-lazy-answer]")) return;
+    const q = BY_ID[details.closest(".rec")?.dataset.id];
+    if (!q) return;
+    details.insertAdjacentHTML("beforeend", answerDetailsBodyHTML(q));
+    details.removeAttribute("data-lazy-answer");
+  }, true);
+
   document.addEventListener("keydown", ev => {
     if (!ev.metaKey && !ev.ctrlKey && !ev.altKey) keyboardModality = true;
   }, true);

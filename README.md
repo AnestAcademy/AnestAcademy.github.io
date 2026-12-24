@@ -38,7 +38,7 @@ Nền tảng web tĩnh luyện đề và thi thử cho các chứng chỉ kỹ t
 │   ├── css/                          # palette.css, home.css & exam/*.css
 │   ├── images/                       # Ảnh minh hoạ câu hỏi & texture hành tinh
 │   └── js/
-│       ├── data-loader.js            # Nạp data/<CODE>.json và chuyển đổi sang view model
+│       ├── data-loader.js            # Nạp data/<CODE>.json và khởi động trang đề
 │       ├── languages.js              # i18n VI/EN & mẹo ôn thi (EXAM_TIPS)
 │       ├── statistics.js             # Chấm điểm, tính ngưỡng đạt & màn hình thống kê
 │       ├── home/                     # Bản đồ sao 3D trang chủ
@@ -51,6 +51,7 @@ Nền tảng web tĩnh luyện đề và thi thử cho các chứng chỉ kỹ t
 │       │   └── planets/              # Shader hành tinh (core, ringed, ice-moon, cosmic)
 │       └── exam/                     # Ứng dụng luyện đề & thi thử
 │           ├── main.js               # Khởi tạo, sự kiện & phím tắt
+│           ├── prepare-exam.js       # Chuyển dữ liệu đề sang view model cho trình duyệt và CLI
 │           ├── state.js              # Trạng thái phiên & khung giao diện
 │           ├── study.js              # Chế độ Ôn tập, bộ lọc, bảng câu, Case Study modal
 │           ├── mock-exam.js          # Thiết lập, đếm ngược, chấm bài & xem lại lịch sử
@@ -71,7 +72,7 @@ Nền tảng web tĩnh luyện đề và thi thử cho các chứng chỉ kỹ t
 ## 3. Chạy Local & Các lệnh CLI
 
 ### Cài đặt công cụ kiểm tra
-Dự án chỉ dùng 1 `devDependency` là `ajv` để kiểm tra JSON Schema:
+Dùng Node.js 24 như CI. Dự án chỉ dùng 1 `devDependency` là `ajv` để kiểm tra JSON Schema:
 
 ```bash
 npm ci
@@ -87,6 +88,12 @@ npm ci
 | `npm run validate` | Chạy `node tools/validate-data.js`: kiểm tra JSON Schema, toàn vẹn ID/ảnh/đáp án và đối chiếu chéo `exam-counts.js` ↔ `catalog.js` ↔ `data/*.json` ↔ `*.html`. |
 | `npm test` | Chạy `validate-data.js` cùng toàn bộ unit tests (`tools/progress.test.mjs` và `tools/catalog-validation.test.mjs`). |
 | `node tools/validate-data.js <file.json>` | Kiểm tra riêng lẻ một file ngân hàng câu hỏi (hữu ích khi kiểm tra nhanh 1 bộ đề trong `data/` hoặc bản nháp ngoài `data/`). |
+
+### CI và GitHub Pages
+
+Workflow [CI and GitHub Pages](.github/workflows/ci-pages.yml) chạy `npm ci` và `npm test` trên các lần push lên nhánh và trên pull request. Chỉ lần push hoặc chạy thủ công trên nhánh mặc định mới được deploy, và chỉ khi kiểm tra đã đạt.
+
+Để dùng cổng kiểm tra này, đặt **Settings → Pages → Build and deployment → Source** thành **GitHub Actions** thay vì **Deploy from a branch**. Giữ `anest.dev` trong mục **Custom domain**: GitHub Pages không đọc `CNAME` khi deploy qua workflow tùy chỉnh.
 
 ---
 
@@ -150,10 +157,10 @@ Các điểm đã ghi nhận qua đợt rà soát dự án để theo dõi và x
 
 ### UX, Accessibility & Đa ngôn ngữ
 - [x] **Đồng nhất thẻ `<dialog>`**: Đã chuyển toàn bộ modal (`dialog`, `helpDialog`, `examTipDialog`, `zoom` trong `assets/js/exam/utils.js` và `#caseModal` trong `assets/js/exam/study.js`) sang thẻ `<dialog>` chuẩn dùng `.showModal()`, cập nhật CSS tương ứng và xử lý phím tắt tương thích với Top Layer.
-- [x] **Hoàn thiện i18n cho nhãn phần giải thích**: Các nhãn `MẸO NHỚ`, `ĐỀ HỎI GÌ`, `KIẾN THỨC LIÊN QUAN` (`assets/js/data-loader.js`) và `Khuyến nghị:` (`assets/js/exam/question.js`) đã được chuyển sang `languages.js` (`secTip`, `secAsk`, `secRelated`, `recLabel`) để đổi theo ngôn ngữ `VI`/`EN`.
+- [x] **Hoàn thiện i18n cho nhãn phần giải thích**: Các nhãn `MẸO NHỚ`, `ĐỀ HỎI GÌ`, `KIẾN THỨC LIÊN QUAN` và `Khuyến nghị:` đã được chuyển sang `languages.js` (`secTip`, `secAsk`, `secRelated`, `recLabel`) để đổi theo ngôn ngữ `VI`/`EN`.
 - [ ] **Bỏ hardcode theo mã đề & phím tắt**: `useLetters = DATA.meta.code === "CCDV-P"` trong `assets/js/exam/question.js` nên chuyển sang cấu hình tổng quát; điều kiện phím tắt `/^[a-fA-F]$/` kèm `!== "f"` trong `assets/js/exam/main.js` đang dư chữ `F` và chưa hỗ trợ chọn đáp án từ phương án thứ 6 trở lên.
 
 ### Quy trình Dev, CI & Vệ sinh Repo
-- [ ] **GitHub Actions CI**: Bổ sung workflow `.github/workflows/` tự động chạy `npm ci && npm test` trên mỗi lần push/PR trước khi GitHub Pages publish.
-- [ ] **Cảnh báo ESM của Node**: Thêm `"type": "module"` vào `package.json` (và đổi `validate-data.js` sang `.cjs` hoặc ESM) để hết cảnh báo `MODULE_TYPELESS_PACKAGE_JSON` khi chạy test.
+- [x] **GitHub Actions CI**: Tự động chạy `npm ci && npm test` trên push/PR; job deploy GitHub Pages yêu cầu job kiểm tra thành công.
+- [x] **Cảnh báo ESM của Node**: Đã khai báo `"type": "module"` và chuyển trình kiểm tra dữ liệu sang ESM, giữ nguyên các lệnh CLI.
 - [ ] **Dọn tài nguyên cũ khỏi nhánh deploy**: Khi không còn cần đối chiếu, cân nhắc dọn thư mục `BK/` (~3.7 MB), các file trang chủ nháp (`__home.html`, `__index.html`) và 4 file ảnh không còn được tham chiếu trong `assets/images/` (`deep-space.jpg`, `galaxy-disk.jpg`, `planet-aegis.jpg`, `planet-ccdv.png`).

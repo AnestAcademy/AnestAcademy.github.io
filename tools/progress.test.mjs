@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { createRequire } from "node:module";
 import { createStore, mergeProgress } from "../assets/js/exam/progress-store.js";
 import { initState, S, store, ownsExam, THEME_KEY } from "../assets/js/exam/state.js";
 import {
@@ -13,11 +12,12 @@ import { dragBoardHTML } from "../assets/js/exam/drag-drop.js";
 import { dialog, esc, examTipDialog, helpDialog, safeHTML, strip, zoom } from "../assets/js/exam/utils.js";
 import { getLang, initLanguages, setLang, tx } from "../assets/js/languages.js";
 import { initStatistics, viewStats } from "../assets/js/statistics.js";
+import { prepareExam } from "../assets/js/exam/prepare-exam.js";
+import ab620Bank from "../data/AB-620.json" with { type: "json" };
+import ccdvBank from "../data/CCDV-P.json" with { type: "json" };
 
-const require = createRequire(import.meta.url);
-const { prepareExam } = require("../assets/js/data-loader.js");
 const code = "AB-620", key = "examtrainer." + code;
-const data = prepareExam(require("../data/AB-620.json"), code);
+const data = prepareExam(ab620Bank, code);
 const id = data.topics[0].questions[0].id;
 const graded = { a: ["opt_4", "opt_5"], done: 1, ok: true, n: 1, flag: 0, note: "" };
 const attempt = { at: "2026-12-01T02:00:00.000Z", c: 1, t: 1, pct: 100, secs: 10, scope: "all" };
@@ -246,7 +246,7 @@ test("newest-first review buttons open the original attempt and skip score-only 
 });
 
 test("revealHTML localizes explanation section headings and recommendation label", () => {
-  const ccdv = prepareExam(require("../data/CCDV-P.json"), "CCDV-P");
+  const ccdv = prepareExam(ccdvBank, "CCDV-P");
   const tipQ = ccdv.topics.flatMap(tp => tp.questions)
     .find(q => q.explain.memoryTip && q.explain.questionAnalysis && q.explain.relatedKnowledge);
   const recQ = data.topics.flatMap(tp => tp.questions).find(q => q.explain.rec);

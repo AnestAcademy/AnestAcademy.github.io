@@ -164,7 +164,14 @@ export function bodyHTML(q, a, done, act) {
 }
 
 /* ---------- khối giải thích ---------- */
-export function revealHTML(q, verdict, showStamp = true) {
+function hasAnswerDetails(q) {
+  const e = q.explain || {};
+  return Boolean(q.source?.url || e.key || e.elim?.length || e.text || e.memoryTip ||
+    e.questionAnalysis || e.relatedKnowledge || e.rec || e.references?.length || e.citation ||
+    e.optionAnalysis?.some(({ option_id }) => q.options?.some(option => option.k === option_id)));
+}
+
+export function answerDetailsBodyHTML(q) {
   const fromPracticeCert = isFromPracticeCert();
   const e = q.explain || {};
   const keywords = e.key ? [safeHTML(e.key)] : [];
@@ -205,16 +212,20 @@ export function revealHTML(q, verdict, showStamp = true) {
     ? [{ url: sourceUrl, title: t("questionSource") }, ...refs] : refs).map(ref =>
     `<a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">${esc(ref.title)}</a>`);
   if (e.citation) links.push(esc(e.citation));
-  const details = (secs || links.length) ? `<details class="answer-details">
+  return `<div class="answer-details-body">
+  ${secs ? `<div class="revgrid ${two ? "two" : ""}">${secs}</div>` : ""}
+  ${links.length ? `<p class="cite">${t("source")}: ${links.join(" · ")}</p>` : ""}
+</div>`;
+}
+
+export function revealHTML(q, verdict, { showStamp = true, lazyDetails = false } = {}) {
+  const details = hasAnswerDetails(q) ? `<details class="answer-details"${lazyDetails ? " data-lazy-answer" : ""}>
 <summary class="btn sm answer-details-toggle">
   <span class="details-show">${t("showDetails")}</span>
   <span class="details-hide">${t("hideDetails")}</span>
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg>
 </summary>
-<div class="answer-details-body">
-  ${secs ? `<div class="revgrid ${two ? "two" : ""}">${secs}</div>` : ""}
-  ${links.length ? `<p class="cite">${t("source")}: ${links.join(" · ")}</p>` : ""}
-</div>
+${lazyDetails ? "" : answerDetailsBodyHTML(q)}
   </details>` : "";
   const top = `${showStamp ? stampHTML(q) : ""}${verdict || ""}`;
   return `<div class="rev">

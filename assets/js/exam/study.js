@@ -122,7 +122,8 @@ export function updateStoreNote() {
   $("#btnRestore").classList.toggle("hide", !store.value.backup);
   $("#btnReset").disabled = S.exam?.phase === "run" && !ownsExam();
   const note = $("#storeNote");
-  note.textContent = t(store.ok ? "okStore" : "noStore");
+  note.hidden = store.ok;
+  note.textContent = store.ok ? "" : t("noStore");
   // Keep the warning visible even when the mobile filter panel is closed.
   if (!store.ok && note.closest(".rail")) $("#view").before(note);
 }
@@ -547,7 +548,7 @@ export function recordHTML(q, opts = {}) {
 ${promptHTML(q)}
 ${locked ? "" : `<div class="qbody">${bodyHTML(q, shownAnswers, r.done, "ans")}</div>`}
 <div class="bar">${locked ? `<span class="note">${t("caseInExam")}</span>` : bar}${focusNav}</div>
-${locked ? "" : revealHTML(q, "", !showSolution)}
+${!locked && r.done ? revealHTML(q, "", { showStamp: !showSolution, lazyDetails: true }) : ""}
   </article>`;
 }
 

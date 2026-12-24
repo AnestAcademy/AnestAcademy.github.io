@@ -82,6 +82,20 @@
   gap: 2px;
 }
 
+.blk:has(> .tlist) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 362px;
+}
+
+.tlist {
+  grid-auto-rows: max-content;
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-color: var(--thumb) transparent;
+  scrollbar-width: thin;
+}
+
 .srow,
 .trow,
 .vrow {
@@ -89,7 +103,7 @@
   min-width: 0;
   min-height: 34px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 10px;
   background: transparent;
   color: var(--ink-2);
   padding: 4px 8px;
@@ -106,7 +120,7 @@
 
 .slist .srow,
 .vlist .vrow {
-  height: 30px;
+  height: 28px;
   min-height: 0;
   padding-block: 4px;
 }
@@ -238,15 +252,14 @@
 }
 
 .vrow.tip-trigger {
-  min-height: 44px;
-  padding: 10px 16px;
+  min-height: 36px;
+  padding: 8px 16px;
   gap: 8px;
   border-color: var(--accent-border);
   border-radius: 16px;
   background: var(--accent-soft);
-  box-shadow: var(--shadow);
   color: var(--accent-emphasis);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -384,7 +397,17 @@
 
 .meter {
   grid-column: 1 / -1;
-  height: 3px;
+  height: 6px;
+  border: 1px solid transparent;
+}
+
+.trow[aria-pressed="true"] .meter {
+  border-color: light-dark(
+    color-mix(in srgb, var(--rule-2) 62%, var(--rule)),
+    var(--rule-2)
+  );
+
+  height: 7px;
 }
 
 .meter i,

@@ -1,16 +1,17 @@
 // node tools/validate-data.js [--sync] [data/EXAM.json ...]
-const fs = require("node:fs");
-const path = require("node:path");
-const Ajv = require("ajv/dist/2020");
-const { prepareExam } = require("../assets/js/data-loader.js");
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import Ajv from "ajv/dist/2020.js";
+import { prepareExam } from "../assets/js/exam/prepare-exam.js";
+import schema from "../data/exam.schema.json" with { type: "json" };
 
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(import.meta.dirname, "..");
 const directory = path.join(root, "data");
 const catalogPath = path.join(root, "assets", "js", "home", "catalog.js");
 const examCountsPath = path.join(root, "assets", "js", "home", "exam-counts.js");
 const HOME_HTML_FILES = new Set(["index.html", "__index.html", "__home.html"]);
 const EXAM_CODE_RE = /^[A-Z0-9]+(-[A-Z0-9]+)*$/;
-const schema = require("../data/exam.schema.json");
 const validate = new Ajv({ strict: true, strictRequired: false }).compile(schema);
 
 function requireValid(condition, message) {
@@ -150,18 +151,7 @@ function checkExamHtmlContent(fileName, html, expectedCode) {
     `${fileName}: link ./assets/css/exam/*.css directly instead of ./assets/css/exam.css`);
 }
 
-function checkCatalogAndHtml(banks, options = {}) {
-  const { rootDir = root, full = true } = options;
-  let { countsModule, catalogModule } = options;
-  if (!countsModule) {
-    delete require.cache[examCountsPath];
-    countsModule = require(examCountsPath);
-  }
-  if (!catalogModule) {
-    delete require.cache[catalogPath];
-    catalogModule = require(catalogPath);
-  }
-
+function checkCatalogAndHtml(banks, { rootDir = root, full = true, countsModule, catalogModule }) {
   const { EXAM_COUNTS } = countsModule;
   const { EXAM_CATALOG, EXAMS, COSMIC_PLANETS } = catalogModule;
   requireValid(EXAM_COUNTS && typeof EXAM_COUNTS === "object" && !Array.isArray(EXAM_COUNTS),
@@ -260,7 +250,7 @@ function checkCatalogAndHtml(banks, options = {}) {
   }
 }
 
-function main(argv) {
+async function main(argv) {
   const sync = argv.includes("--sync");
   const paths = argv.filter(arg => arg !== "--sync");
   requireValid(!sync || !paths.length, "--sync must run against all data/*.json banks");
@@ -293,10 +283,14 @@ function main(argv) {
         syncExamCounts(banks);
         console.log("Synced assets/js/home/exam-counts.js.");
       }
-      if (!paths.length) {
-        checkCatalogAndHtml(banks, { full: true });
-      } else if (dataBanks.size > 0) {
-        checkCatalogAndHtml(dataBanks, { full: false });
+      const full = paths.length === 0;
+      if (full || dataBanks.size > 0) {
+        // Load generated counts and their consumer only after --sync has written the file.
+        const [countsModule, catalogModule] = await Promise.all([
+          import("../assets/js/home/exam-counts.js"),
+          import("../assets/js/home/catalog.js")
+        ]);
+        checkCatalogAndHtml(full ? banks : dataBanks, { full, countsModule, catalogModule });
       }
     } catch (error) {
       console.error(error.message);
@@ -306,7 +300,7 @@ function main(argv) {
   if (!process.exitCode) console.log("Validated " + files.length + " banks.");
 }
 
-module.exports = {
+export {
   readBank,
   checkReferences,
   checkExamHtmlContent,
@@ -314,6 +308,6 @@ module.exports = {
   formatExamCounts
 };
 
-if (require.main === module) {
-  main(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main(process.argv.slice(2));
 }

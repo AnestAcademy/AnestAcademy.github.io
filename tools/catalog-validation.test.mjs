@@ -3,16 +3,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { createRequire } from "node:module";
 import { EXAM_COUNTS } from "../assets/js/home/exam-counts.js";
 import { EXAM_CATALOG, EXAMS, COSMIC_PLANETS } from "../assets/js/home/catalog.js";
 
-const require = createRequire(import.meta.url);
-const {
+import {
   checkCatalogAndHtml,
   checkExamHtmlContent,
   formatExamCounts
-} = require("./validate-data.js");
+} from "./validate-data.js";
 
 const root = path.resolve(import.meta.dirname, "..");
 const dataDir = path.join(root, "data");
