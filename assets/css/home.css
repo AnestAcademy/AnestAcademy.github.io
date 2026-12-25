@@ -26,7 +26,8 @@
   --planet-cube: #d0b1ff;
   --planet-octahedron: #ffd978;
   --planet-ringed: #ffab70;
-  --planet-crystal: #ff9ec4;
+  --planet-crystal: #62f0ca;
+  --planet-prism: #d0b1ff;
   --satellite-bg: rgb(14 9 32 / .82);
   --satellite-border: rgb(202 178 255 / .38);
   --satellite-active: linear-gradient(135deg, rgb(134 76 248 / .92), rgb(82 38 190 / .94));
@@ -82,7 +83,8 @@
   --planet-cube: #582fa0;
   --planet-octahedron: #9e650d;
   --planet-ringed: #ad491b;
-  --planet-crystal: #b02a63;
+  --planet-crystal: #0d8268;
+  --planet-prism: #582fa0;
   --satellite-bg: rgb(255 255 255 / .94);
   --satellite-border: var(--accent-border);
   --satellite-active: var(--accent-soft);
@@ -812,6 +814,22 @@ button {
   cursor: default;
 }
 
+.exam-satellite.is-revealing {
+  animation: satellite-reveal 560ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes satellite-reveal {
+  from {
+    opacity: 0;
+    filter: brightness(1.8);
+  }
+
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
 .exam-satellite[data-star="blue"],
 .planet-frame[data-star="blue"] {
   --exam-rgb: 148 226 255;
@@ -844,12 +862,20 @@ button {
   --exam-day: 177 86 41;
 }
 
-.exam-satellite[data-star="rose"],
-.planet-frame[data-star="rose"] {
-  --exam-rgb: 255 148 188;
-  --exam-bloom: 232 68 134;
-  --exam-tint: #ffe0ec;
-  --exam-day: 186 44 102;
+.exam-satellite[data-star="emerald"],
+.planet-frame[data-star="emerald"] {
+  --exam-rgb: 72 244 200;
+  --exam-bloom: 22 192 148;
+  --exam-tint: #ccffef;
+  --exam-day: 14 140 112;
+}
+
+.exam-satellite[data-star="pink"],
+.planet-frame[data-star="pink"] {
+  --exam-rgb: 255 156 218;
+  --exam-bloom: 238 82 184;
+  --exam-tint: #ffe4f6;
+  --exam-day: 196 46 138;
 }
 
 :root[data-theme="light"] .exam-satellite {
@@ -1073,7 +1099,8 @@ button {
   height: calc(78px * var(--planet-size-mult, 1) * var(--planet-vp-scale, 1));
 }
 
-.satellite-planet[data-live3d="iceMoon"] {
+.satellite-planet[data-live3d="iceMoon"],
+.satellite-planet[data-live3d="shattered"] {
   width: calc(64px * var(--planet-size-mult, 1) * var(--planet-vp-scale, 1));
   height: calc(64px * var(--planet-size-mult, 1) * var(--planet-vp-scale, 1));
 }

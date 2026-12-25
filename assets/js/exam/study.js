@@ -346,20 +346,26 @@ export function stepFocus(delta) {
 
 export function viewStudy() {
   const list = ALL.filter(matchesStudyFilters);
-  const head = `<header class="head">
+  const focus = S.studyView === "focus";
+  const head = focus ? "" : `<header class="head">
   <div><h2 tabindex="-1">${t("studyTitle")}</h2><p>${t("studyLead", list.length)}</p></div></header>`;
   const shown = S.studyHold ? ALL.filter(q => q.id === S.studyHold || matchesStudyFilters(q)) : list;
   if (!shown.length) return head + studyEmptyHTML();
-  if (S.studyView !== "focus") return head + renderCaseGroups(shown.map(q => ({ q, html: recordHTML(q) })), "study");
+  const flatAll = S.f.topic === "all";
+  if (!focus) {
+    return head + (flatAll
+      ? shown.map(q => recordHTML(q, { inlineScenario: true })).join("")
+      : renderCaseGroups(shown.map(q => ({ q, html: recordHTML(q) })), "study"));
+  }
   let pos = shown.findIndex(q => q.id === S.cur);
   if (pos < 0) { pos = 0; S.cur = shown[0].id; }
   const q = shown[pos];
-  const recHtml = recordHTML(q, { focusShown: shown, focusPos: pos });
-  return head + (isSplitCase(q) ? caseStudyHTML(q, recHtml, "study") : recHtml);
+  const recHtml = recordHTML(q, { focusShown: shown, focusPos: pos, inlineScenario: flatAll });
+  return (!flatAll && isSplitCase(q)) ? caseStudyHTML(q, recHtml, "study") : recHtml;
 }
 
 export function studyEmptyHTML() {
-  return `<div class="empty"><b>${t("emptyT")}</b>${t("emptyD")}</div>`;
+  return `<div class="empty" tabindex="-1"><b>${t("emptyT")}</b>${t("emptyD")}</div>`;
 }
 
 export function releaseStudyHold() {
@@ -545,7 +551,7 @@ export function recordHTML(q, opts = {}) {
   const domId = inModal ? `case-rec-${q.id}` : `rec-${q.id}`;
   return `<article class="rec ${!inModal && S.cur === q.id ? "cur" : ""}" id="${esc(domId)}" data-id="${esc(q.id)}" data-done="${r.done ? 1 : 0}">
 <div class="rechead"><span class="idx">${pad2(q.idx)}</span><div class="tags">${tags.join("")}</div></div>
-${promptHTML(q)}
+${promptHTML(q, { inlineScenario: !!opts.inlineScenario && !inModal })}
 ${locked ? "" : `<div class="qbody">${bodyHTML(q, shownAnswers, r.done, "ans")}</div>`}
 <div class="bar">${locked ? `<span class="note">${t("caseInExam")}</span>` : bar}${focusNav}</div>
 ${!locked && r.done ? revealHTML(q, "", { showStamp: !showSolution, lazyDetails: true }) : ""}
@@ -591,10 +597,11 @@ export function refreshRecord(id, focusSel) {
     if (S.cur === id) S.cur = adjacent || null;
     renderMain();
     if (S.studyView === "focus") syncPalCur();
-    if (hadFocus) (document.getElementById("rec-" + adjacent)?.querySelector(".flagbtn") || $("#view h2")).focus();
+    if (hadFocus) (document.getElementById("rec-" + adjacent)?.querySelector(".flagbtn") || $("#view h2") || $("#view .empty"))?.focus();
     return;
   }
-  node.outerHTML = recordHTML(q);
+  const inlineScenario = !node.closest(".case-study");
+  node.outerHTML = recordHTML(q, { inlineScenario });
   node = document.getElementById("rec-" + id);
   if (!inCaseModal && node && focusSel) { const n = node.querySelector(focusSel); if (n) n.focus(); }
   syncPalItem(id);

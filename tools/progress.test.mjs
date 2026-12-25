@@ -6,8 +6,8 @@ import {
   discardExam, editExam, editStudy, load, parseImportPayload, prepareImport, restoreExam, savedProgress, savePreferences
 } from "../assets/js/exam/storage.js";
 import { gradeExam, renderExamClock, submitIfExpired, viewExam, viewHistoryAttempt } from "../assets/js/exam/mock-exam.js";
-import { asideExam, caseStudyHTML, checkRecord, closeCaseModal, openCaseModal, recordHTML, renderCaseModal } from "../assets/js/exam/study.js";
-import { answerText, bodyHTML, dropdownHTML, revealHTML, stampHTML } from "../assets/js/exam/question.js";
+import { asideExam, caseStudyHTML, checkRecord, closeCaseModal, openCaseModal, recordHTML, renderCaseModal, viewStudy } from "../assets/js/exam/study.js";
+import { answerText, bodyHTML, dropdownHTML, promptHTML, revealHTML, stampHTML } from "../assets/js/exam/question.js";
 import { dragBoardHTML } from "../assets/js/exam/drag-drop.js";
 import { dialog, esc, examTipDialog, helpDialog, safeHTML, strip, zoom } from "../assets/js/exam/utils.js";
 import { getLang, initLanguages, setLang, tx } from "../assets/js/languages.js";
@@ -137,8 +137,8 @@ test("a live case keeps the exhibit but blocks the study popup and feedback unti
   openCaseModal(q.topic);
   assert.equal(S.caseModal, null);
   const exam = viewExam();
-  assert.match(exam, /class="case-pane case-reference"/);
-  assert.doesNotMatch(exam, /data-case-open|data-act="reveal"|class="rev"/);
+  assert.match(exam, /class="gh-scenario"/);
+  assert.doesNotMatch(exam, /class="case-study"|data-case-open|data-act="reveal"|class="rev"/);
 
   S.mode = "study";
   openCaseModal(q.topic);
@@ -273,6 +273,15 @@ test("revealHTML localizes explanation section headings and recommendation label
   const recEn = revealHTML(recQ);
   assert.match(recEn, /<b>Recommendation:<\/b>/);
   assert.doesNotMatch(recEn, /Khuyến nghị:/);
+
+  const emptyMcq = { id: "empty-1", type: "mcq", options: [{ k: "opt_1", t: { en: "A" } }], answer: ["opt_1"], explain: {} };
+  assert.equal(revealHTML(emptyMcq, ""), "");
+  assert.match(revealHTML(emptyMcq, '<span class="verdict ok">Correct</span>'), /class="revtop"/);
+
+  const inlineStemQ = { id: "stem-1", topic: 1, stem: { en: "Use <code>CLAUDE.md</code>?" }, images: [] };
+  assert.match(promptHTML(inlineStemQ), /^<p class="stem">Use <code>CLAUDE\.md<\/code>\?<\/p>$/);
+  const blockStemQ = { id: "stem-2", topic: 1, stem: { en: "Telemetry:<pre><code>a: 1\nb: 2</code></pre>What next?" }, images: [] };
+  assert.match(promptHTML(blockStemQ), /^<div class="stem">Telemetry:<pre><code>a: 1\nb: 2<\/code><\/pre>What next\?<\/div>$/);
 });
 
 test("esc, strip, safeHTML and tx preserve formatting/entities while escaping unsafe markup", () => {
@@ -491,4 +500,21 @@ test("modals use native <dialog> with showModal(), DOM img.src for zoom, and cle
   assert.equal(caseDlg.isConnected, false);
   assert.equal(body.classList.contains("has-case-modal"), false);
   assert.equal(focused, triggerBtn);
+});
+
+test("study ALL view renders case study questions as normal flat cards with inline scenarios", () => {
+  initLanguages(data);
+  const caseQ = data.topics.find(tp => tp.kind === "case_study").questions[0];
+  S.mode = "study";
+  S.f.topic = "all";
+  S.studyView = "list";
+  const listHtml = viewStudy();
+  assert.doesNotMatch(listHtml, /class="case-study"/);
+  assert.match(listHtml, new RegExp(`id="rec-${caseQ.id}"[\\s\\S]*?class="gh-scenario"`));
+
+  S.studyView = "focus";
+  S.cur = caseQ.id;
+  const focusHtml = viewStudy();
+  assert.doesNotMatch(focusHtml, /class="case-study"/);
+  assert.match(focusHtml, /class="gh-scenario"/);
 });

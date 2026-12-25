@@ -2,7 +2,8 @@ import { createFullscreenQuadProgram } from "../webgl-utils.js";
 
 // Real-time 3D WebGL fractured ice-ocean world + 3D orbiting cratered moonlet (Enceladus/Europa style) for CCDV-P.
 export function createIceMoonPlanet() {
-  const glSize = 256;
+  const glSize = 208;
+  const frameStep = 1 / 30;
     const fsSrc = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -262,8 +263,13 @@ precision mediump float;
   let lastTime = NaN;
 
   return {
-    update(t) {
-      if (t !== lastTime && quad.render(t)) lastTime = t;
+    update(t, force = false) {
+      if (!force && !Number.isNaN(lastTime) && Math.abs(t - lastTime) < frameStep) return false;
+      if (quad.render(t)) {
+        lastTime = t;
+        return true;
+      }
+      return false;
     },
     blitTo(targetCanvas) {
       if (!targetCanvas) return;

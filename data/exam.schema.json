@@ -129,7 +129,8 @@
       }
     },
     "explanation": {
-      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "description": "An empty object indicates that the source does not provide an explanation.",
+      "type": "object", "additionalProperties": false,
       "properties": {
         "summary": { "$ref": "#/$defs/nonempty" },
         "details_html": { "$ref": "#/$defs/nonempty" },

@@ -10,8 +10,14 @@ export const EXAM_CATALOG = [
   },
   {
     id: "CCAR-F", vendor: "Anthropic", name: "Claude Certified Architect",
-    level: "Foundations", shape: "crystal", star: "rose", orbitPlanetScale: .82,
-    planetSrc: "./assets/images/planet-ccar.jpg", orbitPlanetSrc: "./assets/images/planet-ccar.png", portraitGlow: "255 138 184"
+    level: "Foundations", shape: "crystal", star: "emerald", orbitPlanetScale: .82,
+    planetSrc: "./assets/images/planet-ccar.jpg", orbitPlanetSrc: "./assets/images/planet-ccar.png", portraitGlow: "72 232 192"
+  },
+  {
+    id: "CCAR-P", page: "CCAR-P-196.html", vendor: "Anthropic", name: "Claude Certified Architect",
+    level: "Professional", shape: "prism", star: "violet", live3d: "shattered", orbitPlanetScale: .84,
+    planetSrc: "./assets/images/planet-kaelus.jpg", orbitPlanetSrc: "./assets/images/planet-kaelus.jpg", portraitGlow: "198 138 255",
+    hidden: true
   },
   {
     id: "GH-600", vendor: "Microsoft", name: "Developing in Agentic AI Systems",
@@ -25,7 +31,7 @@ export const EXAM_CATALOG = [
   },
   {
     id: "AB-731", vendor: "Microsoft", name: "AI Transformation Leader",
-    level: "Beginner", shape: "cube", star: "violet", ringed: true, live3d: "ringed", orbitPlanetScale: 1,
+    level: "Beginner", shape: "cube", star: "pink", ringed: true, live3d: "ringed", orbitPlanetScale: 1,
     planetSrc: "./assets/images/planet-ab731.jpg", orbitPlanetSrc: "./assets/images/planet-ab731.png", planetScale: .86, portraitGlow: "198 138 255",
     disabled: true
   }
@@ -73,17 +79,5 @@ export const COSMIC_PLANETS = [
     swatchBg: "radial-gradient(circle at 30% 28%, #b8c4d6 0%, #4e5a6e 48%, #10131e 88%)",
     swatchAccent: "radial-gradient(circle at 72% 68%, rgba(255, 200, 92, .88) 0%, rgba(255, 152, 42, .35) 38%, transparent 70%)",
     swatchGlow: "rgba(255, 198, 102, .56)"
-  },
-  {
-    id: "kaelus-x",
-    name: "Kaelus-X",
-    subtitle: "Shattered Planet · Exposed plasma core",
-    orbitLabel: "Gold dashed orbit",
-    defaultVisible: false,
-    live3d: "shattered",
-    thumbSrc: "./assets/images/planet-kaelus.jpg",
-    swatchBg: "radial-gradient(circle at 50% 50%, #78ecff 0%, #5838b8 38%, #24242b 68%, #0e0e14 100%)",
-    swatchAccent: "radial-gradient(circle at 50% 50%, rgba(92, 224, 255, .85) 0%, rgba(146, 86, 255, .42) 38%, transparent 72%)",
-    swatchGlow: "rgba(96, 188, 255, .66)"
   }
 ];

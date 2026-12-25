@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CCAR-P · Claude Certified Architect - Professional</title>
+  <meta name="description" content="Bộ đề luyện thi CCAR-P.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <script>
+    try {
+      const t = localStorage.getItem("examtrainer.theme") || localStorage.getItem("examtrainer.index.theme")
+        || JSON.parse(localStorage.getItem("examtrainer.CCAR-P") || "{}").theme;
+      document.documentElement.dataset.theme = t === "light" || t === "dark" ? t
+        : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    } catch { }
+  </script>
+  <link rel="stylesheet" href="./assets/css/palette.css">
+  <link rel="stylesheet" href="./assets/css/exam/base.css">
+  <link rel="stylesheet" href="./assets/css/exam/controls.css">
+  <link rel="stylesheet" href="./assets/css/exam/question.css">
+  <link rel="stylesheet" href="./assets/css/exam/modes.css">
+  <script defer src="./assets/js/data-loader.js" data-exam="CCAR-P" data-pass-hash="362c0ebeb5b321532903e527efe8ccfbf2e550f9e55b6463eae5f4e207c50871"></script>
+</head>
+
+<body>
+  <div class="app-boot" id="appBoot" role="status" aria-live="polite">
+    <span class="app-boot-spinner" aria-hidden="true"></span>
+    <span>Đang tải bộ đề CCAR-P…</span>
+  </div>
+  <noscript>Vui lòng bật JavaScript để làm bài.</noscript>
+</body>
+
+</html>

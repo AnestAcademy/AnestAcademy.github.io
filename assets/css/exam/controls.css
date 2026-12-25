@@ -85,7 +85,7 @@
 .blk:has(> .tlist) {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  height: 362px;
+  height: 454px;
 }
 
 .tlist {

@@ -4,6 +4,7 @@ export const EXAM_COUNTS = {
   "AB-620": 111,
   "AB-731": 110,
   "CCAR-F": 338,
+  "CCAR-P": 196,
   "CCDV-P": 172,
   "GH-600": 98
 };

@@ -159,6 +159,21 @@ function checkCatalogAndHtml(banks, { rootDir = root, full = true, countsModule,
   requireValid(Array.isArray(EXAM_CATALOG) && Array.isArray(EXAMS) && Array.isArray(COSMIC_PLANETS),
     "catalog.js: missing EXAM_CATALOG, EXAMS or COSMIC_PLANETS exports");
 
+  // Map optional custom HTML filenames declared in catalog.js (e.g. page: "CCAR-P-196.html").
+  const pageToCode = new Map();
+  const codeToPage = new Map();
+  for (const raw of EXAM_CATALOG) {
+    if (raw.page === undefined) continue;
+    requireValid(typeof raw.page === "string" && raw.page.endsWith(".html") && !raw.page.startsWith("__") && !HOME_HTML_FILES.has(raw.page),
+      `catalog ${raw.id}: invalid page "${raw.page}"`);
+    requireValid(EXAM_CODE_RE.test(raw.page.slice(0, -5)),
+      `catalog ${raw.id}: invalid page filename "${raw.page}"`);
+    requireValid(!pageToCode.has(raw.page),
+      `catalog ${raw.id}: duplicate page "${raw.page}"`);
+    pageToCode.set(raw.page, raw.id);
+    codeToPage.set(raw.id, raw.page);
+  }
+
   // 1. Cross-check root *.html exam shells against data/*.json banks.
   const htmlByCode = new Map();
   const rootHtmlFiles = fs.readdirSync(rootDir)
@@ -166,26 +181,29 @@ function checkCatalogAndHtml(banks, { rootDir = root, full = true, countsModule,
     .sort();
   for (const fileName of rootHtmlFiles) {
     const isDraft = fileName.startsWith("__");
-    const code = fileName.slice(isDraft ? 2 : 0, -5);
-    requireValid(EXAM_CODE_RE.test(code), `${fileName}: invalid exam HTML filename`);
+    const publishedName = isDraft ? fileName.slice(2) : fileName;
+    const stem = publishedName.slice(0, -5);
+    requireValid(EXAM_CODE_RE.test(stem), `${fileName}: invalid exam HTML filename`);
+    const code = pageToCode.get(publishedName) || stem;
     const entry = htmlByCode.get(code) || { published: false, draft: false, files: [] };
     if (isDraft) entry.draft = true;
     else entry.published = true;
     entry.files.push(fileName);
     htmlByCode.set(code, entry);
-    requireValid(!(entry.published && entry.draft),
-      `Duplicate HTML shells for ${code}: ${code}.html and __${code}.html`);
+    requireValid(entry.files.length === 1,
+      `Duplicate HTML shells for ${code}: ${entry.files.join(" and ")}`);
     if (full) {
       requireValid(banks.has(code), `${fileName}: missing data/${code}.json`);
       checkExamHtmlContent(fileName, fs.readFileSync(path.join(rootDir, fileName), "utf8"), code);
     }
   }
   for (const [code] of banks) {
+    const expectedPage = codeToPage.get(code) || (code + ".html");
     const entry = htmlByCode.get(code);
     requireValid(entry && (entry.published || entry.draft),
-      `Missing HTML shell for ${code}: expected ${code}.html or __${code}.html`);
-    requireValid(!(entry.published && entry.draft),
-      `Duplicate HTML shells for ${code}: ${code}.html and __${code}.html`);
+      `Missing HTML shell for ${code}: expected ${expectedPage} or __${expectedPage}`);
+    requireValid(entry.files.length === 1,
+      `Duplicate HTML shells for ${code}: ${entry.files.join(" and ")}`);
     if (!full) {
       const fileName = entry.files[0];
       checkExamHtmlContent(fileName, fs.readFileSync(path.join(rootDir, fileName), "utf8"), code);
@@ -230,13 +248,14 @@ function checkCatalogAndHtml(banks, { rootDir = root, full = true, countsModule,
         `catalog ${exam.id}: missing planetSrc ${exam.planetSrc}`);
       requireValid(typeof exam.orbitPlanetSrc === "string" && fs.existsSync(path.join(rootDir, exam.orbitPlanetSrc)),
         `catalog ${exam.id}: missing orbitPlanetSrc ${exam.orbitPlanetSrc}`);
-      const hasPublishedHtml = fs.existsSync(path.join(rootDir, exam.id + ".html"));
-      const hasDraftHtml = fs.existsSync(path.join(rootDir, "__" + exam.id + ".html"));
+      const expectedPage = exam.page || (exam.id + ".html");
+      const hasPublishedHtml = fs.existsSync(path.join(rootDir, expectedPage));
+      const hasDraftHtml = fs.existsSync(path.join(rootDir, "__" + expectedPage));
       if (!exam.disabled) {
-        requireValid(hasPublishedHtml, `catalog ${exam.id}: active exam requires published ${exam.id}.html`);
+        requireValid(hasPublishedHtml, `catalog ${exam.id}: active exam requires published ${expectedPage}`);
       } else {
         requireValid(hasPublishedHtml || hasDraftHtml,
-          `catalog ${exam.id}: missing ${exam.id}.html or __${exam.id}.html`);
+          `catalog ${exam.id}: missing ${expectedPage} or __${expectedPage}`);
       }
     }
   }

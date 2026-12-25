@@ -1,9 +1,10 @@
 import { TAU as tau } from "../catalog.js";
 import { createFullscreenQuadProgram } from "../webgl-utils.js";
 
-// 3D raymarched sculptural dark obsidian-chrome dimpled liquid core (WebGL 256x256 with 2D fallback).
+// 3D raymarched sculptural dark obsidian-chrome dimpled liquid core (WebGL 192x192 with 2D fallback).
 export function createLiquidCore() {
-  const glSize = 256;
+  const glSize = 192;
+  const frameStep = 1 / 30;
 
   function createWebGLRenderer() {
         const fsSrc = `
@@ -263,36 +264,47 @@ precision mediump float;
   let fallback = null;
   let lastTime = NaN, lastTheme = null;
   let fallbackTime = NaN, fallbackTheme = null;
+  let cachedAura = null, cachedAuraCtx = null, cachedAuraKey = "";
 
   return {
-    draw(targetCtx, radius, time, lightTheme) {
+    draw(targetCtx, radius, time, lightTheme, force = false) {
       if (radius <= 1) return;
-      if ((time !== lastTime || lightTheme !== lastTheme) && webGL?.render(time, lightTheme)) {
+      const needWebGL = force || Number.isNaN(lastTime) || lightTheme !== lastTheme || Math.abs(time - lastTime) >= frameStep;
+      if (needWebGL && webGL?.render(time, lightTheme)) {
         lastTime = time;
         lastTheme = lightTheme;
       }
-      if (!webGL?.hasFrame && (time !== fallbackTime || lightTheme !== fallbackTheme)) {
-        fallback ??= createFallbackRenderer();
-        fallback?.update(time, lightTheme);
-        fallbackTime = time;
-        fallbackTheme = lightTheme;
+      if (!webGL?.hasFrame) {
+        const needFallback = force || Number.isNaN(fallbackTime) || lightTheme !== fallbackTheme || Math.abs(time - fallbackTime) >= frameStep;
+        if (needFallback) {
+          fallback ??= createFallbackRenderer();
+          fallback?.update(time, lightTheme);
+          fallbackTime = time;
+          fallbackTheme = lightTheme;
+        }
       }
 
       const canvas = webGL?.hasFrame ? webGL.canvas : fallback?.canvas;
       if (!canvas) return;
       const auraR = radius * 1.45;
-      const aura = targetCtx.createRadialGradient(0, 0, radius * .35, 0, 0, auraR);
-      if (!lightTheme) {
-        aura.addColorStop(0, "rgb(132 116 186 / .18)");
-        aura.addColorStop(.55, "rgb(92 80 142 / .07)");
-        aura.addColorStop(1, "rgb(64 56 108 / 0)");
-      } else {
-        aura.addColorStop(0, "rgb(96 86 142 / .13)");
-        aura.addColorStop(.55, "rgb(106 96 152 / .05)");
-        aura.addColorStop(1, "rgb(106 96 152 / 0)");
+      const auraKey = (Math.round(radius * 4)) + ":" + (lightTheme ? 1 : 0);
+      if (cachedAuraCtx !== targetCtx || cachedAuraKey !== auraKey) {
+        const aura = targetCtx.createRadialGradient(0, 0, radius * .35, 0, 0, auraR);
+        if (!lightTheme) {
+          aura.addColorStop(0, "rgb(132 116 186 / .18)");
+          aura.addColorStop(.55, "rgb(92 80 142 / .07)");
+          aura.addColorStop(1, "rgb(64 56 108 / 0)");
+        } else {
+          aura.addColorStop(0, "rgb(96 86 142 / .13)");
+          aura.addColorStop(.55, "rgb(106 96 152 / .05)");
+          aura.addColorStop(1, "rgb(106 96 152 / 0)");
+        }
+        cachedAura = aura;
+        cachedAuraCtx = targetCtx;
+        cachedAuraKey = auraKey;
       }
       targetCtx.globalAlpha = 1;
-      targetCtx.fillStyle = aura;
+      targetCtx.fillStyle = cachedAura;
       targetCtx.beginPath();
       targetCtx.arc(0, 0, auraR, 0, tau);
       targetCtx.fill();

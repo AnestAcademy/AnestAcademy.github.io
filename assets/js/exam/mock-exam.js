@@ -8,13 +8,13 @@ import {
 } from "./state.js";
 import {
   blankAnswer, answeredCount, isComplete, isCorrect, correctAnswer,
-  answerFeedback, bodyHTML, revealHTML, typeTag, isSplitCase, promptHTML
+  answerFeedback, bodyHTML, revealHTML, typeTag, promptHTML
 } from "./question.js";
 import {
   isValidAnswer, valuesByRow, encodeAnswer, decodeAnswer,
   restoreQuestionOrder, editExam
 } from "./storage.js";
-import { renderAll, caseStudyHTML, renderCaseGroups, setDrawer } from "./study.js";
+import { renderAll, setDrawer } from "./study.js";
 
 /* ============================================================
    THI THỬ
@@ -141,7 +141,7 @@ export function examRun() {
   const card = `<article class="rec" data-done="0">
 <div class="rechead"><span class="idx">${pad2(e.pos + 1)}</span>
   <div class="tags"><span class="tag">${esc(t("topicN", q.topic))}</span>${typeTag(q)}${e.flags[e.pos] ? `<span class="tag flag">${t("flag")}</span>` : ""}</div></div>
-${promptHTML(q)}
+${promptHTML(q, { inlineScenario: true })}
 <div class="qbody">${bodyHTML(q, a, false, "eans")}</div>
 <div class="bar">
   <button class="btn" data-act="eprev" ${e.pos ? "" : "disabled"}>← ${t("prev")}</button>
@@ -151,7 +151,7 @@ ${promptHTML(q)}
   <button class="btn solid" data-act="esubmit">${t("submit")}</button>
 </div>
   </article>`;
-  const paper = isSplitCase(q) ? caseStudyHTML(q, card, "exam") : card;
+  const paper = card;
   const viewer = !ownsExam();
   return `<header class="head exam-head">
   <div class="exam-position"><h2>${t("examRun")}</h2><p>${t("qPos", e.pos + 1, e.list.length)}</p></div>
@@ -199,19 +199,18 @@ export function examResult(R, attempt = null) {
   }).join("");
 
   const shown = S.reviewWrongOnly ? R.detail.filter(x => !x.ok) : R.detail;
-  const review = renderCaseGroups(shown.map(d => {
+  const review = shown.map(d => {
     const q = d.q;
     const { tone, label } = answerFeedback(q, d.given, d.ok);
     const verdict = `<span class="${tone ? "verdict " + tone : "note"}">${label}</span>`;
-    const html = `<article class="rec" data-done="1">
+    return `<article class="rec" data-done="1">
   <div class="rechead"><span class="idx">${pad2(R.detail.indexOf(d) + 1)}</span>
     <div class="tags"><span class="tag">${esc(t("topicN", q.topic))}</span>${typeTag(q)}${d.flag ? `<span class="tag flag">${t("flagged")}</span>` : ""}</div></div>
-  ${promptHTML(q)}
+  ${promptHTML(q, { inlineScenario: true })}
   <div class="qbody">${bodyHTML(q, d.given, true, null)}</div>
   ${revealHTML(q, verdict)}
 </article>`;
-    return { q, html };
-  }), "review");
+  }).join("");
 
   const subtitle = attempt ? esc(historyDate(attempt.at)) + " · " : "";
   return `<header class="head"><div><h2 tabindex="-1">${t("resultTitle")}</h2><p>${subtitle}${t("passNote", getPassScore())}</p></div></header>

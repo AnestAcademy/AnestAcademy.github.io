@@ -228,6 +228,7 @@ export function revealHTML(q, verdict, { showStamp = true, lazyDetails = false }
 ${lazyDetails ? "" : answerDetailsBodyHTML(q)}
   </details>` : "";
   const top = `${showStamp ? stampHTML(q) : ""}${verdict || ""}`;
+  if (!top && !details) return "";
   return `<div class="rev">
 ${top ? `<div class="revtop">${top}</div>` : ""}
 ${details}
@@ -263,6 +264,8 @@ export function questionImageHTML(image) {
   return `<img class="qimg" data-img-key="${esc(image.asset_id)}" src="${esc(DATA.assets[image.asset_id])}" alt="${esc(image.alt)}" loading="lazy" data-zoom>`;
 }
 
+const BLOCK_HTML_RE = /<(?:p|h[1-6]|ul|ol|div|pre|table|blockquote|hr)\b/i;
+
 export function scenarioBlocksHTML(q) {
   if (!q.scenario) return "";
   const L = getLang();
@@ -271,7 +274,7 @@ export function scenarioBlocksHTML(q) {
     const html = tx(block.text);
     if (block.type === "heading") return `<div class="gh-scenario-body"><h3>${html}</h3></div>`;
     if (block.type === "code") return `<div class="gh-scenario-body"><pre><code>${esc(block.text[L] || block.text.en)}</code></pre></div>`;
-    return /<(?:p|h[1-6]|ul|ol|div|pre|table|blockquote|hr)\b/i.test(html)
+    return BLOCK_HTML_RE.test(html)
       ? `<div class="gh-scenario-body">${html}</div>`
       : `<p class="stem">${html}</p>`;
   };
@@ -298,8 +301,10 @@ export function isSplitCase(q) {
   return CASE_TOPICS.has(q.topic) && !!q.scenario;
 }
 
-export function promptHTML(q) {
-  const scenario = isSplitCase(q) ? "" : scenarioHTML(q);
+export function promptHTML(q, { inlineScenario = false } = {}) {
+  const scenario = (!inlineScenario && isSplitCase(q)) ? "" : scenarioHTML(q);
   const instructions = q.instructions ? `<p class="note">${tx(q.instructions)}</p>` : "";
-  return `${scenario}<p class="stem">${tx(q.stem)}</p>${instructions}${q.images.map(questionImageHTML).join("")}`;
+  const stem = tx(q.stem);
+  const stemTag = BLOCK_HTML_RE.test(stem) ? "div" : "p";
+  return `${scenario}<${stemTag} class="stem">${stem}</${stemTag}>${instructions}${q.images.map(questionImageHTML).join("")}`;
 }

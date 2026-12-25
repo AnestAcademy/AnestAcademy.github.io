@@ -65,6 +65,7 @@ function makeFixture(code = "EX-100", qCount = 5, overrides = {}) {
   const banks = new Map([[code, bank]]);
   const rawEntry = {
     id: code,
+    ...(overrides.page ? { page: overrides.page } : {}),
     vendor: overrides.catVendor ?? bank.meta.vendor,
     name: overrides.catName ?? "Sample Exam",
     level: overrides.catLevel ?? bank.meta.level,
@@ -194,6 +195,26 @@ test("enforces HTML shell existence, uniqueness, and active vs disabled state", 
     assert.throws(
       () => checkCatalogAndHtml(missingHtml.banks, { rootDir: tmp, full: true, ...missingHtml }),
       /Missing HTML shell for EX-100/
+    );
+  });
+
+  withTempWorkspace(tmp => {
+    fs.writeFileSync(path.join(tmp, "EX-100-192.html"), makeHtml("EX-100"));
+  }, tmp => {
+    const customPage = makeFixture("EX-100", 5, { page: "EX-100-192.html" });
+    assert.doesNotThrow(
+      () => checkCatalogAndHtml(customPage.banks, { rootDir: tmp, full: true, ...customPage })
+    );
+  });
+
+  withTempWorkspace(tmp => {
+    fs.writeFileSync(path.join(tmp, "EX-100.html"), makeHtml("EX-100"));
+    fs.writeFileSync(path.join(tmp, "EX-100-192.html"), makeHtml("EX-100"));
+  }, tmp => {
+    const dupCustom = makeFixture("EX-100", 5, { page: "EX-100-192.html" });
+    assert.throws(
+      () => checkCatalogAndHtml(dupCustom.banks, { rootDir: tmp, full: true, ...dupCustom }),
+      /Duplicate HTML shells for EX-100/
     );
   });
 });

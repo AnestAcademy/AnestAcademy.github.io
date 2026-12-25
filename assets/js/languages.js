@@ -24,7 +24,8 @@ export const T = {
     dragSlot: n => `Ô trả lời ${n}`, dragClear: n => `Xóa đáp án ô ${n}`,
     studyLead: n => fromPracticeCert
       ? `${n} câu khớp bộ lọc. Câu hỏi gốc từ Practice Cert.`
-      : `${n} câu khớp bộ lọc. Đề gốc tiếng Anh, phần phân tích viết bằng tiếng Việt.`,
+      : `${n} câu khớp bộ lọc.` + (examData?.meta.languages?.includes("vi")
+        ? " Đề gốc tiếng Anh, phần phân tích viết bằng tiếng Việt." : ""),
     check: "Kiểm tra", reveal: "Xem đáp án", again: "Làm lại", flag: "Đánh dấu", unflag: "Bỏ đánh dấu",
     answered: "Đã trả lời", partial: (a, b) => `Đã trả lời ${a}/${b}`,
     markYou: "Bạn chọn", markOk: "Đáp án",
@@ -113,7 +114,8 @@ export const T = {
     dragSlot: n => `Answer slot ${n}`, dragClear: n => `Clear slot ${n}`,
     studyLead: n => fromPracticeCert
       ? `${n} questions match. Questions from Practice Cert.`
-      : `${n} questions match. Stems are in English; the analysis is written in Vietnamese.`,
+      : `${n} questions match.` + (examData?.meta.languages?.includes("vi")
+        ? " Stems are in English; the analysis is written in Vietnamese." : ""),
     check: "Check", reveal: "Show answer", again: "Try again", flag: "Flag", unflag: "Unflag",
     answered: "Answered", partial: (a, b) => `Answered ${a}/${b}`,
     markYou: "You picked", markOk: "Answer",

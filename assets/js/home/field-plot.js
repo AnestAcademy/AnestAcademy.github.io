@@ -2,6 +2,7 @@ import { EXAMS, COSMIC_PLANETS, TAU as tau } from "./catalog.js";
 import { createLiquidCore } from "./planets/core.js";
 import { createRingedPlanet } from "./planets/ringed.js";
 import { createIceMoonPlanet } from "./planets/ice-moon.js";
+import { createShatteredPlanet } from "./planets/shattered.js";
 import { createDeepSpaceBackdrops } from "./backdrops.js";
 import { onPlanetContextRestored } from "./webgl-utils.js";
 
@@ -96,6 +97,232 @@ function makeOrbitSprite(kind, rgb, lightTheme, twinkles = false) {
   return sprite;
 }
 
+// Bake reusable radial glow sprites once per theme instead of creating ~120 CanvasGradients per frame.
+function makeRadialGlowSprite(rgb, stop0, midPos, stopMid, size = 64) {
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = size;
+  const art = sprite.getContext("2d");
+  if (!art) return sprite;
+  const half = size / 2;
+  const g = art.createRadialGradient(half, half, 0, half, half, half);
+  g.addColorStop(0, "rgb(" + rgb + " / " + stop0 + ")");
+  g.addColorStop(midPos, "rgb(" + rgb + " / " + stopMid + ")");
+  g.addColorStop(1, "rgb(" + rgb + " / 0)");
+  art.fillStyle = g;
+  art.fillRect(0, 0, size, size);
+  return sprite;
+}
+
+function makeEdgeRaySprite(rgb, lightTheme) {
+  const sprite = document.createElement("canvas");
+  sprite.width = 128;
+  sprite.height = 16;
+  const art = sprite.getContext("2d");
+  if (!art) return sprite;
+  const coreCol = lightTheme ? "rgb(" + rgb + ")" : "rgb(255 254 255)";
+  const g = art.createLinearGradient(0, 0, 128, 0);
+  g.addColorStop(0, "rgb(" + rgb + " / 0)");
+  g.addColorStop(.32, "rgb(" + rgb + " / .58)");
+  g.addColorStop(.5, coreCol);
+  g.addColorStop(.68, "rgb(" + rgb + " / .58)");
+  g.addColorStop(1, "rgb(" + rgb + " / 0)");
+  art.fillStyle = g;
+  art.beginPath();
+  art.moveTo(0, 8);
+  art.lineTo(64, 0);
+  art.lineTo(128, 8);
+  art.lineTo(64, 16);
+  art.closePath();
+  art.fill();
+  return sprite;
+}
+
+function makeCometHeadSprite(lightTheme) {
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = 64;
+  const art = sprite.getContext("2d");
+  if (!art) return sprite;
+  const rgb = lightTheme ? "118, 52, 214" : "224, 168, 255";
+  const g = art.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, lightTheme ? "rgba(96, 36, 198, 0.98)" : "rgba(255, 252, 255, 0.98)");
+  g.addColorStop(.35, `rgba(${rgb}, ${lightTheme ? .62 : .66})`);
+  g.addColorStop(1, `rgba(${rgb}, 0)`);
+  art.fillStyle = g;
+  art.fillRect(0, 0, 64, 64);
+  return sprite;
+}
+
+// Bake the astrolabe compass star layers once per theme so drawGuideCompassStar avoids per-frame shadowBlur and gradients.
+function makeCompassSprites(isLight) {
+  const U = 42;
+  const ringInk = isLight ? "rgb(14 104 94 / .94)" : "rgb(68 192 172 / .90)";
+  const innerRingInk = isLight ? "rgb(20 122 110 / .70)" : "rgb(50 166 148 / .58)";
+  const starMid = isLight ? "rgb(18 128 114 / .94)" : "rgb(42 176 154 / .94)";
+  const starEdge = isLight ? "rgb(10 86 76 / .98)" : "rgb(14 120 104 / .98)";
+  const glowRgb = isLight ? "18, 124, 110" : "28, 164, 144";
+  const rayRgb = isLight ? "22, 136, 122" : "72, 198, 178";
+
+  const aura = document.createElement("canvas");
+  aura.width = aura.height = 128;
+  const aCtx = aura.getContext("2d");
+  if (aCtx) {
+    const g = aCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, `rgba(${glowRgb}, ${isLight ? .52 : .64})`);
+    g.addColorStop(.26, `rgba(${glowRgb}, ${isLight ? .26 : .34})`);
+    g.addColorStop(.60, `rgba(${glowRgb}, ${isLight ? .07 : .10})`);
+    g.addColorStop(1, `rgba(${glowRgb}, 0)`);
+    aCtx.fillStyle = g;
+    aCtx.fillRect(0, 0, 128, 128);
+  }
+
+  const emblem = document.createElement("canvas");
+  emblem.width = emblem.height = 192;
+  const eCtx = emblem.getContext("2d");
+  if (eCtx) {
+    eCtx.translate(96, 96);
+    eCtx.shadowColor = `rgba(${glowRgb}, ${isLight ? .36 : .52})`;
+    eCtx.shadowBlur = U * (isLight ? .26 : .44);
+    eCtx.strokeStyle = ringInk;
+    eCtx.lineWidth = U * .072;
+    eCtx.beginPath();
+    eCtx.arc(0, 0, U, 0, tau);
+    eCtx.stroke();
+
+    eCtx.strokeStyle = innerRingInk;
+    eCtx.lineWidth = U * .044;
+    eCtx.beginPath();
+    eCtx.arc(0, 0, U * .76, 0, tau);
+    eCtx.stroke();
+
+    const cross = U * 1.28;
+    eCtx.strokeStyle = ringInk;
+    eCtx.lineCap = "round";
+    eCtx.lineWidth = U * .058;
+    eCtx.beginPath();
+    eCtx.moveTo(-cross, 0);
+    eCtx.lineTo(cross, 0);
+    eCtx.moveTo(0, -cross);
+    eCtx.lineTo(0, cross);
+    eCtx.stroke();
+
+    const starFill = eCtx.createRadialGradient(0, 0, 0, 0, 0, U * .88);
+    starFill.addColorStop(0, isLight ? "#f4fffd" : "#e4faf6");
+    starFill.addColorStop(.24, isLight ? "rgb(164 226 216 / .94)" : "rgb(148 228 214 / .94)");
+    starFill.addColorStop(.50, starMid);
+    starFill.addColorStop(1, starEdge);
+    eCtx.fillStyle = starFill;
+
+    const dTip = U * .50, dBase = U * .20, dHalf = U * .095;
+    for (let k = 0; k < 4; k++) {
+      const a = Math.PI / 4 + k * Math.PI / 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const px = -sa, py = ca;
+      eCtx.beginPath();
+      eCtx.moveTo(0, 0);
+      eCtx.lineTo(ca * dBase + px * dHalf, sa * dBase + py * dHalf);
+      eCtx.lineTo(ca * dTip, sa * dTip);
+      eCtx.lineTo(ca * dBase - px * dHalf, sa * dBase - py * dHalf);
+      eCtx.closePath();
+      eCtx.fill();
+    }
+
+    const tip = U * .94, ctrl = U * .04;
+    eCtx.beginPath();
+    eCtx.moveTo(0, -tip);
+    eCtx.quadraticCurveTo(ctrl, -ctrl, tip, 0);
+    eCtx.quadraticCurveTo(ctrl, ctrl, 0, tip);
+    eCtx.quadraticCurveTo(-ctrl, ctrl, -tip, 0);
+    eCtx.quadraticCurveTo(-ctrl, -ctrl, 0, -tip);
+    eCtx.closePath();
+    eCtx.fill();
+  }
+
+  const rays = document.createElement("canvas");
+  rays.width = rays.height = 192;
+  const rCtx = rays.getContext("2d");
+  if (rCtx) {
+    rCtx.translate(96, 96);
+    const rayCore = isLight ? `rgba(${rayRgb}, 0.94)` : "#d4f7f0";
+    for (const [angle, length] of [[0, U * 1.62], [tau / 4, U * 1.62], [tau / 8, U * .94], [-tau / 8, U * .94]]) {
+      rCtx.save();
+      rCtx.rotate(angle);
+      const ray = rCtx.createLinearGradient(-length, 0, length, 0);
+      ray.addColorStop(0, `rgba(${rayRgb}, 0)`);
+      ray.addColorStop(.24, `rgba(${rayRgb}, ${isLight ? .52 : .62})`);
+      ray.addColorStop(.5, rayCore);
+      ray.addColorStop(.76, `rgba(${rayRgb}, ${isLight ? .52 : .62})`);
+      ray.addColorStop(1, `rgba(${rayRgb}, 0)`);
+      rCtx.fillStyle = ray;
+      rCtx.beginPath();
+      rCtx.moveTo(-length, 0);
+      rCtx.lineTo(0, -U * .115);
+      rCtx.lineTo(length, 0);
+      rCtx.lineTo(0, U * .115);
+      rCtx.fill();
+      rCtx.restore();
+    }
+  }
+
+  const core = document.createElement("canvas");
+  core.width = core.height = 96;
+  const cCtx = core.getContext("2d");
+  if (cCtx) {
+    cCtx.translate(48, 48);
+    const coreR = U * .32;
+    const hiX = -coreR * .24, hiY = -coreR * .28;
+    const coreGrad = cCtx.createRadialGradient(hiX, hiY, 0, 0, 0, coreR);
+    if (!isLight) {
+      coreGrad.addColorStop(0, "rgba(240, 255, 252, 0.94)");
+      coreGrad.addColorStop(.52, "rgba(54, 196, 172, 0.92)");
+      coreGrad.addColorStop(1, "rgba(12, 124, 108, 0.98)");
+      cCtx.shadowColor = "rgba(42, 182, 160, 0.56)";
+      cCtx.shadowBlur = coreR * 1.35;
+    } else {
+      coreGrad.addColorStop(0, "#f8fffe");
+      coreGrad.addColorStop(.54, "rgba(15, 118, 106, 0.88)");
+      coreGrad.addColorStop(1, "rgba(9, 86, 76, 1)");
+      cCtx.shadowColor = "rgba(15, 118, 106, 0.58)";
+      cCtx.shadowBlur = coreR * 1.55;
+    }
+    cCtx.fillStyle = coreGrad;
+    cCtx.beginPath();
+    cCtx.arc(0, 0, coreR, 0, tau);
+    cCtx.fill();
+  }
+
+  return { aura, emblem, rays, core, unit: U };
+}
+
+function makeSegBuf(maxSegs) {
+  return { data: new Float32Array(maxSegs * 4), len: 0 };
+}
+
+function pushSeg(buf, x0, y0, x1, y1) {
+  const i = buf.len;
+  const d = buf.data;
+  d[i] = x0;
+  d[i + 1] = y0;
+  d[i + 2] = x1;
+  d[i + 3] = y1;
+  buf.len = i + 4;
+}
+
+function traceSegs(targetCtx, buf) {
+  const len = buf.len;
+  if (!len) return false;
+  const d = buf.data;
+  targetCtx.beginPath();
+  let lastX = NaN, lastY = NaN;
+  for (let i = 0; i < len; i += 4) {
+    const x0 = d[i], y0 = d[i + 1], x1 = d[i + 2], y1 = d[i + 3];
+    if (x0 !== lastX || y0 !== lastY) targetCtx.moveTo(x0, y0);
+    targetCtx.lineTo(x1, y1);
+    lastX = x1;
+    lastY = y1;
+  }
+  return true;
+}
+
 export function mountFieldPlot() {
   const plot = document.getElementById("plot");
   const canvas = document.getElementById("fieldPlot");
@@ -126,8 +353,7 @@ export function mountFieldPlot() {
   const guideStar = { speed: -.064, phase: 3.72 };
   const goldCosmicPlanets = [
     { id: "ignis-55e", phase: 1.80, radius: 11.4 },
-    { id: "aurelia-prime", phase: 4.10, radius: 11.8 },
-    { id: "kaelus-x", phase: 5.55, radius: 13.0 }
+    { id: "aurelia-prime", phase: 4.10, radius: 11.8 }
   ];
   const tracerTrack = { rx: 2.17, ry: .7, tilt: .32, heightStretch: 1.155, portraitStretch: { angle: .7582, major: .855, minor: 1 } };
   const tracerComet = { speed: -.0714, phase: 4.95, tailSteps: 30, tailStep: .022 };
@@ -173,13 +399,32 @@ export function mountFieldPlot() {
     { orbit: 2, kind: "bead", tone: "violet", phase: 5.32, size: 13 }
   ];
   const curves = [
-    ...Array.from({ length: 48 }, (_, i) => loop(100, u => torusSurface(u, 2 * u + tau * i / 48))),
-    ...Array.from({ length: 52 }, (_, i) => loop(32, v => torusSurface(tau * i / 52, v)))
+    ...Array.from({ length: 40 }, (_, i) => loop(72, u => torusSurface(u, 2 * u + tau * i / 40))),
+    ...Array.from({ length: 44 }, (_, i) => loop(24, v => torusSurface(tau * i / 44, v)))
   ];
+  const maxTorusSegs = curves.reduce((sum, curve) => sum + curve.length - 1, 0);
+  const torusSegs = {
+    farBack: makeSegBuf(maxTorusSegs),
+    farFront: makeSegBuf(maxTorusSegs),
+    farInner: makeSegBuf(maxTorusSegs),
+    farSpec: makeSegBuf(maxTorusSegs),
+    nearBack: makeSegBuf(maxTorusSegs),
+    nearFront: makeSegBuf(maxTorusSegs),
+    nearInner: makeSegBuf(maxTorusSegs),
+    nearSpec: makeSegBuf(maxTorusSegs)
+  };
+  const wovenLights = orbitLights.map(light => ({ light, angle: 0, point: { x: 0, y: 0, depth: 0 } }));
+  const heldOrbits = new Set();
+  const movingOrbits = new Set();
+  const fieldPad = 26;
+  const farDustCanvas = document.createElement("canvas");
+  const farDustCtx = farDustCanvas.getContext("2d");
+  let farDustKey = "";
   const liquidCore = createLiquidCore();
   const ringedPlanet = createRingedPlanet();
   const iceMoonPlanet = createIceMoonPlanet();
-  const live3dPlanets = { ringed: ringedPlanet, iceMoon: iceMoonPlanet };
+  const shatteredPlanet = createShatteredPlanet();
+  const live3dPlanets = { ringed: ringedPlanet, iceMoon: iceMoonPlanet, shattered: shatteredPlanet };
   let cosmicPlanetEngines = null;
   let cosmicLoadPromise = null;
   const drawerEl = document.getElementById("planetDrawer");
@@ -289,7 +534,7 @@ export function mountFieldPlot() {
 
   let width, height, cx, cy, inset, markerSize, cardSize;
   let scale, torusScale = 1, examOrbitScale, planetVpScale = 1, portrait = 0, orbitYStretch = 1, pixelRatio, fittedTracerTrack;
-  let meshInk, meshCoreInk, meshSpecInk, trackInk, nodeInk, trackPaths, goldOrbitPath, orbitArt;
+  let meshInk, meshCoreInk, meshSpecInk, coreAuraInk, trackInk, nodeInk, trackPaths, goldOrbitPath, orbitArt, skyArt;
   let selected = null, hovered = null, cardSide = null, cardElbowDir = 0, touchSelection = false, switchTimer = 0;
   let motionTime = 0, starTime = 0, starSpeed = 1, lastFrame = null, frame = 0, paused = false;
   let targetParallaxX = 0, targetParallaxY = 0, parallaxX = 0, parallaxY = 0;
@@ -316,9 +561,11 @@ export function mountFieldPlot() {
 
   const satellites = EXAMS.map((exam, index) => {
     const disabled = Boolean(exam.disabled);
+    const hidden = Boolean(exam.hidden);
     const button = document.createElement(disabled ? "div" : "button");
     button.className = disabled ? "exam-satellite is-static" : "exam-satellite";
     button.dataset.star = exam.star;
+    button.hidden = hidden;
     if (disabled) {
       button.setAttribute("aria-hidden", "true");
     } else {
@@ -344,7 +591,7 @@ export function mountFieldPlot() {
           : '<img alt="" width="256" height="256" draggable="false">'}
       </span>
     `;
-    const spinDurations = [17, 22, 19, 16, 21];
+    const spinDurations = [17, 22, 20, 19, 16, 21];
     const spinDuration = spinDurations[index % spinDurations.length];
     const spinDirection = index % 2 === 0 ? "normal" : "reverse";
     const reticle = marker.firstElementChild;
@@ -370,10 +617,7 @@ export function mountFieldPlot() {
     plot.append(button);
 
     const orbit = examOrbits[exam.vendor];
-    const peers = EXAMS.filter(other => other.vendor === exam.vendor);
-    // Even spacing and a shared speed keep each vendor's stars apart on its orbit.
-    const phase = orbit.phase + peers.indexOf(exam) * tau / peers.length;
-    const entry = { exam, button, marker, orbit, phase, spinDirection, spinDuration, planetCanvas: planetCanvasNode, orbitImg: planetImgNode };
+    const entry = { exam, button, marker, orbit, phase: orbit.phase, targetPhase: orbit.phase, hidden, spinDirection, spinDuration, planetCanvas: planetCanvasNode, orbitImg: planetImgNode };
     if (!disabled) {
       holdOnHover(button);
       button.addEventListener("click", event => {
@@ -384,6 +628,21 @@ export function mountFieldPlot() {
     return entry;
   });
   const satelliteByButton = new Map(satellites.map(entry => [entry.button, entry]));
+
+  // Even spacing and a shared speed keep each vendor's visible stars apart on its orbit.
+  function syncOrbitPhases(immediate = false) {
+    for (const [vendor, orbit] of Object.entries(examOrbits)) {
+      const visible = satellites.filter(entry => entry.exam.vendor === vendor && !entry.hidden);
+      visible.forEach((entry, idx) => {
+        entry.targetPhase = orbit.phase + idx * tau / visible.length;
+        if (immediate || entry.justRevealed) {
+          entry.phase = entry.targetPhase;
+          entry.justRevealed = false;
+        }
+      });
+    }
+  }
+  syncOrbitPhases(true);
 
   function orbitPoint(track, angle, orbitScale = scale) {
     const x = track.rx * Math.cos(angle), y = track.ry * Math.sin(angle);
@@ -593,7 +852,7 @@ export function mountFieldPlot() {
     targetCtx.setLineDash([]);
   }
 
-  function drawField() {
+  function drawField(forceWebGL = false) {
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     ctx.clearRect(0, 0, width, height);
     frontCtx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -635,37 +894,13 @@ export function mountFieldPlot() {
         ctx.drawImage(sprite, -gDrawR, -gDrawR, gDrawR * 2, gDrawR * 2);
         ctx.restore();
       }
-      const coreAuraR = Math.min(width, height) * .40;
-      const coreAura = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreAuraR);
-      if (!isLight) {
-        coreAura.addColorStop(0, "rgb(142 102 238 / .14)");
-        coreAura.addColorStop(.45, "rgb(98 66 202 / .06)");
-        coreAura.addColorStop(1, "rgb(60 36 148 / 0)");
-      } else {
-        coreAura.addColorStop(0, "rgb(255 255 255 / .52)");
-        coreAura.addColorStop(.52, "rgb(248 249 253 / .20)");
-        coreAura.addColorStop(1, "rgb(248 249 253 / 0)");
+      if (coreAuraInk) {
+        ctx.fillStyle = coreAuraInk;
+        ctx.fillRect(0, 0, width, height);
       }
-      ctx.fillStyle = coreAura;
-      ctx.fillRect(0, 0, width, height);
     }
-    const farAlphas = isLight ? [.10, .18, .28] : [.15, .28, .48];
-    const farSpanW = width + pad * 2;
-    const farSpanH = height + pad * 2;
-    const farOx = bgX - pad;
-    const farOy = bgY - pad;
-    for (const bucket of farDustBuckets) {
-      ctx.fillStyle = "rgb(" + starPalette[bucket.tone] + " / " + farAlphas[bucket.tier] + ")";
-      ctx.beginPath();
-      for (const s of bucket.stars) {
-        if (isLight && !s.light) continue;
-        const sx = farOx + s.u * farSpanW;
-        const sy = farOy + s.v * farSpanH;
-        if (sx < -4 || sx > width + 4 || sy < -4 || sy > height + 4) continue;
-        ctx.moveTo(sx + s.r, sy);
-        ctx.arc(sx, sy, s.r, 0, tau);
-      }
-      ctx.fill();
+    if (farDustCanvas.width && farDustCanvas.height) {
+      ctx.drawImage(farDustCanvas, bgX - pad, bgY - pad, width + pad * 2, height + pad * 2);
     }
     for (let b = 0; b < twinkleBuckets.length; b++) twinkleBuckets[b].n = 0;
     for (const st of deepPlainStars) {
@@ -692,12 +927,17 @@ export function mountFieldPlot() {
         ctx.beginPath();
         for (let k = 0; k < bucket.n; k++) {
           const sx = bucket.xs[k], sy = bucket.ys[k], r = bucket.rs[k];
-          ctx.moveTo(sx + r, sy);
-          ctx.arc(sx, sy, r, 0, tau);
+          if (r <= .80) {
+            ctx.rect(sx - r, sy - r, r * 2, r * 2);
+          } else {
+            ctx.moveTo(sx + r, sy);
+            ctx.arc(sx, sy, r, 0, tau);
+          }
         }
         ctx.fill();
       }
     }
+    const { haloSprites, glowSprites, raySprites, cometHeadSprite, compassSprites } = skyArt;
     for (const st of deepBrightStars) {
       const aRot = st.angle + motionTime * st.drift;
       const sx = cx + Math.cos(aRot) * st.dist * skySpan + shiftX * st.depth;
@@ -708,16 +948,11 @@ export function mountFieldPlot() {
       const rgb = starPalette[st.tone];
       if (st.halo) {
         const haloR = st.r * 4.4;
-        const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, haloR);
-        hg.addColorStop(0, "rgb(" + rgb + " / " + (a * .72).toFixed(3) + ")");
-        hg.addColorStop(.42, "rgb(" + rgb + " / " + (a * .22).toFixed(3) + ")");
-        hg.addColorStop(1, "rgb(" + rgb + " / 0)");
-        ctx.fillStyle = hg;
-        ctx.beginPath();
-        ctx.arc(sx, sy, haloR, 0, tau);
-        ctx.fill();
+        ctx.globalAlpha = a;
+        ctx.drawImage(haloSprites[st.tone], sx - haloR, sy - haloR, haloR * 2, haloR * 2);
 
         const len = st.r * (2.5 + tw * 1.7);
+        ctx.globalAlpha = 1;
         ctx.strokeStyle = "rgb(" + rgb + " / " + (a * .64).toFixed(3) + ")";
         ctx.lineWidth = Math.max(.62, st.r * .40);
         ctx.beginPath();
@@ -728,15 +963,10 @@ export function mountFieldPlot() {
         ctx.stroke();
       } else if (st.glow) {
         const glowR = st.r * 3.1;
-        const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, glowR);
-        hg.addColorStop(0, "rgb(" + rgb + " / " + (a * .54).toFixed(3) + ")");
-        hg.addColorStop(.45, "rgb(" + rgb + " / " + (a * .15).toFixed(3) + ")");
-        hg.addColorStop(1, "rgb(" + rgb + " / 0)");
-        ctx.fillStyle = hg;
-        ctx.beginPath();
-        ctx.arc(sx, sy, glowR, 0, tau);
-        ctx.fill();
+        ctx.globalAlpha = a;
+        ctx.drawImage(glowSprites[st.tone], sx - glowR, sy - glowR, glowR * 2, glowR * 2);
       }
+      ctx.globalAlpha = 1;
       ctx.fillStyle = "rgb(" + rgb + " / " + a.toFixed(3) + ")";
       ctx.beginPath();
       ctx.arc(sx, sy, st.r, 0, tau);
@@ -755,41 +985,29 @@ export function mountFieldPlot() {
       const rgb = starPalette[es.tone];
       const r = es.r * edgeScale;
       const haloR = r * (3.6 + tw * 3.0);
-      const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, haloR);
-      hg.addColorStop(0, "rgb(" + rgb + " / " + (a * .72).toFixed(3) + ")");
-      hg.addColorStop(.32, "rgb(" + rgb + " / " + (a * .26).toFixed(3) + ")");
-      hg.addColorStop(1, "rgb(" + rgb + " / 0)");
-      ctx.fillStyle = hg;
-      ctx.beginPath();
-      ctx.arc(sx, sy, haloR, 0, tau);
-      ctx.fill();
+      ctx.globalAlpha = a;
+      ctx.drawImage(haloSprites[es.tone], sx - haloR, sy - haloR, haloR * 2, haloR * 2);
 
       const mainLen = r * (3.6 + tw * 6.8);
       const diagLen = mainLen * (.28 + .24 * sparkle);
-      const rays = es.diag ? [[0, mainLen, r * (.42 + tw * .20)], [tau / 4, mainLen, r * (.42 + tw * .20)], [tau / 8, diagLen, r * .32], [-tau / 8, diagLen, r * .32]]
-        : [[0, mainLen, r * (.40 + tw * .18)], [tau / 4, mainLen, r * (.40 + tw * .18)]];
-      const coreCol = isLight ? "rgb(" + rgb + " / " + a.toFixed(3) + ")" : "rgb(255 254 255 / " + Math.min(1, a * 1.08).toFixed(3) + ")";
-      for (const [ang, len, halfW] of rays) {
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(ang);
-        const rg = ctx.createLinearGradient(-len, 0, len, 0);
-        rg.addColorStop(0, "rgb(" + rgb + " / 0)");
-        rg.addColorStop(.32, "rgb(" + rgb + " / " + (a * .58).toFixed(3) + ")");
-        rg.addColorStop(.5, coreCol);
-        rg.addColorStop(.68, "rgb(" + rgb + " / " + (a * .58).toFixed(3) + ")");
-        rg.addColorStop(1, "rgb(" + rgb + " / 0)");
-        ctx.fillStyle = rg;
-        ctx.beginPath();
-        ctx.moveTo(-len, 0);
-        ctx.lineTo(0, -halfW);
-        ctx.lineTo(len, 0);
-        ctx.lineTo(0, halfW);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+      const raySprite = raySprites[es.tone];
+      const mainHalfW = r * (es.diag ? (.42 + tw * .20) : (.40 + tw * .18));
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.drawImage(raySprite, -mainLen, -mainHalfW, mainLen * 2, mainHalfW * 2);
+      ctx.rotate(tau / 4);
+      ctx.drawImage(raySprite, -mainLen, -mainHalfW, mainLen * 2, mainHalfW * 2);
+      if (es.diag) {
+        const diagHalfW = r * .32;
+        ctx.rotate(-tau / 8);
+        ctx.drawImage(raySprite, -diagLen, -diagHalfW, diagLen * 2, diagHalfW * 2);
+        ctx.rotate(-tau / 4);
+        ctx.drawImage(raySprite, -diagLen, -diagHalfW, diagLen * 2, diagHalfW * 2);
       }
+      ctx.restore();
 
+      ctx.globalAlpha = 1;
+      const coreCol = isLight ? "rgb(" + rgb + " / " + a.toFixed(3) + ")" : "rgb(255 254 255 / " + Math.min(1, a * 1.08).toFixed(3) + ")";
       ctx.fillStyle = coreCol;
       ctx.beginPath();
       ctx.arc(sx, sy, r * (.68 + tw * .36), 0, tau);
@@ -843,18 +1061,19 @@ export function mountFieldPlot() {
     const view = { yawCos, yawSin, pitchCos, pitchSin, rollCos, rollSin };
     const point = {};
 
-    const wovenLights = orbitLights.map(light => {
-      const orbit = wovenOrbits[light.orbit];
-      const angle = starTime * orbit.speed * (light.speedFactor ?? 1) + light.phase;
-      const point = projectOrbitPoint(orbit, angle, view, {});
-      return { light, angle, point };
-    });
+    for (let i = 0; i < wovenLights.length; i++) {
+      const item = wovenLights[i];
+      const orbit = wovenOrbits[item.light.orbit];
+      item.angle = starTime * orbit.speed * (item.light.speedFactor ?? 1) + item.light.phase;
+      projectOrbitPoint(orbit, item.angle, view, item.point);
+    }
     drawWovenLayer(ctx, wovenLights, view, false);
 
-    const farBack = new Path2D(), farFront = new Path2D(), farInner = new Path2D(), farSpec = new Path2D();
-    const nearBack = new Path2D(), nearFront = new Path2D(), nearInner = new Path2D(), nearSpec = new Path2D();
+    const { farBack, farFront, farInner, farSpec, nearBack, nearFront, nearInner, nearSpec } = torusSegs;
+    farBack.len = farFront.len = farInner.len = farSpec.len = 0;
+    nearBack.len = nearFront.len = nearInner.len = nearSpec.len = 0;
     for (const curve of curves) {
-      let lastX = 0, lastY = 0, lastPath = null, lastInner = null, lastSpec = null;
+      let lastX = 0, lastY = 0;
       for (let i = 0; i < curve.length; i++) {
         const p = curve[i];
         projectFieldPoint(p, view, point, torusScale);
@@ -868,63 +1087,61 @@ export function mountFieldPlot() {
         const screenNy = nrx * rollSin + npy * rollCos;
         const isNear = point.depth >= 0;
         const isFront = normalZ > 0;
-        const path = isNear ? (isFront ? nearFront : nearBack) : (isFront ? farFront : farBack);
+        const buf = isNear ? (isFront ? nearFront : nearBack) : (isFront ? farFront : farBack);
         // Match the liquid core's top-left key light (-0.52, -0.62, 0.587) + inner-core bounce lighting.
         const keyDot = screenNx * -.52 + screenNy * -.62 + normalZ * .587;
-        const innerPath = isFront && p.inner > .26 ? (isNear ? nearInner : farInner) : null;
-        const specPath = isFront && keyDot > .42 ? (isNear ? nearSpec : farSpec) : null;
+        const innerBuf = isFront && p.inner > .26 ? (isNear ? nearInner : farInner) : null;
+        const specBuf = isFront && keyDot > .42 ? (isNear ? nearSpec : farSpec) : null;
         if (i > 0) {
-          if (lastPath !== path) path.moveTo(lastX, lastY);
-          path.lineTo(point.x, point.y);
-          lastPath = path;
-          if (innerPath) {
-            if (lastInner !== innerPath) innerPath.moveTo(lastX, lastY);
-            innerPath.lineTo(point.x, point.y);
-          }
-          lastInner = innerPath;
-          if (specPath) {
-            if (lastSpec !== specPath) specPath.moveTo(lastX, lastY);
-            specPath.lineTo(point.x, point.y);
-          }
-          lastSpec = specPath;
+          pushSeg(buf, lastX, lastY, point.x, point.y);
+          if (innerBuf) pushSeg(innerBuf, lastX, lastY, point.x, point.y);
+          if (specBuf) pushSeg(specBuf, lastX, lastY, point.x, point.y);
         }
         lastX = point.x;
         lastY = point.y;
       }
     }
     // Front layer (z-index 12): 3D torus + liquid core + near orbit halves (occludes far-half satellites cleanly!).
-    const strokeTorusHalf = (backPath, frontPath, innerPath, specPath) => {
+    const strokeTorusHalf = (backBuf, frontBuf, innerBuf, specBuf) => {
       frontCtx.strokeStyle = meshInk;
-      frontCtx.lineWidth = isLight ? .75 : .68;
-      frontCtx.globalAlpha = isLight ? .28 : .18;
-      frontCtx.stroke(backPath);
-      frontCtx.lineWidth = 2.4;
-      frontCtx.globalAlpha = isLight ? .07 : .09;
-      frontCtx.stroke(frontPath);
-      frontCtx.lineWidth = isLight ? 1.0 : .90;
-      frontCtx.globalAlpha = isLight ? .94 : .86;
-      frontCtx.stroke(frontPath);
+      if (traceSegs(frontCtx, backBuf)) {
+        frontCtx.lineWidth = isLight ? .75 : .68;
+        frontCtx.globalAlpha = isLight ? .28 : .18;
+        frontCtx.stroke();
+      }
+      if (traceSegs(frontCtx, frontBuf)) {
+        frontCtx.lineWidth = 2.4;
+        frontCtx.globalAlpha = isLight ? .07 : .09;
+        frontCtx.stroke();
+        frontCtx.lineWidth = isLight ? 1.0 : .90;
+        frontCtx.globalAlpha = isLight ? .94 : .86;
+        frontCtx.stroke();
+      }
 
       // Soft violet bounce glow illuminating the inner torus wall facing the liquid core.
-      frontCtx.strokeStyle = meshCoreInk;
-      frontCtx.lineWidth = 2.8;
-      frontCtx.globalAlpha = isLight ? .06 : .11;
-      frontCtx.stroke(innerPath);
-      frontCtx.lineWidth = isLight ? .90 : .95;
-      frontCtx.globalAlpha = isLight ? .28 : .48;
-      frontCtx.stroke(innerPath);
+      if (traceSegs(frontCtx, innerBuf)) {
+        frontCtx.strokeStyle = meshCoreInk;
+        frontCtx.lineWidth = 2.8;
+        frontCtx.globalAlpha = isLight ? .06 : .11;
+        frontCtx.stroke();
+        frontCtx.lineWidth = isLight ? .90 : .95;
+        frontCtx.globalAlpha = isLight ? .28 : .48;
+        frontCtx.stroke();
+      }
 
       // Directional metallic silver-violet highlight aligned with the liquid core's top-left key light.
-      frontCtx.strokeStyle = meshSpecInk;
-      frontCtx.lineWidth = 2.6;
-      frontCtx.globalAlpha = isLight ? .05 : .09;
-      frontCtx.stroke(specPath);
-      frontCtx.lineWidth = isLight ? .86 : .98;
-      frontCtx.globalAlpha = isLight ? .24 : .52;
-      frontCtx.stroke(specPath);
+      if (traceSegs(frontCtx, specBuf)) {
+        frontCtx.strokeStyle = meshSpecInk;
+        frontCtx.lineWidth = 2.6;
+        frontCtx.globalAlpha = isLight ? .05 : .09;
+        frontCtx.stroke();
+        frontCtx.lineWidth = isLight ? .86 : .98;
+        frontCtx.globalAlpha = isLight ? .24 : .52;
+        frontCtx.stroke();
+      }
     };
     strokeTorusHalf(farBack, farFront, farInner, farSpec);
-    liquidCore.draw(frontCtx, torusScale * .165, motionTime * .96, isLight);
+    liquidCore.draw(frontCtx, torusScale * .165, motionTime * .96, isLight, forceWebGL);
     strokeTorusHalf(nearBack, nearFront, nearInner, nearSpec);
     strokeOrbitTracks(frontCtx, trackPaths.guide.near, trackPaths.examsNear, trackPaths.tracers.near, isLight);
     drawWovenLayer(frontCtx, wovenLights, view, true);
@@ -956,15 +1173,8 @@ export function mountFieldPlot() {
     const cometCtx = cometDepth < 0 ? ctx : frontCtx;
     const cometHead = orbitPoint(fittedTracerTrack, headA);
     const cometHeadR = 13.5 * cometZoom;
-    const cometGlow = cometCtx.createRadialGradient(cometHead.x, cometHead.y, 0, cometHead.x, cometHead.y, cometHeadR);
-    cometGlow.addColorStop(0, isLight ? "rgba(96, 36, 198, 0.98)" : "rgba(255, 252, 255, 0.98)");
-    cometGlow.addColorStop(.35, `rgba(${cometRgb}, ${isLight ? .62 : .66})`);
-    cometGlow.addColorStop(1, `rgba(${cometRgb}, 0)`);
     cometCtx.globalAlpha = 1;
-    cometCtx.fillStyle = cometGlow;
-    cometCtx.beginPath();
-    cometCtx.arc(cometHead.x, cometHead.y, cometHeadR, 0, tau);
-    cometCtx.fill();
+    cometCtx.drawImage(cometHeadSprite, cometHead.x - cometHeadR, cometHead.y - cometHeadR, cometHeadR * 2, cometHeadR * 2);
 
     // Evaporating Hot Jupiter with unified volumetric aurora-smoke gas tail gliding opposite the purple comet on the dashed orbit.
     const evapPlanet = cosmicPlanetEngines?.["vespera-107b"];
@@ -1019,9 +1229,9 @@ export function mountFieldPlot() {
     const gsPulse = .72 + .28 * Math.sin(motionTime * 2.1 + guideStar.phase);
     const gsSpin = starTime * .38;
     const gsR = 13.2 * Math.min(1.06, Math.max(.76, torusScale / 220)) * gsDepth;
-    drawGuideCompassStar(gsCtx, gsPt.x, gsPt.y, gsR, isLight, gsPulse, gsSpin);
+    drawGuideCompassStar(gsCtx, gsPt.x, gsPt.y, gsR, compassSprites, gsPulse, gsSpin);
 
-    // Cosmic worlds (Ignis-55e, Aurelia Prime, Kaelus-X) gliding along the outer dashed gold orbit with true 3D perspective depth scaling.
+    // Cosmic worlds (Ignis-55e, Aurelia Prime) gliding along the outer dashed gold orbit with true 3D perspective depth scaling.
     const goldPt = {};
     const goldScale = Math.min(1.08, Math.max(.74, torusScale / 215));
     const goldZMax = Math.max(1.25, orbitZMax(goldOrbit.rx / scale, goldOrbit.ry / scale));
@@ -1037,158 +1247,44 @@ export function mountFieldPlot() {
     }
   }
 
-  function drawGuideCompassStar(targetCtx, x, y, r, isLight, pulse, spin) {
+  function drawGuideCompassStar(targetCtx, x, y, r, sprites, pulse, spin) {
     targetCtx.save();
     targetCtx.translate(x, y);
 
-    const ringInk = isLight ? "rgb(14 104 94 / .94)" : "rgb(68 192 172 / .90)";
-    const innerRingInk = isLight ? "rgb(20 122 110 / .70)" : "rgb(50 166 148 / .58)";
-    const starMid = isLight ? "rgb(18 128 114 / .94)" : "rgb(42 176 154 / .94)";
-    const starEdge = isLight ? "rgb(10 86 76 / .98)" : "rgb(14 120 104 / .98)";
-    const glowRgb = isLight ? "18, 124, 110" : "28, 164, 144";
-    const rayRgb = isLight ? "22, 136, 122" : "72, 198, 178";
     const rayScale = .84 + .28 * pulse;
-
-    // Breathing radial halo (scales & fades with pulse, matching orbital flare stars).
-    targetCtx.globalAlpha = pulse;
     const auraR = r * 2.45 * rayScale;
-    const aura = targetCtx.createRadialGradient(0, 0, 0, 0, 0, auraR);
-    aura.addColorStop(0, `rgba(${glowRgb}, ${isLight ? .52 : .64})`);
-    aura.addColorStop(.26, `rgba(${glowRgb}, ${isLight ? .26 : .34})`);
-    aura.addColorStop(.60, `rgba(${glowRgb}, ${isLight ? .07 : .10})`);
-    aura.addColorStop(1, `rgba(${glowRgb}, 0)`);
-    targetCtx.fillStyle = aura;
-    targetCtx.beginPath();
-    targetCtx.arc(0, 0, auraR, 0, tau);
-    targetCtx.fill();
-
-    // Self-rotate the compass star emblem smoothly around its own center.
-    targetCtx.rotate(spin);
-
-    // Outer & inner concentric astrolabe rings + 4 cardinal crosshairs.
-    targetCtx.globalAlpha = 1;
-    targetCtx.shadowColor = `rgba(${glowRgb}, ${(pulse * (isLight ? .42 : .62)).toFixed(3)})`;
-    targetCtx.shadowBlur = r * (isLight ? .26 : .44);
-    targetCtx.strokeStyle = ringInk;
-    targetCtx.lineWidth = r * .072;
-    targetCtx.beginPath();
-    targetCtx.arc(0, 0, r, 0, tau);
-    targetCtx.stroke();
-
-    targetCtx.strokeStyle = innerRingInk;
-    targetCtx.lineWidth = r * .044;
-    targetCtx.beginPath();
-    targetCtx.arc(0, 0, r * .76, 0, tau);
-    targetCtx.stroke();
-
-    const cross = r * 1.28;
-    targetCtx.strokeStyle = ringInk;
-    targetCtx.lineCap = "round";
-    targetCtx.lineWidth = r * .058;
-    targetCtx.beginPath();
-    targetCtx.moveTo(-cross, 0);
-    targetCtx.lineTo(cross, 0);
-    targetCtx.moveTo(0, -cross);
-    targetCtx.lineTo(0, cross);
-    targetCtx.stroke();
-
-    // Concave emerald-jade compass star body.
-    const starFill = targetCtx.createRadialGradient(0, 0, 0, 0, 0, r * .88);
-    starFill.addColorStop(0, isLight ? "#f4fffd" : "#e4faf6");
-    starFill.addColorStop(.24, isLight ? "rgb(164 226 216 / .94)" : "rgb(148 228 214 / .94)");
-    starFill.addColorStop(.50, starMid);
-    starFill.addColorStop(1, starEdge);
-    targetCtx.fillStyle = starFill;
-
-    const dTip = r * .50, dBase = r * .20, dHalf = r * .095;
-    for (let k = 0; k < 4; k++) {
-      const a = Math.PI / 4 + k * Math.PI / 2;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const px = -sa, py = ca;
-      targetCtx.beginPath();
-      targetCtx.moveTo(0, 0);
-      targetCtx.lineTo(ca * dBase + px * dHalf, sa * dBase + py * dHalf);
-      targetCtx.lineTo(ca * dTip, sa * dTip);
-      targetCtx.lineTo(ca * dBase - px * dHalf, sa * dBase - py * dHalf);
-      targetCtx.closePath();
-      targetCtx.fill();
-    }
-
-    const tip = r * .94, ctrl = r * .04;
-    targetCtx.beginPath();
-    targetCtx.moveTo(0, -tip);
-    targetCtx.quadraticCurveTo(ctrl, -ctrl, tip, 0);
-    targetCtx.quadraticCurveTo(ctrl, ctrl, 0, tip);
-    targetCtx.quadraticCurveTo(-ctrl, ctrl, -tip, 0);
-    targetCtx.quadraticCurveTo(-ctrl, -ctrl, 0, -tip);
-    targetCtx.closePath();
-    targetCtx.fill();
-
-    // Breathing 8-point diffraction flare rays (4 long cardinal + 4 shorter diagonal) matching the orbital twinkle star.
-    targetCtx.save();
-    targetCtx.shadowBlur = 0;
     targetCtx.globalAlpha = pulse;
-    targetCtx.scale(rayScale, rayScale);
-    const rayCore = isLight ? `rgba(${rayRgb}, 0.94)` : "#d4f7f0";
-    for (const [angle, length] of [[0, r * 1.62], [tau / 4, r * 1.62], [tau / 8, r * .94], [-tau / 8, r * .94]]) {
-      targetCtx.save();
-      targetCtx.rotate(angle);
-      const ray = targetCtx.createLinearGradient(-length, 0, length, 0);
-      ray.addColorStop(0, `rgba(${rayRgb}, 0)`);
-      ray.addColorStop(.24, `rgba(${rayRgb}, ${isLight ? .52 : .62})`);
-      ray.addColorStop(.5, rayCore);
-      ray.addColorStop(.76, `rgba(${rayRgb}, ${isLight ? .52 : .62})`);
-      ray.addColorStop(1, `rgba(${rayRgb}, 0)`);
-      targetCtx.fillStyle = ray;
-      targetCtx.beginPath();
-      targetCtx.moveTo(-length, 0);
-      targetCtx.lineTo(0, -r * .115);
-      targetCtx.lineTo(length, 0);
-      targetCtx.lineTo(0, r * .115);
-      targetCtx.fill();
-      targetCtx.restore();
-    }
+    targetCtx.drawImage(sprites.aura, -auraR, -auraR, auraR * 2, auraR * 2);
+
+    const emblemHalf = r * (sprites.emblem.width / (2 * sprites.unit));
+    targetCtx.save();
+    targetCtx.rotate(spin);
+    targetCtx.globalAlpha = 1;
+    targetCtx.drawImage(sprites.emblem, -emblemHalf, -emblemHalf, emblemHalf * 2, emblemHalf * 2);
+    targetCtx.globalAlpha = pulse;
+    const rayHalf = emblemHalf * rayScale;
+    targetCtx.drawImage(sprites.rays, -rayHalf, -rayHalf, rayHalf * 2, rayHalf * 2);
     targetCtx.restore();
 
-    // Steady 3D spherical jewel core matching the 4 exam stars (light anchored upper-left at 38% 36%).
-    targetCtx.rotate(-spin);
+    const coreHalf = r * (sprites.core.width / (2 * sprites.unit));
     targetCtx.globalAlpha = 1;
-    const coreR = r * .32;
-    const hiX = -coreR * .24, hiY = -coreR * .28;
-    const coreGrad = targetCtx.createRadialGradient(hiX, hiY, 0, 0, 0, coreR);
-    if (!isLight) {
-      coreGrad.addColorStop(0, "rgba(240, 255, 252, 0.94)");
-      coreGrad.addColorStop(.52, "rgba(54, 196, 172, 0.92)");
-      coreGrad.addColorStop(1, "rgba(12, 124, 108, 0.98)");
-      targetCtx.shadowColor = "rgba(42, 182, 160, 0.56)";
-      targetCtx.shadowBlur = coreR * 1.35;
-    } else {
-      coreGrad.addColorStop(0, "#f8fffe");
-      coreGrad.addColorStop(.54, "rgba(15, 118, 106, 0.88)");
-      coreGrad.addColorStop(1, "rgba(9, 86, 76, 1)");
-      targetCtx.shadowColor = "rgba(15, 118, 106, 0.58)";
-      targetCtx.shadowBlur = coreR * 1.55;
-    }
-    targetCtx.fillStyle = coreGrad;
-    targetCtx.beginPath();
-    targetCtx.arc(0, 0, coreR, 0, tau);
-    targetCtx.fill();
-
+    targetCtx.drawImage(sprites.core, -coreHalf, -coreHalf, coreHalf * 2, coreHalf * 2);
     targetCtx.restore();
   }
 
-  function syncRingedPlanet() {
+  function syncRingedPlanet(force = false) {
     const showOrbit3d = plot.dataset.markerMode === "planets";
     const portraitKey = selected && !card.hidden ? selected.exam.live3d : null;
     for (const [key, engine] of Object.entries(live3dPlanets)) {
       if (!engine) continue;
       const needPortrait = portraitKey === key;
-      const needOrbit = showOrbit3d && satellites.some(e => e.exam.live3d === key && e.planetCanvas);
+      const needOrbit = showOrbit3d && satellites.some(e => !e.hidden && e.exam.live3d === key && e.planetCanvas);
       if (!needPortrait && !needOrbit) continue;
-      engine.update(motionTime);
+      const updated = engine.update(motionTime, force);
+      if (!updated && !force) continue;
       if (needOrbit) {
         for (const entry of satellites) {
-          if (entry.exam.live3d === key && entry.planetCanvas) engine.blitTo(entry.planetCanvas);
+          if (!entry.hidden && entry.exam.live3d === key && entry.planetCanvas) engine.blitTo(entry.planetCanvas);
         }
       }
       if (needPortrait) engine.blitTo(planetCanvas);
@@ -1203,13 +1299,14 @@ export function mountFieldPlot() {
     }
   }
 
-  function render(activeOrbits = null, repositionSelected = true) {
+  function render(activeOrbits = null, repositionSelected = true, forceWebGL = false) {
     if (!width || !height) return;
-    if (ctx && frontCtx) drawField();
-    syncRingedPlanet();
+    if (ctx && frontCtx) drawField(forceWebGL);
+    syncRingedPlanet(forceWebGL);
     syncCosmicPortraits();
     if (activeOrbits && activeOrbits.size === 0) return;
     for (const entry of satellites) {
+      if (entry.hidden) continue;
       const { orbit } = entry;
       if (activeOrbits && !activeOrbits.has(orbit)) continue;
       const angle = orbit.time * orbit.speed + entry.phase;
@@ -1283,7 +1380,7 @@ export function mountFieldPlot() {
     const candidates = [...horizontal, ...vertical];
     const fits = candidates.filter(item => item.x >= inset.x && item.x <= maxX && item.y >= inset.top && item.y <= maxY);
     const clear = fits.filter(item => !satellites.some(entry => {
-      if (entry === selected) return false;
+      if (entry === selected || entry.hidden) return false;
       const halfWidth = markerSize.halfWidth * entry.zoom;
       return item.x < entry.x + halfWidth && item.x + cardSize.width > entry.x - halfWidth &&
         item.y < entry.y + markerSize.bottom * entry.zoom && item.y + cardSize.height > entry.y - markerSize.top * entry.zoom;
@@ -1395,7 +1492,7 @@ export function mountFieldPlot() {
     document.getElementById("destVendor").textContent = exam.vendor;
     document.getElementById("destQuestions").textContent = exam.questions ? exam.questions + " questions" : "Coming soon";
     document.getElementById("destName").textContent = exam.name + " · " + exam.level;
-    destLink.href = "./" + exam.id + ".html";
+    destLink.href = "./" + (exam.page || exam.id + ".html");
     const ink = "var(--planet-" + exam.shape + ")";
     card.style.setProperty("--planet-ink", ink);
     card.style.setProperty("--portrait-glow-rgb", exam.portraitGlow);
@@ -1459,21 +1556,73 @@ export function mountFieldPlot() {
     if (restoreFocus) button.focus({ preventScroll: true });
   }
 
+  function bakeFarDustLayer(isLight) {
+    if (!farDustCtx || !width || !height || !pixelRatio) return;
+    const spanW = width + fieldPad * 2;
+    const spanH = height + fieldPad * 2;
+    const cw = Math.round(spanW * pixelRatio);
+    const ch = Math.round(spanH * pixelRatio);
+    const key = cw + "x" + ch + ":" + (isLight ? 1 : 0);
+    if (key === farDustKey) return;
+    farDustKey = key;
+    farDustCanvas.width = cw;
+    farDustCanvas.height = ch;
+    farDustCtx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    farDustCtx.clearRect(0, 0, spanW, spanH);
+    const starPalette = isLight ? lightStarTones : darkStarTones;
+    const farAlphas = isLight ? [.10, .18, .28] : [.15, .28, .48];
+    for (const bucket of farDustBuckets) {
+      farDustCtx.fillStyle = "rgb(" + starPalette[bucket.tone] + " / " + farAlphas[bucket.tier] + ")";
+      farDustCtx.beginPath();
+      for (const s of bucket.stars) {
+        if (isLight && !s.light) continue;
+        const sx = s.u * spanW;
+        const sy = s.v * spanH;
+        farDustCtx.moveTo(sx + s.r, sy);
+        farDustCtx.arc(sx, sy, s.r, 0, tau);
+      }
+      farDustCtx.fill();
+    }
+  }
+
   function refreshFieldInk(style = getComputedStyle(plot)) {
     if (!ctx || !frontCtx) return;
     const theme = document.documentElement.dataset.theme;
+    const isLightTheme = theme === "light";
     if (orbitArt?.theme !== theme) {
       const inks = Object.fromEntries(["gold", "amber", "blue", "violet", "ice"].map(tone =>
         [tone, style.getPropertyValue("--star-" + tone).trim()]));
       const sprites = new Map();
       for (const light of orbitLights) {
         const key = light.kind + "/" + light.tone + "/" + Boolean(light.twinkles);
-        if (!sprites.has(key)) sprites.set(key, makeOrbitSprite(light.kind, inks[light.tone], theme === "light", light.twinkles));
+        if (!sprites.has(key)) sprites.set(key, makeOrbitSprite(light.kind, inks[light.tone], isLightTheme, light.twinkles));
         light.sprite = sprites.get(key);
       }
       orbitArt = { theme, inks };
     }
-    const isLightTheme = theme === "light";
+    if (skyArt?.theme !== theme) {
+      const palette = isLightTheme ? lightStarTones : darkStarTones;
+      skyArt = {
+        theme,
+        haloSprites: palette.map(rgb => makeRadialGlowSprite(rgb, .72, .42, .22, 64)),
+        glowSprites: palette.map(rgb => makeRadialGlowSprite(rgb, .54, .45, .15, 64)),
+        raySprites: palette.map(rgb => makeEdgeRaySprite(rgb, isLightTheme)),
+        cometHeadSprite: makeCometHeadSprite(isLightTheme),
+        compassSprites: makeCompassSprites(isLightTheme)
+      };
+    }
+    const coreAuraR = Math.min(width, height) * .40;
+    coreAuraInk = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreAuraR);
+    if (!isLightTheme) {
+      coreAuraInk.addColorStop(0, "rgb(142 102 238 / .14)");
+      coreAuraInk.addColorStop(.45, "rgb(98 66 202 / .06)");
+      coreAuraInk.addColorStop(1, "rgb(60 36 148 / 0)");
+    } else {
+      coreAuraInk.addColorStop(0, "rgb(255 255 255 / .52)");
+      coreAuraInk.addColorStop(.52, "rgb(248 249 253 / .20)");
+      coreAuraInk.addColorStop(1, "rgb(248 249 253 / 0)");
+    }
+    bakeFarDustLayer(isLightTheme);
     const torusR = torusScale * meshScale * 1.32;
     trackInk = style.getPropertyValue("--rule-2").trim();
     nodeInk = style.getPropertyValue("--mesh-highlight").trim();
@@ -1513,7 +1662,7 @@ export function mountFieldPlot() {
     const style = getComputedStyle(plot);
     inset = { x: parseFloat(style.paddingLeft), top: parseFloat(style.paddingTop), bottom: parseFloat(style.paddingBottom) };
 
-    const [first] = satellites;
+    const first = satellites.find(entry => !entry.hidden) || satellites[0];
     markerSize = { halfWidth: first.button.offsetWidth / 2, top: first.marker.offsetHeight / 2 };
     markerSize.bottom = first.button.offsetHeight - markerSize.top;
     const aspect = height > 0 ? width / height : 1;
@@ -1570,7 +1719,7 @@ export function mountFieldPlot() {
     const elapsed = lastFrame === null ? 0 : Math.min((now - lastFrame) / 1000, .15);
     lastFrame = now;
     if (elapsed > 0) {
-      const heldOrbits = new Set();
+      heldOrbits.clear();
       if (hovered === card) {
         if (selected) heldOrbits.add(selected.orbit);
       } else if (hovered) {
@@ -1594,11 +1743,23 @@ export function mountFieldPlot() {
       parallaxX += (targetParallaxX - parallaxX) * ease;
       parallaxY += (targetParallaxY - parallaxY) * ease;
 
-      const movingOrbits = new Set();
+      movingOrbits.clear();
       for (const orbit of examTracks) {
         if (!heldOrbits.has(orbit)) {
           orbit.time += elapsed * starSpeed;
           movingOrbits.add(orbit);
+        }
+      }
+      const phaseEase = 1 - Math.exp(-elapsed * 5.2);
+      for (const entry of satellites) {
+        if (entry.hidden) continue;
+        const delta = entry.targetPhase - entry.phase;
+        if (Math.abs(delta) > 1e-4) {
+          entry.phase += delta * phaseEase;
+          movingOrbits.add(entry.orbit);
+        } else if (delta !== 0) {
+          entry.phase = entry.targetPhase;
+          movingOrbits.add(entry.orbit);
         }
       }
       render(movingOrbits, Boolean(selected && movingOrbits.has(selected.orbit)));
@@ -1620,16 +1781,53 @@ export function mountFieldPlot() {
     if (running) frame = requestAnimationFrame(animate);
   }
 
+  let revealTimer = 0;
+  function cancelRevealHold() {
+    if (!revealTimer) return;
+    clearTimeout(revealTimer);
+    revealTimer = 0;
+  }
+  function revealHiddenExams() {
+    revealTimer = 0;
+    const newlyShown = satellites.filter(entry => entry.hidden);
+    if (!newlyShown.length) return;
+    const instant = paused || reducedMotion.matches || document.hidden;
+    for (const entry of newlyShown) {
+      entry.hidden = false;
+      entry.button.hidden = false;
+      entry.justRevealed = true;
+      if (!reducedMotion.matches) {
+        entry.button.classList.add("is-revealing");
+        setTimeout(() => entry.button.classList.remove("is-revealing"), 620);
+      }
+    }
+    syncOrbitPhases(instant);
+    if (plot.dataset.markerMode === "planets") ensureOrbitPlanetImages();
+    render(null, true, true);
+  }
+
   holdOnHover(card);
   document.getElementById("destClose").addEventListener("click", () => closeCard(true));
   plot.addEventListener("click", event => {
     if (selected && !event.target.closest(".destination-card, .exam-satellite")) closeCard();
   });
   document.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || !selected) return;
-    event.preventDefault();
-    closeCard(card.contains(document.activeElement));
+    if (event.key === "Escape" && selected) {
+      event.preventDefault();
+      closeCard(card.contains(document.activeElement));
+      return;
+    }
+    if (event.code === "ShiftLeft") {
+      if (event.repeat || revealTimer || !satellites.some(entry => entry.hidden)) return;
+      revealTimer = setTimeout(revealHiddenExams, 5000);
+      return;
+    }
+    cancelRevealHold();
   });
+  document.addEventListener("keyup", event => {
+    if (event.code === "ShiftLeft") cancelRevealHold();
+  });
+  window.addEventListener("blur", cancelRevealHold);
   document.addEventListener("pointermove", event => {
     if (event.pointerType === "touch" || !width || !height) return;
     targetParallaxX = (event.clientX / width - .5) * 2;
@@ -1641,13 +1839,16 @@ export function mountFieldPlot() {
   });
   motionButton.addEventListener("click", () => { paused = !paused; syncMotion(); });
   reducedMotion.addEventListener("change", syncMotion);
-  document.addEventListener("visibilitychange", syncMotion);
-  onPlanetContextRestored(() => render());
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) cancelRevealHold();
+    syncMotion();
+  });
+  onPlanetContextRestored(() => render(null, true, true));
   new ResizeObserver(resize).observe(plot);
   new ResizeObserver(measureCard).observe(card);
   function ensureOrbitPlanetImages() {
     for (const entry of satellites) {
-      if (entry.orbitImg && !entry.orbitImg.getAttribute("src")) {
+      if (!entry.hidden && entry.orbitImg && !entry.orbitImg.getAttribute("src")) {
         entry.orbitImg.src = entry.exam.orbitPlanetSrc;
       }
     }
@@ -1655,7 +1856,7 @@ export function mountFieldPlot() {
 
   function preloadActive2dPortraits() {
     for (const exam of EXAMS) {
-      if (exam.disabled || (exam.live3d && live3dPlanets[exam.live3d])) continue;
+      if (exam.disabled || exam.hidden || (exam.live3d && live3dPlanets[exam.live3d])) continue;
       new Image().src = exam.planetSrc;
     }
   }
@@ -1673,7 +1874,7 @@ export function mountFieldPlot() {
     setMarkerMode(mode) {
       plot.dataset.markerMode = mode;
       if (mode === "planets") ensureOrbitPlanetImages();
-      syncRingedPlanet();
+      syncRingedPlanet(true);
       if (selected) positionCard();
     },
     setStarSpeed(next) {
