@@ -142,25 +142,32 @@ export function helpDialog() {
 
 export function examTipDialog(tip) {
   if (!tip) return;
-  const items = tip.points.map(({ badge, heading, body }) => `<li class="tip-item">
-  <span class="tip-badge">${esc(badge)}</span>
-  <div><strong>${esc(heading)}</strong><p>${esc(body)}</p></div>
-</li>`).join("");
-  const keywordSections = (tip.keywordGroups || []).map(({ tone, heading, meta, items: words, note }) => `<div class="tip-kw-card is-${esc(tone)}">
+  const renderKwCards = groups => (groups || []).map(({ tone, heading, meta, items: words, note }) => `<div class="tip-kw-card is-${esc(tone)}">
   <div class="tip-kw-head"><strong>${esc(heading)}</strong><span class="tip-kw-meta">${esc(meta)}</span></div>
   <ul class="tip-chips">${words.map(([word, count]) => `<li class="tip-chip"><span>${esc(word)}</span><em>${esc(count)}</em></li>`).join("")}</ul>
   ${note ? `<p class="tip-footnote">${esc(note)}</p>` : ""}
 </div>`).join("");
-  const hasRight = keywordSections.length > 0;
-  const { dlg } = openModalDialog("modal-dialog");
-  dlg.setAttribute("aria-labelledby", "examTipTitle");
-  dlg.innerHTML = `<div class="box tip-box${hasRight ? " has-cols" : ""}">
-  <div class="tip-head">
-    <span class="tip-icon" aria-hidden="true">${ICON.bulb}</span>
-    <h3 id="examTipTitle">${esc(tip.title)}</h3>
-    <button type="button" class="icb tip-close" data-no aria-label="${esc(t("close"))}" title="${esc(t("close"))}">×</button>
-  </div>
-  <div class="${hasRight ? "tip-grid" : ""}">
+
+  const hasColumns = Array.isArray(tip.columns) && tip.columns.length > 0;
+  let bodyHTML = "";
+  let boxMod = "";
+  if (hasColumns) {
+    boxMod = tip.columns.length >= 3 ? " has-cols has-3cols" : " has-cols";
+    bodyHTML = `<div class="tip-grid tip-grid-${tip.columns.length}">
+    ${tip.columns.map((col, idx) => `<section class="tip-col${idx > 0 ? " tip-col-right" : ""}">
+      ${col.title ? `<h4 class="tip-col-title">${esc(col.title)}</h4>` : ""}
+      <div class="tip-kw-stack">${renderKwCards(col.keywordGroups)}</div>
+    </section>`).join("")}
+  </div>`;
+  } else {
+    const items = (tip.points || []).map(({ badge, heading, body }) => `<li class="tip-item">
+  <span class="tip-badge">${esc(badge)}</span>
+  <div><strong>${esc(heading)}</strong><p>${esc(body)}</p></div>
+</li>`).join("");
+    const keywordSections = renderKwCards(tip.keywordGroups);
+    const hasRight = keywordSections.length > 0;
+    if (hasRight) boxMod = " has-cols";
+    bodyHTML = `<div class="${hasRight ? "tip-grid" : ""}">
     <section class="tip-col">
       ${tip.leftTitle ? `<h4 class="tip-col-title">${esc(tip.leftTitle)}</h4>` : ""}
       ${tip.lead ? `<p class="tip-lead">${esc(tip.lead)}</p>` : ""}
@@ -170,12 +177,34 @@ export function examTipDialog(tip) {
       ${tip.rightTitle ? `<h4 class="tip-col-title">${esc(tip.rightTitle)}</h4>` : ""}
       <div class="tip-kw-stack">${keywordSections}</div>
     </section>` : ""}
+  </div>`;
+  }
+
+  const { dlg } = openModalDialog("modal-dialog");
+  dlg.setAttribute("aria-labelledby", "examTipTitle");
+  dlg.innerHTML = `<div class="box tip-box${boxMod}">
+  <div class="tip-head">
+    <span class="tip-icon" aria-hidden="true">${ICON.bulb}</span>
+    <h3 id="examTipTitle">${esc(tip.title)}</h3>
+    <button type="button" class="icb tip-close" data-no aria-label="${esc(t("close"))}" title="${esc(t("close"))}">×</button>
   </div>
+  ${bodyHTML}
   <div class="act tip-act"><button type="button" class="btn solid" data-no>${esc(t("examTipClose"))}</button></div>
 </div>`;
   dlg.addEventListener("click", ev => { if (ev.target.closest?.("[data-no]")) dlg.close(); });
   document.body.appendChild(dlg);
   dlg.showModal();
+  if (hasColumns && tip.columns.length >= 3) {
+    const grid = dlg.querySelector(".tip-grid-3");
+    const firstOk = grid?.querySelector(".tip-col:first-child .tip-kw-card.is-ok");
+    const syncOkHeight = () => {
+      const h = firstOk?.getBoundingClientRect?.().height;
+      if (grid && h > 0) grid.style.setProperty("--tip-ok-h", Math.ceil(h) + "px");
+    };
+    syncOkHeight();
+    window.addEventListener?.("resize", syncOkHeight);
+    dlg.addEventListener("close", () => window.removeEventListener?.("resize", syncOkHeight), { once: true });
+  }
   dlg.querySelector(".tip-act [data-no]")?.focus();
   return dlg;
 }

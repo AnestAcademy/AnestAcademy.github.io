@@ -474,6 +474,13 @@ td.table-empty {
   padding: 20px;
 }
 
+.modal-dialog .box.tip-box.has-3cols {
+  width: min(calc(100vw - 32px), 1320px);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+
 .tip-head {
   display: flex;
   align-items: center;
@@ -523,6 +530,79 @@ td.table-empty {
   gap: 20px;
   align-items: stretch;
   margin-bottom: 18px;
+}
+
+.tip-grid-3 {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr) minmax(0, 2fr);
+  gap: 16px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tip-grid-3 .tip-col-right {
+  padding-inline-start: 16px;
+}
+
+.tip-grid-3 .tip-kw-stack {
+  flex: 1;
+}
+
+.tip-grid-3 .tip-kw-card {
+  flex: none;
+  padding: 14px;
+}
+
+.tip-grid-3 .tip-kw-card.is-bad {
+  flex: 1;
+}
+
+.tip-grid-3 .tip-footnote {
+  margin: 0;
+  padding-top: 10px;
+}
+
+.tip-grid-3 .tip-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 6px;
+  align-content: flex-start;
+  overflow-y: auto;
+  padding-inline-end: 4px;
+  scrollbar-color: var(--thumb) transparent;
+  scrollbar-width: thin;
+}
+
+.tip-grid-3 .tip-kw-card.is-bad .tip-chips {
+  max-height: 220px;
+}
+
+.tip-grid-3 .tip-col:nth-child(n + 2) .tip-kw-card.is-ok {
+  height: var(--tip-ok-h, 390px);
+  overflow: hidden;
+}
+
+.tip-grid-3 .tip-col:nth-child(n + 2) .tip-kw-card.is-ok .tip-chips {
+  flex: 1;
+  min-height: 0;
+}
+
+.tip-grid-3 .tip-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.tip-grid-3 .tip-chip span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tip-grid-3 .tip-chip em {
+  flex: none;
 }
 
 .tip-col {
@@ -704,6 +784,39 @@ td.table-empty {
 
 .tip-act {
   justify-content: flex-end;
+}
+
+@media screen and (max-width: 1080px) {
+  .tip-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .tip-grid-3 .tip-col-right {
+    padding-inline-start: 0;
+    padding-top: 16px;
+    border-inline-start: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .tip-grid-3 .tip-col:nth-child(n + 2) .tip-kw-card.is-ok {
+    height: auto;
+  }
+
+  .tip-grid-3 .tip-kw-stack,
+  .tip-grid-3 .tip-kw-card.is-bad {
+    flex: none;
+  }
+
+  .tip-grid-3 .tip-kw-card.is-bad .tip-chips {
+    max-height: none;
+  }
+}
+
+@media screen and (max-width: 520px) {
+  .tip-grid-3 .tip-chips {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media screen and (max-width: 780px) {

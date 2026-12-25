@@ -251,6 +251,60 @@ const CCAR_SKIP_KEYWORDS = [
   ["comprehensive", 8], ["natural language", 8], ["PreToolUse hook", 8], ["lower", 8]
 ];
 
+const CCARP_OPEN1_PICK = [
+  ["Restrict", 2], ["Resume", 2], ["Search", 2], ["Convert", 1], ["Deny", 1],
+  ["Export", 1], ["Fetch", 1], ["Intake", 1], ["Narrow", 1], ["Pin", 1],
+  ["planning", 1], ["Pool", 1], ["Programmatic", 1], ["Rescore", 1], ["Rescreen", 1],
+  ["Return", 1], ["Stream", 1], ["Supply", 1], ["Write", 1]
+];
+
+const CCARP_OPEN1_SKIP = [
+  ["Put", 5], ["Raise", 5], ["Mirrored", 4], ["Plain", 4], ["Resend", 4],
+  ["Delete", 3], ["Drop", 3], ["Increase", 3], ["Insert", 3], ["Issue", 3],
+  ["Rely", 3], ["Two", 3]
+];
+
+const CCARP_OPEN2_PICK = [
+  ["A tools", 2], ["An endpoint-managed", 2], ["Append the", 2], ["Place a", 2],
+  ["A memory", 1], ["A workspace", 1], ["Claims traffic", 1], ["Compare each", 1],
+  ["Configure autoUpdate", 1], ["Disable the", 1], ["Enable citations", 1], ["Enable strict", 1],
+  ["Give Claude", 1], ["Grade only", 1], ["Inspect outgoing", 1], ["Log cache_read_input_tokens", 1],
+  ["Log each", 1], ["Move both", 1], ["Move lookups", 1], ["Move retrieval", 1],
+  ["Pass transcript", 1], ["Place both", 1], ["Preload the", 1], ["Price input_tokens", 1],
+  ["Record cache_read_input_tokens", 1], ["Regrade the", 1], ["Rerun every", 1], ["Score only", 1],
+  ["Screen replies", 1], ["Select Opus", 1], ["Send each", 1], ["Set autoUpdate", 1],
+  ["Store each", 1], ["Switch failover", 1], ["The current", 1], ["The existing", 1],
+  ["The external", 1], ["The gateway", 1], ["The vendor-operated", 1], ["Use Opus", 1]
+];
+
+const CCARP_OPEN2_SKIP = [
+  ["Leave the", 5], ["A pooled", 4], ["An extraKnownMarketplaces", 4], ["Claude Managed", 4],
+  ["Keep failover", 4], ["Retry the", 4], ["The gate", 4], ["Add the", 3],
+  ["An agent", 3], ["Attach the", 3], ["Have a", 3], ["Leave all", 3],
+  ["Move every", 3], ["Place the", 3]
+];
+
+const CCARP_OPEN3_PICK = [
+  ["auto mode for", 2], ["A dedicated memory", 1], ["Add a cache_control", 1],
+  ["Add a PreToolUse", 1], ["Add a required", 1], ["Attach a client", 1],
+  ["Change the second", 1], ["Claude investigates every", 1], ["Defer the compliance", 1],
+  ["Defer the policy", 1], ["Gate each subagent", 1], ["Give the drafting", 1],
+  ["Give the usage-reporter", 1], ["Have Claude request", 1], ["Have each drafting", 1],
+  ["Have the model", 1], ["Hold each issue_refund", 1], ["Intercept each subagent", 1],
+  ["Keep the partial", 1], ["Keep the stable-block", 1], ["Limit the refund", 1],
+  ["Limit the workspace", 1], ["Load the every-review", 1], ["Move the timestamp", 1],
+  ["Move to Google", 1], ["Package the checklist", 1], ["Reduce the effort", 1],
+  ["Relocate the breakpoint", 1], ["Route each refusal", 1], ["Route the marked", 1],
+  ["Run the collection", 1], ["Send every refusal", 1], ["Send the tagged", 1],
+  ["Sonnet with the", 1], ["Store the bearer", 1], ["The subagent replayed", 1],
+  ["Treat the Env2", 1], ["Turn on citations", 1], ["Turn on strict", 1],
+  ["Update the project-root", 1], ["Upload the checklist", 1]
+];
+
+const CCARP_OPEN3_SKIP = [
+  ["At least 90", 4]
+];
+
 const EXAM_TIPS = {
   "AB-731": {
     vi: {
@@ -368,6 +422,128 @@ const EXAM_TIPS = {
           meta: "0 correct · distractor count",
           items: CCAR_SKIP_KEYWORDS,
           note: "Counts standalone distractor occurrences; workflow (including plural workflows) never appears in a correct answer."
+        }
+      ]
+    }
+  },
+  "CCAR-P": {
+    vi: {
+      title: "Mẹo ôn & thi CCAR-P",
+      columns: [
+        {
+          title: "Từ mở đầu đáp án (1 từ)",
+          keywordGroups: [
+            {
+              tone: "ok",
+              heading: "100% đúng · 0 lần sai",
+              meta: "19 từ · 22 câu",
+              items: CCARP_OPEN1_PICK,
+              note: "3 từ đầu xuất hiện 2/2 lần; 16 từ còn lại 1/1 lần."
+            },
+            {
+              tone: "bad",
+              heading: "0% đúng · loại luôn",
+              meta: "12 từ · ≥ 3 lần",
+              items: CCARP_OPEN1_SKIP,
+              note: "Lưu ý \"Keep\" mở đầu 60 phương án nhưng sai 55/60 lần (91,7%)."
+            }
+          ]
+        },
+        {
+          title: "Từ mở đầu đáp án (2 từ)",
+          keywordGroups: [
+            {
+              tone: "ok",
+              heading: "100% đúng · 0 lần sai",
+              meta: "40 cụm · 44 câu",
+              items: CCARP_OPEN2_PICK,
+              note: "Đã lọc bỏ cụm trùng tiền tố cột 1 (4 cụm 2/2; 36 cụm 1/1)."
+            },
+            {
+              tone: "bad",
+              heading: "0% đúng · loại luôn",
+              meta: "14 cụm · ≥ 3 lần",
+              items: CCARP_OPEN2_SKIP
+            }
+          ]
+        },
+        {
+          title: "Từ mở đầu đáp án (3 từ)",
+          keywordGroups: [
+            {
+              tone: "ok",
+              heading: "100% đúng · 0 lần sai",
+              meta: "41 cụm · 42 câu",
+              items: CCARP_OPEN3_PICK,
+              note: "Đã lọc bỏ cụm trùng tiền tố cột 1 & 2 (1 cụm 2/2; 40 cụm 1/1)."
+            },
+            {
+              tone: "bad",
+              heading: "0% đúng · loại luôn",
+              meta: "1 cụm · ≥ 3 lần",
+              items: CCARP_OPEN3_SKIP
+            }
+          ]
+        }
+      ]
+    },
+    en: {
+      title: "CCAR-P Study & Exam Strategy",
+      columns: [
+        {
+          title: "Opening words (1 word)",
+          keywordGroups: [
+            {
+              tone: "ok",
+              heading: "100% correct · 0 wrong",
+              meta: "19 words · 22 Qs",
+              items: CCARP_OPEN1_PICK,
+              note: "First 3 appear 2/2 times; remaining 16 appear 1/1 time."
+            },
+            {
+              tone: "bad",
+              heading: "0% correct · rule out",
+              meta: "12 words · ≥ 3×",
+              items: CCARP_OPEN1_SKIP,
+              note: "\"Keep\" starts 60 options but is wrong 55/60 times (91.7%)."
+            }
+          ]
+        },
+        {
+          title: "Opening words (2 words)",
+          keywordGroups: [
+            {
+              tone: "ok",
+              heading: "100% correct · 0 wrong",
+              meta: "40 phrases · 44 Qs",
+              items: CCARP_OPEN2_PICK,
+              note: "Excludes prefixes already covered in column 1 (4 at 2/2; 36 at 1/1)."
+            },
+            {
+              tone: "bad",
+              heading: "0% correct · rule out",
+              meta: "14 phrases · ≥ 3×",
+              items: CCARP_OPEN2_SKIP
+            }
+          ]
+        },
+        {
+          title: "Opening words (3 words)",
+          keywordGroups: [
+            {
+              tone: "ok",
+              heading: "100% correct · 0 wrong",
+              meta: "41 phrases · 42 Qs",
+              items: CCARP_OPEN3_PICK,
+              note: "Excludes prefixes already covered in columns 1 & 2 (1 at 2/2; 40 at 1/1)."
+            },
+            {
+              tone: "bad",
+              heading: "0% correct · rule out",
+              meta: "1 phrase · ≥ 3×",
+              items: CCARP_OPEN3_SKIP
+            }
+          ]
         }
       ]
     }
