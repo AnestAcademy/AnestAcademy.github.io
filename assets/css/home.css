@@ -23,7 +23,7 @@
   --plot-nebula-b: radial-gradient(circle at 50% 50%, transparent, transparent);
   --plot-nebula-c: radial-gradient(circle at 50% 50%, transparent, transparent);
   --planet-sphere: #a8d9ff;
-  --planet-cube: #d0b1ff;
+  --planet-cube: #ff9edc;
   --planet-octahedron: #ffd978;
   --planet-ringed: #ffab70;
   --planet-crystal: #62f0ca;
@@ -80,7 +80,7 @@
   --plot-nebula-b: radial-gradient(ellipse 24% 19% at 81% 75%, rgb(82 146 232 / .22), rgb(116 172 238 / .08) 48%, transparent 74%);
   --plot-nebula-c: radial-gradient(ellipse 24% 18% at 84% 17%, rgb(174 114 222 / .18), transparent 70%);
   --planet-sphere: #145b8c;
-  --planet-cube: #582fa0;
+  --planet-cube: #b62d80;
   --planet-octahedron: #9e650d;
   --planet-ringed: #ad491b;
   --planet-crystal: #0d8268;

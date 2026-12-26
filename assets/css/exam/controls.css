@@ -83,12 +83,13 @@
 }
 
 .blk:has(> .tlist) {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: 454px;
+  display: flex;
+  flex-direction: column;
+  max-height: 454px;
 }
 
 .tlist {
+  min-height: 0;
   grid-auto-rows: max-content;
   align-content: start;
   overflow-y: auto;

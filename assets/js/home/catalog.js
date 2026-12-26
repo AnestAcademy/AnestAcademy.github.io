@@ -32,8 +32,7 @@ export const EXAM_CATALOG = [
   {
     id: "AB-731", vendor: "Microsoft", name: "AI Transformation Leader",
     level: "Beginner", shape: "cube", star: "pink", ringed: true, live3d: "ringed", orbitPlanetScale: 1,
-    planetSrc: "./assets/images/planet-ab731.jpg", orbitPlanetSrc: "./assets/images/planet-ab731.png", planetScale: .86, portraitGlow: "198 138 255",
-    disabled: true
+    planetSrc: "./assets/images/planet-ab731.jpg", orbitPlanetSrc: "./assets/images/planet-ab731.png", planetScale: .86, portraitGlow: "240 132 204"
   }
 ];
 
